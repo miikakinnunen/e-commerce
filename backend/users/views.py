@@ -1,0 +1,333 @@
+# from django.shortcuts import render
+
+# Create your views here.
+
+# from rest_framework import generics
+# from .serializers import RegisterSerializer
+# from django.contrib.auth import get_user_model
+
+# User = get_user_model()
+
+# class RegisterView(generics.CreateAPIView):
+#     queryset = User.objects.all()
+#     serializer_class = RegisterSerializer
+
+# users/views.py
+from rest_framework import generics, status, permissions
+from rest_framework.response import Response
+from users.serializers import RegisterSerializer, PasswordResetConfirmSerializer, PasswordResetRequestSerializer
+from rest_framework_simplejwt.tokens import RefreshToken, TokenError
+from rest_framework.views import APIView
+
+# Password reset imports:
+from django.urls import reverse
+from django.utils.http import urlsafe_base64_encode
+from django.utils.encoding import force_bytes
+from django.contrib.auth.tokens import default_token_generator
+from django.core.mail import send_mail  # or EmailMessage
+from .serializers import PasswordResetRequestSerializer
+from django.conf import settings
+from django.contrib.auth import get_user_model
+
+# 2FA imports:
+import pyotp
+from .utils import generate_2fa_qr_code
+
+# CustomLoginView imports:
+from rest_framework_simplejwt.views import TokenObtainPairView
+
+#reCAPTCHA imports:
+from .utils import verify_recaptcha
+
+# Google OAuth imports:
+from google.oauth2 import id_token
+from google.auth.transport import requests as google_requests
+
+
+
+User = get_user_model()
+"""
+🔎 Imports explained
+
+* rest_framework.generics (generics.CreateAPIView)
+    * DRF provides generic views that already implement common patterns (like create, list, retrieve, update, delete).
+    * Example: 
+        * CreateAPIView already knows how to handle POST requests for creating new objects.
+        * How to run serializer validation.
+        * How to call .create() on the serializer.
+        * How to return 201 Created with the created object.
+    * This saves us from writing boilerplate.
+    * Use generics (like CreateAPIView, ListAPIView, etc.)
+        → When the action is a standard CRUD pattern (create, read, update, delete).
+        → Saves you from boilerplate.
+
+* rest_framework.response.Response
+    * Used to return HTTP responses in JSON format.
+    * Example: Response({"message": "ok"}, status=200) will return a JSON body with a 200 status.
+
+* rest_framework.status
+    * Just constants for HTTP status codes (e.g., status.HTTP_201_CREATED instead of typing raw numbers like 201).
+    * Makes the code more readable.
+
+* users.serializers.RegisterSerializer
+    * Our serializer from before, responsible for validating input and creating a User.
+"""
+
+class RegisterView(generics.CreateAPIView):
+    serializer_class = RegisterSerializer
+
+    def create(self, request, *args, **kwargs):
+        #reCAPTCHA validation
+        recaptcha_token = request.data.get("recaptcha")
+        if not recaptcha_token:
+            return Response({"error": "reCAPTCHA is required"}, status=status.HTTP_400_BAD_REQUEST)
+
+        if not verify_recaptcha(recaptcha_token):
+            return Response({"error": "Invalid reCAPTCHA"}, status=status.HTTP_400_BAD_REQUEST)
+        
+        # Take data from request
+        serializer = self.get_serializer(data=request.data)
+        
+        # Run validation (checks Meta, field validators, our custom validate method)
+        serializer.is_valid(raise_exception=True)
+        
+        # Save user (calls serializer.create → which hashes password + saves)
+        serializer.save()
+        
+        # Return a simple success response
+        return Response(
+            {"message": "User created successfully"},
+            status=status.HTTP_201_CREATED
+        )
+
+######
+
+"""
+🔎 Imports explained
+
+* APIView:
+    * The base class for all DRF views.
+    * It gives you the raw HTTP methods (get, post, put, delete, etc.) but nothing else.
+    * You have to write most of the logic yourself (validation, saving, querying, etc).
+    * Example:
+        * LogoutView uses APIView because logging out (blacklisting a token) is not a CRUD (create, read, update, delete) operation
+          on a model - it is a custom action. We need to manually parse the refresh token, call blacklist(),
+          and return a response. No serializer, no model queryset.
+
+* Permissions:
+    * The permissions module in DRF contains a set of built-in permission classes that control who can access a view.
+      Permissions are checked at the very beginning of the request handling cycle.
+
+* RefreshToken
+    * RefreshToken is a class from django-rest-framework-simplejwt that represents a refresh token and provides methods to interact with it.
+        * How it's used here: A new RefreshToken instance is created with the refresh token string from the request data (request.data["refresh"]). 
+          The token.blacklist() method is then called on this instance. This method specifically interacts with the database to mark the refresh token 
+          as blacklisted, effectively revoking it.
+
+* TokenError
+    * TokenError is an exception class provided by the simplejwt library. This specific error is raised when a token is invalid. 
+      This could be because it's expired, malformed, or has already been blacklisted.
+        * How it's used here: The code wraps the token blacklisting logic in a try...except block. If the RefreshToken(refresh_token) call fails 
+          to parse a valid token, it will raise a TokenError. The except TokenError block catches this and returns a 400 Bad Request response, 
+          informing the user that the token they provided is invalid. This prevents the server from crashing and gives a clear error message.
+"""
+
+class LogoutView(APIView):
+    # If the JWT token is valid, it extracts payloads user id to fetch correspondin `User` model instance
+    # It then sets request.user to this `User` instance, `User` model inherits from `AbstractBaseUser`
+    # which as `is_authenticated` property that is always True, so permission check below only checks
+    # if that property exists/is true.
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        try:
+            refresh_token = request.data["refresh"]
+            token = RefreshToken(refresh_token)
+            token.blacklist()  # mark token as blacklisted
+            return Response({"message": "Logout successful"}, status=status.HTTP_205_RESET_CONTENT)
+        except KeyError:
+            return Response({"error": "Refresh token required"}, status=status.HTTP_400_BAD_REQUEST)
+        except TokenError:
+            return Response({"error": "Invalid or expired token"}, status=status.HTTP_400_BAD_REQUEST)
+
+
+#######
+
+class PasswordResetRequestView(APIView):
+    """
+    Accepts email, if user exists send a password reset email containing a link with uid+token.
+    Returns 200 in all cases to avoid revealing whether the email exists.
+    """
+    permission_classes = []  # allow unauthenticated users
+    def post(self, request):
+        serializer = PasswordResetRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True) # If data is invalid, it immediatelly raises an exception that returns 400 Bad Request, this saves you from manually checking `if serializer.is_valid()`
+        email = serializer.validated_data["email"]
+
+        # Try to find user - but don't reveal whether it exists
+        # `__iexact` is a Django ORM field lookup that finds a db entry where `email` field matches the provided email value
+        # it ignores case differences (uppercase / lowercase)
+        try:
+            user = User.objects.get(email__iexact=email)
+        except User.DoesNotExist:
+            user = None
+
+        # If user exists, build reset link and send it
+        if user:
+            uid = urlsafe_base64_encode(force_bytes(user.pk))
+            token = default_token_generator.make_token(user)
+
+            # Construct frontend url where user will be able to enter new password.
+            # Replace FRONTEND_PASSWORD_RESET_URL in settings with your actual frontend URL,
+            # e.g. "https://app.example.com/reset-password" which expects ?uid=<>&token<>.
+            frontend_base = getattr(settings, "FRONTEND_PASSWORD_RESET_URL", None)
+            if frontend_base:
+                reset_url = f"{frontend_base}?uid={uid}&token={token}"
+            else:
+                # fallback: include a path for server-side confirm endpoint (if you want)
+                reset_url = request.build_absolute_uri(
+                    reverse("password_reset_confirm")  # we'll create name for confirm endpoint
+                ) + f"?uid={uid}&token={token}"
+
+            # Email subject/text
+            subject = "Password reset for your account"
+            message = (
+                f"Hi,\n\n"
+                f"You requested a password reset. Click the link below to reset your password:\n\n"
+                f"{reset_url}\n\n"
+                f"If you didn't request this, you can safely ignore this email.\n"
+            )
+            from_email = getattr(settings, "DEFAULT_FROM_EMAIL", None)
+            # send email (console backend will print during dev)
+            send_mail(subject, message, from_email, [user.email], fail_silently=False)
+
+        # Always return 200 to prevent email enumeration
+        return Response({"detail": "If an account with that email exists, a password reset link has been sent."},
+                        status=status.HTTP_200_OK)
+    
+
+class PasswordResetConfirmView(APIView):
+    def post(self, request):
+        serializer = PasswordResetConfirmSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({"message": "Password has been reset successfully"}, status=200)
+        return Response(serializer.errors, status=400)
+    
+
+######
+
+class Enable2FAView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        user = request.user
+
+        if user.is_2fa_enabled:
+            return Response(
+                {"error": "2FA already enabled"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Generate new secret
+        secret = pyotp.random_base32()
+        user.otp_secret = secret
+        user.is_2fa_enabled = True
+        user.save()
+
+        # Generate QR code
+        qr_base64 = generate_2fa_qr_code(user.email, secret)
+
+        return Response({
+            "message": "2FA enabled. Scan QR code with your Authenticator app.",
+            "qr_code": qr_base64,
+            # "secret": secret   # ⚠️ optional, only if you want to provide recovery setup
+        }, status=status.HTTP_201_CREATED)
+    
+
+class CustomLoginView(TokenObtainPairView):
+    def post(self, request, *args, **kwargs):
+        # Run the parent validation (auth + tokens)
+        # These are basically validations TokenObtainPairView would run
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        # Access the user that was authenticated by the serializer
+        user = serializer.user
+
+        if user.is_2fa_enabled:
+            return Response({"2fa_required": True, "user_id": user.id}, status=status.HTTP_200_OK)
+
+        # If 2FA is not enabled, return the tokens.
+        return Response(serializer.validated_data, status=status.HTTP_200_OK)
+
+        
+
+class Verify2FAView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        otp_code = request.data.get("otp_code")
+        user_id = request.data.get("user_id")
+
+        if not user_id or not otp_code:
+            return Response({"error": "User ID and OTP code are required"}, status=status.HTTP_400_BAD_REQUEST)
+
+        # ✅ Look up user by ID (only one DB query)
+        try:
+            user = User.objects.get(pk=user_id)
+        except User.DoesNotExist:
+            return Response({"error": "Invalid user"}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Verify OTP
+        totp = pyotp.TOTP(user.otp_secret)
+        if not totp.verify(otp_code):
+            return Response({"error": "Invalid OTP"}, status=status.HTTP_400_BAD_REQUEST)
+
+        # ✅ Success: issue JWT tokens
+        refresh = RefreshToken.for_user(user)
+        return Response({
+            "access": str(refresh.access_token),
+            "refresh": str(refresh),
+        }, status=status.HTTP_200_OK)
+
+    
+####
+
+class GoogleOAuthView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        token = request.data.get("id_token")
+
+        if not token:
+            return Response({"error": "ID token is required"}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            # ✅ Verify token with Google
+            idinfo = id_token.verify_oauth2_token(token, google_requests.Request())
+
+            # Ensure the token is actually issued by Google
+            if idinfo["iss"] not in ["accounts.google.com", "https://accounts.google.com"]:
+                return Response({"error": "Invalid issuer"}, status=status.HTTP_400_BAD_REQUEST)
+
+            # Extract email from the idinfo (basically google's payload)
+            email = idinfo["email"]
+
+            # ✅ Get or create user
+            user, created = User.objects.get_or_create(
+                email=email,
+                defaults={"first_name": idinfo.get("given_name", ""), "last_name": idinfo.get("family_name", "")}
+            )
+
+            # ✅ Issue our JWT tokens
+            refresh = RefreshToken.for_user(user)
+
+            return Response({
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
+                "created": created,  # tells frontend if this was a new signup
+            })
+
+        except ValueError:
+            return Response({"error": "Invalid ID token"}, status=status.HTTP_400_BAD_REQUEST)

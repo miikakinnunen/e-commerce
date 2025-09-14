@@ -1,0 +1,44 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Django stuff:
+# The local database file:
+db.sqlite3
+db.sqlite3.backup
+# Media files:
+/media/
+# Static files:
+/staticfiles/
+
+# A temporary env file for settings, if you use one.
+.env
+env.py
+
+# Virtual environments
+.venv
+venv/
+env/
+
+# IDE specific files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS-specific files
+.DS_Store
+.Trash-*
+ehthumbs.db
+Thumbs.db
+
+# MyPy cache files
+.mypy_cache/
+
+# Test/coverage reports
+.coverage
+htmlcov/
