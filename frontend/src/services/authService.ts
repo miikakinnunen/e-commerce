@@ -20,7 +20,6 @@ export interface LoginPayload {
 
 export interface LoginResponse {
   access?: string;
-  refresh?: string; // Note: In this architecture, the backend sends this as an HTTP-only cookie.
   user?: {
     id: number;
     email: string;
@@ -31,27 +30,31 @@ export interface LoginResponse {
   user_id?: number;
 }
 
+// Register
 export async function registerUser(payload: RegisterPayload): Promise<RegisterResponse> {
-  const response = await api.post("/users/register/", payload);
+  const response = await api.post("/users/register/", payload, { withCredentials: true });
   return response.data;
 }
 
+// Login
 export async function loginUser(payload: LoginPayload): Promise<LoginResponse> {
-  const response = await api.post("/users/login/", payload);
+  const response = await api.post("/users/login/", payload, { withCredentials: true });
   return response.data;
 }
 
+// 2FA verification
 export async function verify2FA(user_id: number, otp_code: string): Promise<LoginResponse> {
-  const response = await api.post("/users/2fa/verify/", { user_id, otp_code });
+  const response = await api.post("/users/2fa/verify/", { user_id, otp_code }, { withCredentials: true });
   return response.data;
 }
 
+// Logout
 export async function logoutUser(): Promise<void> {
-  await api.post("/users/logout/");
+  await api.post("/users/logout/", null, { withCredentials: true });
 }
 
-export async function refreshAccessToken(): Promise<LoginResponse> {
-  console.log("getting new one?")
-  const response = await api.post("/users/refresh/");
+// Refresh access token (cookie-based)
+export async function refreshAccessToken(): Promise<{ access: string; user: any }> {
+  const response = await api.post("/users/token/refresh/", null, { withCredentials: true });
   return response.data;
 }

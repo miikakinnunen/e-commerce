@@ -12,6 +12,11 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 from datetime import timedelta
+import os
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -21,7 +26,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-lqffdbw%az!06c4xj4$gv-zb6*(4ouyum#n15uif6l&a+*r9)*'
+#SECRET_KEY = 'django-insecure-lqffdbw%az!06c4xj4$gv-zb6*(4ouyum#n15uif6l&a+*r9)*'
+SECRET_KEY = os.environ.get("SECRET KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -44,6 +50,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt',
     'users',
     "rest_framework_simplejwt.token_blacklist",
+    "corsheaders",
 ]
 
 # Manual addition, defines that we use this authentication class for all views
@@ -54,6 +61,7 @@ REST_FRAMEWORK = {
 }
 
 MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware", #must be first
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -62,6 +70,8 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+
 
 ROOT_URLCONF = 'config.urls'
 
@@ -154,4 +164,42 @@ DEFAULT_FROM_EMAIL = "no-reply@example.local"
 FRONTEND_PASSWORD_RESET_URL = None #"http://localhost:3000/reset-password"  # example for local frontend
 
 # reCAPTCHA secret key (Google test key)
-RECAPTCHA_SECRET_KEY = "6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe"
+# RECAPTCHA_SECRET_KEY = "6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe" accepts all
+#RECAPTCHA_SECRET_KEY = "6LfIRMsrAAAAAEnR1ocCIISn2-iwPlu7coUWJyWC"
+RECAPTCHA_SECRET_KEY = os.environ.get("RECAPTCHA_SECRET_KEY")
+
+#Google OAuth secrets:
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID")
+GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET")
+
+CORS_ALLOWED_ORIGINS = [
+    # "http://localhost:3000",
+    # "http://127.0.0.1:3000",
+     "http://localhost:5173",      
+     "http://127.0.0.1:5173",      
+    # "http://localhost:8000",
+    # "http://127.0.0.1:8000",
+]
+
+CORS_ALLOW_CREDENTIALS = True
+
+# CORS_ALLOW_HEADERS = [
+#     'accept',
+#     'accept-encoding',
+#     'authorization',
+#     'content-type',
+#     'dnt',
+#     'origin',
+#     'user-agent',
+#     'x-csrftoken',
+#     'x-requested-with',
+# ]
+
+# CSRF_TRUSTED_ORIGINS = [
+#     "http://localhost:3000",
+#     "http://127.0.0.1:3000",
+#     "http://localhost:5173",      
+#     "http://127.0.0.1:5173",      
+# ]
+
+

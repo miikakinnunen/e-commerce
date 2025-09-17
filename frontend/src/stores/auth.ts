@@ -13,6 +13,7 @@ interface AuthState {
   user: User | null;
   accessToken: string | null;
   twoFAUserId: number | null;
+  initialized: boolean; // prevent repeated refresh calls
 }
 
 export const useAuthStore = defineStore("auth", {
@@ -20,18 +21,22 @@ export const useAuthStore = defineStore("auth", {
     user: null,
     accessToken: null,
     twoFAUserId: null,
+    initialized: false,
   }),
 
   actions: {
-    // This action re-establishes a session on app load
+    // Call this once on app startup
     async initializeAuth() {
-      // The refresh token is an HTTP-only cookie. We hit the backend to get a new access token.
+      if (this.initialized) return; // prevent hammering
+      this.initialized = true;
+
       try {
         const data = await refreshServiceAccessToken();
         this.accessToken = data.access ?? null;
         this.user = data.user ?? null;
-      } catch (error) {
-        this.logout();
+      } catch (err) {
+        this.user = null;
+        this.accessToken = null;
       }
     },
 
@@ -42,6 +47,7 @@ export const useAuthStore = defineStore("auth", {
 
     async login(email: string, password: string): Promise<{ twoFARequired: boolean }> {
       const data: LoginResponse = await loginUser({ email, password });
+      console.log("data:", data)
 
       if (data.twofa_required && data.user_id) {
         this.twoFAUserId = data.user_id;
@@ -71,13 +77,18 @@ export const useAuthStore = defineStore("auth", {
       this.accessToken = null;
       this.twoFAUserId = null;
     },
-    
-    // Action to be called by the API interceptor on a 401 error
+
+    // Call once on 401 from API interceptor
     async refreshAccessToken() {
-      console.log("calling ref token!")
-      const data = await refreshServiceAccessToken();
-      this.accessToken = data.access ?? null;
-      this.user = data.user ?? null;
+      try {
+        const data = await refreshServiceAccessToken();
+        this.accessToken = data.access ?? null;
+        this.user = data.user ?? null;
+        console.log("data:", data)
+      } catch (err) {
+        console.log("loggingout")
+        this.logout();
+      }
     },
   },
 });

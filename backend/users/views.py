@@ -42,6 +42,11 @@ from .utils import verify_recaptcha
 # Google OAuth imports:
 from google.oauth2 import id_token
 from google.auth.transport import requests as google_requests
+from django.db import IntegrityError, transaction
+
+#For custom refresh token (to accept cookies)
+from rest_framework_simplejwt.views import TokenRefreshView
+from .serializers import UserSerializer
 
 
 
@@ -132,21 +137,29 @@ class RegisterView(generics.CreateAPIView):
           informing the user that the token they provided is invalid. This prevents the server from crashing and gives a clear error message.
 """
 
+
 class LogoutView(APIView):
-    # If the JWT token is valid, it extracts payloads user id to fetch correspondin `User` model instance
-    # It then sets request.user to this `User` instance, `User` model inherits from `AbstractBaseUser`
-    # which as `is_authenticated` property that is always True, so permission check below only checks
-    # if that property exists/is true.
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
+        print("LOGGING OUT")
         try:
-            refresh_token = request.data["refresh"]
+            # 1️⃣ Prefer refresh token from cookie
+            refresh_token = request.COOKIES.get("refresh_token")
+
+            if not refresh_token:
+                return Response({"error": "Refresh token cookie missing"}, status=status.HTTP_400_BAD_REQUEST)
+
+            # 2️⃣ Blacklist the refresh token
             token = RefreshToken(refresh_token)
-            token.blacklist()  # mark token as blacklisted
-            return Response({"message": "Logout successful"}, status=status.HTTP_205_RESET_CONTENT)
-        except KeyError:
-            return Response({"error": "Refresh token required"}, status=status.HTTP_400_BAD_REQUEST)
+            token.blacklist()
+
+            # 3️⃣ Clear cookie
+            response = Response({"message": "Logout successful"}, status=status.HTTP_205_RESET_CONTENT)
+            response.delete_cookie("refresh_token")
+
+            return response
+
         except TokenError:
             return Response({"error": "Invalid or expired token"}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -256,10 +269,95 @@ class CustomLoginView(TokenObtainPairView):
         user = serializer.user
 
         if user.is_2fa_enabled:
-            return Response({"2fa_required": True, "user_id": user.id}, status=status.HTTP_200_OK)
+            return Response({"twofa_required": True, "user_id": user.id}, status=status.HTTP_200_OK)
 
         # If 2FA is not enabled, return the tokens.
-        return Response(serializer.validated_data, status=status.HTTP_200_OK)
+
+        refresh = RefreshToken.for_user(user)
+        access = refresh.access_token
+
+        response = Response(
+            {
+                "access": str(access),
+                "user": {
+                "id": user.id,
+                "email": user.email,
+                "first_name": user.first_name,
+                "last_name": user.last_name,
+                },
+            },  # 👈 only return access token in JSON
+            status=status.HTTP_200_OK
+        )
+
+        # 👇 Set refresh token in HttpOnly cookie
+        response.set_cookie(
+            key="refresh_token",
+            value=str(refresh),
+            httponly=True,
+            secure=False,       # only over HTTPS
+            samesite="Lax", # protect CSRF
+            #partitioned=True,
+            max_age=7*24*60*60, # 7 days
+        )
+
+        return response
+    
+
+class CookieTokenRefreshView(TokenRefreshView):
+    """
+    Custom refresh endpoint:
+    - Reads refresh token from cookie
+    - Rotates refresh token (single-use validation)
+    - Stores new refresh token in cookie
+    - Returns new access token + user info
+    """
+
+    def post(self, request, *args, **kwargs):
+        # 1️⃣ Inject refresh token from cookie into request.data
+        cookie_refresh = request.COOKIES.get("refresh_token")
+        if cookie_refresh:
+            # Some request.data are immutable → copy safely
+            data = request.data.copy()
+            data["refresh"] = cookie_refresh
+            request._full_data = data
+
+        # 2️⃣ Run the original TokenRefreshView logic
+        response = super().post(request, *args, **kwargs)
+
+        # If refresh failed → return error
+        if response.status_code != 200:
+            return response
+
+        # 3️⃣ If refresh succeeded → rotate cookie
+        new_refresh = response.data.pop("refresh", None)  # remove from JSON, keep in cookie
+        if new_refresh:
+            response.set_cookie(
+                key="refresh_token",
+                value=new_refresh,
+                httponly=True,
+                secure=False,     # ⚠️ change to True in production (HTTPS)
+                samesite="Lax",
+                max_age=7*24*60*60,
+            )
+
+        # 4️⃣ Attach user info to response
+        access = response.data.get("access")
+        if access:
+            try:
+                token = RefreshToken(new_refresh) if new_refresh else RefreshToken(cookie_refresh)
+                user_id = token["user_id"]
+                user = User.objects.get(id=user_id)
+                response.data["user"] = {
+                    "id": user.id,
+                    "email": user.email,
+                    "first_name": user.first_name,
+                    "last_name": user.last_name,
+                }
+            except Exception as e:
+                print("Error attaching user:", e)
+
+        return response
+
 
         
 
@@ -298,36 +396,79 @@ class GoogleOAuthView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
-        token = request.data.get("id_token")
-
-        if not token:
+        id_token_str = request.data.get("id_token")
+        if not id_token_str:
             return Response({"error": "ID token is required"}, status=status.HTTP_400_BAD_REQUEST)
 
+        # 1) Verify token with Google's library + ensure audience (your client id)
         try:
-            # ✅ Verify token with Google
-            idinfo = id_token.verify_oauth2_token(token, google_requests.Request())
-
-            # Ensure the token is actually issued by Google
-            if idinfo["iss"] not in ["accounts.google.com", "https://accounts.google.com"]:
-                return Response({"error": "Invalid issuer"}, status=status.HTTP_400_BAD_REQUEST)
-
-            # Extract email from the idinfo (basically google's payload)
-            email = idinfo["email"]
-
-            # ✅ Get or create user
-            user, created = User.objects.get_or_create(
-                email=email,
-                defaults={"first_name": idinfo.get("given_name", ""), "last_name": idinfo.get("family_name", "")}
+            idinfo = id_token.verify_oauth2_token(
+                id_token_str,
+                google_requests.Request(),
+                audience=getattr(settings, "GOOGLE_CLIENT_ID", None),
             )
-
-            # ✅ Issue our JWT tokens
-            refresh = RefreshToken.for_user(user)
-
-            return Response({
-                "access": str(refresh.access_token),
-                "refresh": str(refresh),
-                "created": created,  # tells frontend if this was a new signup
-            })
-
         except ValueError:
             return Response({"error": "Invalid ID token"}, status=status.HTTP_400_BAD_REQUEST)
+
+        # 2) Basic issuer check
+        if idinfo.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
+            return Response({"error": "Invalid token issuer"}, status=status.HTTP_400_BAD_REQUEST)
+
+        # 3) Extract email and verify
+        email = idinfo.get("email")
+        if not email:
+            return Response({"error": "Google token did not provide an email"}, status=status.HTTP_400_BAD_REQUEST)
+
+        # optional but recommended: require provider email_verified
+        if not (idinfo.get("email_verified") or idinfo.get("verified_email")):
+            return Response({"error": "Google email is not verified"}, status=status.HTTP_400_BAD_REQUEST)
+
+        first_name = idinfo.get("given_name", "")
+        last_name = idinfo.get("family_name", "")
+
+        # 4) Get or create user safely (avoid race conditions)
+        try:
+            with transaction.atomic():
+                user, created = User.objects.get_or_create(
+                    email=email,
+                    defaults={"first_name": first_name, "last_name": last_name},
+                )
+                if created:
+                    # social users typically don't have a local password
+                    user.set_unusable_password()
+                    user.save()
+        except IntegrityError:
+            # rare race: another process created user between get_or_create call
+            user = User.objects.get(email=email)
+
+        # 5) Issue JWTs and set refresh token as HttpOnly cookie
+        refresh = RefreshToken.for_user(user)
+        access = refresh.access_token
+
+        resp = Response(
+            {
+                "access": str(access),
+                "user": {
+                    "id": user.id,
+                    "email": user.email,
+                    "first_name": user.first_name,
+                    "last_name": user.last_name,
+                },
+            },
+            status=status.HTTP_200_OK,
+        )
+
+        # cookie: choose secure/samesite according to dev vs prod
+        # in production: secure=True and samesite="None"
+        # in development on http: secure=False, samesite="Lax" or "Strict"
+        resp.set_cookie(
+            key="refresh_token",
+            value=str(refresh),
+            httponly=True,
+            secure=not settings.DEBUG,  # True in prod
+            samesite="None" if not settings.DEBUG else "Lax",
+            max_age=int(getattr(settings, "SIMPLE_JWT", {}).get("REFRESH_TOKEN_LIFETIME", 7*24*60*60).total_seconds())
+            if hasattr(settings, "SIMPLE_JWT") else 7*24*60*60,
+        )
+
+        return resp

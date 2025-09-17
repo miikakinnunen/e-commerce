@@ -9,6 +9,7 @@ from .views import (
     CustomLoginView,
     Verify2FAView,
     GoogleOAuthView,
+    CookieTokenRefreshView,
     )
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,   # login → access+refresh
@@ -25,7 +26,7 @@ urlpatterns = [
     path("login/", CustomLoginView.as_view(), name="token_obtain_pair"),
 
     # /api/users/token/refresh/
-    path("token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    path("token/refresh/", CookieTokenRefreshView.as_view(), name="token_refresh"),
 
     # /api/users/token/verify/
     path("token/verify/", TokenVerifyView.as_view(), name="token_verify"),

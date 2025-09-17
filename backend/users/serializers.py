@@ -48,6 +48,7 @@ User = get_user_model()
     New User object
 """
 class RegisterSerializer(serializers.ModelSerializer):
+    print("3")
     # Defining "templates" for data fields what the incoming data SHOULD match
     # w/o=True means the fields are accepted as INPUT but should not be included in the
     # serialized output when data is returned to the client, so pw can go in, but not out.
@@ -75,8 +76,8 @@ class RegisterSerializer(serializers.ModelSerializer):
         user = User.objects.create_user(
             email=validated_data['email'],
             password=validated_data['password'],
-            first_name=validated_data['first_name'],
-            last_name=validated_data['last_name']
+            first_name=validated_data.get("first_name", ""),  # safe .get()
+            last_name=validated_data.get("last_name", ""),    # safe .get()
         )
         return user
 
@@ -128,3 +129,8 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
         user.set_password(new_password)
         user.save()
         return user
+    
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ("id", "email", "first_name", "last_name")

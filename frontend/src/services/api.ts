@@ -33,8 +33,11 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
     const authStore = useAuthStore();
+
+    // Check if the request is for the login endpoint
+    const isLoginEndpoint = originalRequest.url === "/users/login/";
     
-    if (error.response?.status !== 401 || originalRequest.url === "/users/refresh/" || originalRequest._retry) {
+    if (error.response?.status !== 401 || isLoginEndpoint || originalRequest.url === "/users/refresh/" || originalRequest._retry) {
       return Promise.reject(error);
     }
 
