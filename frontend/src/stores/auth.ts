@@ -6,15 +6,17 @@ import {
   registerUser, 
   verify2FA, 
   refreshAccessToken as refreshServiceAccessToken,
-  googleLoginUser
+  googleLoginUser,
+  enable2FA
 } from "../services/authService";
-import type { LoginResponse, RegisterPayload } from "../services/authService";
+import type { LoginResponse, RegisterPayload, TwoFAResponse } from "../services/authService";
 
 interface User {
   id: number;
   email: string;
   first_name?: string;
   last_name?: string;
+  is_2fa_enabled?: boolean;
 }
 
 interface AuthState {
@@ -22,6 +24,7 @@ interface AuthState {
   accessToken: string | null;
   twoFAUserId: number | null;
   initialized: boolean; // prevent repeated refresh calls
+  qr_code: string | null;
 }
 
 export const useAuthStore = defineStore("auth", {
@@ -30,6 +33,7 @@ export const useAuthStore = defineStore("auth", {
     accessToken: null,
     twoFAUserId: null,
     initialized: false,
+    qr_code: null,
   }),
 
   actions: {
@@ -69,20 +73,32 @@ export const useAuthStore = defineStore("auth", {
     },
 
   
-    async loginWithGoogle(idToken: string) {
+    async loginWithGoogle(idToken: string): Promise<{ twoFARequired: boolean }> {
       const data: LoginResponse = await googleLoginUser(idToken);
 
       if (data.twofa_required && data.user_id) {
         this.twoFAUserId = data.user_id;
         return { twoFARequired: true };
       }
+      
 
       this.accessToken = data.access ?? null;
       this.user = data.user ?? null;
       this.twoFAUserId = null;
-      return data;
+      return { twoFARequired: false };
     },
 
+    async enable2FA(): Promise<TwoFAResponse> {
+      try { 
+        const data = await enable2FA();
+        if (this.user) {
+          this.user.is_2fa_enabled = data.twofaenabled
+        }
+        return data
+      } catch (error) {
+        throw error
+      }
+    },
 
     async verify2FA(otp_code: string) {
       if (!this.twoFAUserId) throw new Error("No 2FA flow in progress");

@@ -236,12 +236,18 @@ class Enable2FAView(APIView):
     def post(self, request):
         user = request.user
 
-        if user.is_2fa_enabled:
-            return Response(
-                {"error": "2FA already enabled"},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
+        if user.is_2fa_enabled and user.otp_secret:
+            # 2FA is already enabled, so we're just re-generating the QR code
+            # using the existing secret.
+            secret = user.otp_secret
+            qr_base64 = generate_2fa_qr_code(user.email, secret)
+            
+            return Response({
+                "message": "Here is your existing QR code.",
+                "qr_code": qr_base64,
+                "twofaenabled": True,
+            }, status=status.HTTP_200_OK)
+        
         # Generate new secret
         secret = pyotp.random_base32()
         user.otp_secret = secret
@@ -252,8 +258,9 @@ class Enable2FAView(APIView):
         qr_base64 = generate_2fa_qr_code(user.email, secret)
 
         return Response({
-            "message": "2FA enabled. Scan QR code with your Authenticator app.",
+            "message": "Scan QR code with your Authenticator app.",
             "qr_code": qr_base64,
+            "twofaenabled": True,
             # "secret": secret   # ⚠️ optional, only if you want to provide recovery setup
         }, status=status.HTTP_201_CREATED)
     
@@ -284,6 +291,7 @@ class CustomLoginView(TokenObtainPairView):
                 "email": user.email,
                 "first_name": user.first_name,
                 "last_name": user.last_name,
+                "is_2fa_enabled": user.is_2fa_enabled,
                 },
             },  # 👈 only return access token in JSON
             status=status.HTTP_200_OK
@@ -352,6 +360,7 @@ class CookieTokenRefreshView(TokenRefreshView):
                     "email": user.email,
                     "first_name": user.first_name,
                     "last_name": user.last_name,
+                    "is_2fa_enabled": user.is_2fa_enabled,
                 }
             except Exception as e:
                 print("Error attaching user:", e)
@@ -369,25 +378,51 @@ class Verify2FAView(APIView):
         user_id = request.data.get("user_id")
 
         if not user_id or not otp_code:
+            print("error1")
             return Response({"error": "User ID and OTP code are required"}, status=status.HTTP_400_BAD_REQUEST)
 
         # ✅ Look up user by ID (only one DB query)
         try:
             user = User.objects.get(pk=user_id)
         except User.DoesNotExist:
+            print("error2")
             return Response({"error": "Invalid user"}, status=status.HTTP_400_BAD_REQUEST)
 
         # Verify OTP
         totp = pyotp.TOTP(user.otp_secret)
         if not totp.verify(otp_code):
+            print("error3")
             return Response({"error": "Invalid OTP"}, status=status.HTTP_400_BAD_REQUEST)
 
-        # ✅ Success: issue JWT tokens
         refresh = RefreshToken.for_user(user)
-        return Response({
-            "access": str(refresh.access_token),
-            "refresh": str(refresh),
-        }, status=status.HTTP_200_OK)
+        access = refresh.access_token
+
+        response = Response(
+            {
+                "access": str(access),
+                "user": {
+                "id": user.id,
+                "email": user.email,
+                "first_name": user.first_name,
+                "last_name": user.last_name,
+                "is_2fa_enabled": user.is_2fa_enabled,
+                },
+            },  # 👈 only return access token in JSON
+            status=status.HTTP_200_OK
+        )
+
+        # 👇 Set refresh token in HttpOnly cookie
+        response.set_cookie(
+            key="refresh_token",
+            value=str(refresh),
+            httponly=True,
+            secure=False,       # only over HTTPS
+            samesite="Lax", # protect CSRF
+            #partitioned=True,
+            max_age=7*24*60*60, # 7 days
+        )
+
+        return response
 
     
 ####
@@ -441,6 +476,13 @@ class GoogleOAuthView(APIView):
             # rare race: another process created user between get_or_create call
             user = User.objects.get(email=email)
 
+        # if 2fa is enabled, prompt for code
+        if user.is_2fa_enabled:
+                return Response(
+                    {"twofa_required": True, "user_id": user.id},
+                    status=status.HTTP_200_OK
+                )
+
         # 5) Issue JWTs and set refresh token as HttpOnly cookie
         refresh = RefreshToken.for_user(user)
         access = refresh.access_token
@@ -453,6 +495,7 @@ class GoogleOAuthView(APIView):
                     "email": user.email,
                     "first_name": user.first_name,
                     "last_name": user.last_name,
+                    "is_2fa_enabled": user.is_2fa_enabled,
                 },
             },
             status=status.HTTP_200_OK,

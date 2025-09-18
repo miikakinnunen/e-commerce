@@ -25,9 +25,16 @@ export interface LoginResponse {
     email: string;
     first_name?: string;
     last_name?: string;
+    is_2fa_enabled?: boolean;
   };
   twofa_required?: boolean;
   user_id?: number;
+}
+
+export interface TwoFAResponse {
+  message: string;
+  qr_code: string;
+  twofaenabled: boolean;
 }
 
 // Register
@@ -39,6 +46,12 @@ export async function registerUser(payload: RegisterPayload): Promise<RegisterRe
 // Login
 export async function loginUser(payload: LoginPayload): Promise<LoginResponse> {
   const response = await api.post("/users/login/", payload, { withCredentials: true });
+  return response.data;
+}
+
+// Enable 2FA
+export async function enable2FA(): Promise<TwoFAResponse> {
+  const response = await api.post("/users/2fa/enable/", null, { withCredentials: true });
   return response.data;
 }
 

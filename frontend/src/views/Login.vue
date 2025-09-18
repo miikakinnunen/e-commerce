@@ -2,17 +2,18 @@
   <div class="login-container">
     <h2 v-if="!auth.user">Login</h2>
 
-    <!-- Show form only if user is not logged in -->
-    <form v-if="!auth.user" @submit.prevent="handleLogin">
-      <input v-model="email" type="email" placeholder="Email" required />
-      <input v-model="password" type="password" placeholder="Password" required />
-      <button type="submit">Login</button>
-    </form>
+    <div v-if="!auth.user">
+      <form @submit.prevent="handleLogin">
+        <input v-model="email" type="email" placeholder="Email" required />
+        <input v-model="password" type="password" placeholder="Password" required />
+        <button type="submit">Login</button>
+      </form>
+      <div class="divider">OR</div>
+      <GoogleLogin :callback="handleGoogleLogin" />
+    </div>
 
-    <div class="divider">OR</div>
 
-    <!-- Google login button -->
-    <GoogleLogin :callback="handleGoogleLogin" />
+    
 
     <!-- 2FA input -->
     <div v-if="auth.twoFAUserId">
@@ -25,11 +26,27 @@
     <div v-if="auth.user">
       <p>User <strong>{{ auth.user.email }}</strong> logged in.</p>
       <button @click="handleLogout">Logout</button>
+
+      <div v-if="auth.user.is_2fa_enabled">
+        <p>2FA Currently Enabled</p>
+        <button v-if="!qrCode" @click="handleShow2FA">Show QR code</button>
+        <div v-if="qrCode">
+          <p>{{ twofamessage }}</p>
+          <img :src="'data:image/png;base64,' + qrCode" alt="2FA QR Code" />
+        </div>
+      </div>
+      <div v-else>
+        <p>2FA Currently Disabled</p>
+        <button @click="handleShow2FA">Enable</button>
+      </div>
     </div>
 
     <!-- Feedback messages -->
     <p v-if="error" class="error">{{ error }}</p>
     <p v-if="success" class="success">{{ success }}</p>
+
+    <!-- 2FA status change -->
+     
   </div>
 </template>
 
@@ -42,9 +59,14 @@ const auth = useAuthStore();
 
 const email = ref("");
 const password = ref("");
-const otp = ref("");
+
 const error = ref("");
 const success = ref("");
+// 2FA
+const otp = ref("");
+const twofamessage = ref("");
+const qrCode = ref("");
+
 
 // On page load, initialize auth (refresh token if cookie exists)
 onMounted(async () => {
@@ -72,11 +94,34 @@ const handleLogin = async () => {
 };
 
 async function handleGoogleLogin(response: any) {
+  error.value = "";
+  success.value = "";
   try {
     const idToken = response.credential;
-    await auth.loginWithGoogle(idToken);
+    const result = await auth.loginWithGoogle(idToken);
+    if (result.twoFARequired) {
+      success.value = "2FA is required. Please check your authenticator app.";
+    } else {
+      success.value = `Login successful! Welcome ${auth.user?.email}`;
+      // Clear form
+      email.value = "";
+      password.value = "";
+    }
   } catch (err) {
     console.error("Google login failed", err);
+  }
+}
+
+// Enable 2FA
+const handleShow2FA = async () => {
+  //error.value = "";
+  //success.value = "";
+  try {
+    const response = await auth.enable2FA();
+    qrCode.value = response.qr_code;
+    twofamessage.value = response.message;
+  } catch (err: any) {
+    error.value = err.response?.data?.detail || err.message || "2FA request errror";
   }
 }
 
