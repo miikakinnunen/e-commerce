@@ -27,7 +27,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
 #SECRET_KEY = 'django-insecure-lqffdbw%az!06c4xj4$gv-zb6*(4ouyum#n15uif6l&a+*r9)*'
-SECRET_KEY = os.environ.get("SECRET KEY")
+SECRET_KEY = os.environ.get("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True

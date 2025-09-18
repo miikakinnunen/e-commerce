@@ -58,3 +58,8 @@ export async function refreshAccessToken(): Promise<{ access: string; user: any 
   const response = await api.post("/users/token/refresh/", null, { withCredentials: true });
   return response.data;
 }
+
+export async function googleLoginUser(idToken: string) {
+  const response = await api.post("/users/google-oauth/", { id_token: idToken });
+  return response.data;
+}

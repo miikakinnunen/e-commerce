@@ -9,6 +9,11 @@
       <button type="submit">Login</button>
     </form>
 
+    <div class="divider">OR</div>
+
+    <!-- Google login button -->
+    <GoogleLogin :callback="handleGoogleLogin" />
+
     <!-- 2FA input -->
     <div v-if="auth.twoFAUserId">
       <h3>Enter 2FA Code</h3>
@@ -31,6 +36,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { useAuthStore } from "../stores/auth";
+import { GoogleLogin } from "vue3-google-login";
 
 const auth = useAuthStore();
 
@@ -64,6 +70,15 @@ const handleLogin = async () => {
     error.value = err.response?.data?.detail || err.message || "Login failed.";
   }
 };
+
+async function handleGoogleLogin(response: any) {
+  try {
+    const idToken = response.credential;
+    await auth.loginWithGoogle(idToken);
+  } catch (err) {
+    console.error("Google login failed", err);
+  }
+}
 
 // 2FA verification
 const handle2FA = async () => {

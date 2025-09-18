@@ -1,5 +1,13 @@
+// src/stores/auth.ts
 import { defineStore } from "pinia";
-import { loginUser, logoutUser, registerUser, verify2FA, refreshAccessToken as refreshServiceAccessToken } from "../services/authService";
+import { 
+  loginUser, 
+  logoutUser, 
+  registerUser, 
+  verify2FA, 
+  refreshAccessToken as refreshServiceAccessToken,
+  googleLoginUser
+} from "../services/authService";
 import type { LoginResponse, RegisterPayload } from "../services/authService";
 
 interface User {
@@ -59,6 +67,22 @@ export const useAuthStore = defineStore("auth", {
       this.twoFAUserId = null;
       return { twoFARequired: false };
     },
+
+  
+    async loginWithGoogle(idToken: string) {
+      const data: LoginResponse = await googleLoginUser(idToken);
+
+      if (data.twofa_required && data.user_id) {
+        this.twoFAUserId = data.user_id;
+        return { twoFARequired: true };
+      }
+
+      this.accessToken = data.access ?? null;
+      this.user = data.user ?? null;
+      this.twoFAUserId = null;
+      return data;
+    },
+
 
     async verify2FA(otp_code: string) {
       if (!this.twoFAUserId) throw new Error("No 2FA flow in progress");

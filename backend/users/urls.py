@@ -49,5 +49,5 @@ urlpatterns = [
     # -> {access:, refresh:} (tokens)
     path("2fa/verify/", Verify2FAView.as_view(), name="verify-2fa"),
 
-    path("oauth/google/", GoogleOAuthView.as_view(), name="google_oauth"),
+    path("google-oauth/", GoogleOAuthView.as_view(), name="google_oauth"),
 ]
