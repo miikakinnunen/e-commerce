@@ -159,9 +159,14 @@ SIMPLE_JWT = {
 }
 
 # Password reset settings
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 DEFAULT_FROM_EMAIL = "no-reply@example.local"
-FRONTEND_PASSWORD_RESET_URL = None #"http://localhost:3000/reset-password"  # example for local frontend
+EMAIL_HOST = "smtp.gmail.com"
+EMAIL_PORT = 587
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD")
+EMAIL_USE_TLS = True
+FRONTEND_PASSWORD_RESET_URL = "http://localhost:5173/reset-confirm"
 
 # reCAPTCHA secret key (Google test key)
 # RECAPTCHA_SECRET_KEY = "6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe" accepts all

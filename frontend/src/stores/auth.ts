@@ -7,7 +7,9 @@ import {
   verify2FA, 
   refreshAccessToken as refreshServiceAccessToken,
   googleLoginUser,
-  enable2FA
+  enable2FA,
+  requestPasswordReset,
+  confirmPasswordReset,
 } from "../services/authService";
 import type { LoginResponse, RegisterPayload, TwoFAResponse } from "../services/authService";
 
@@ -72,7 +74,15 @@ export const useAuthStore = defineStore("auth", {
       return { twoFARequired: false };
     },
 
-  
+    async requestPasswordReset(email: string) {
+      return await requestPasswordReset(email);
+    },
+
+    async confirmPasswordReset(uid: string, token: string, new_password: string, confirm_password: string) {
+      return await confirmPasswordReset(uid, token, new_password, confirm_password);
+    },
+
+
     async loginWithGoogle(idToken: string): Promise<{ twoFARequired: boolean }> {
       const data: LoginResponse = await googleLoginUser(idToken);
 

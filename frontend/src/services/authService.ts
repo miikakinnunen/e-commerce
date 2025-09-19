@@ -72,7 +72,25 @@ export async function refreshAccessToken(): Promise<{ access: string; user: any 
   return response.data;
 }
 
+// Login / Register with google oauth
 export async function googleLoginUser(idToken: string) {
   const response = await api.post("/users/google-oauth/", { id_token: idToken });
+  return response.data;
+}
+
+// Request password reset
+export async function requestPasswordReset(email: string) {
+  const response = await api.post("/users/password-reset/", { email });
+  return response.data;
+}
+
+// confirm password reset
+export async function confirmPasswordReset(uid: string, token: string, newPassword: string, confirmPassword: string) {
+  const response = await api.post("/users/password-reset/confirm/", {
+    uid,
+    token,
+    new_password: newPassword,
+    confirm_password: confirmPassword,
+  });
   return response.data;
 }
