@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'users',
     "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
+    "catalog",
 ]
 
 # Manual addition, defines that we use this authentication class for all views
