@@ -1,0 +1,45 @@
+// services/catalog.ts
+import api from "./api";
+
+export interface Book {
+  id: number;
+  title: string;
+  description: string;
+  price: string; // DecimalField comes as string in DRF
+  stock_quantity: number;
+  isbn: string;
+  image_url?: string;
+  weight_g: string;
+  height_cm: string;
+  width_cm: string;
+  depth_cm: string;
+  brand: { id: number; name: string };
+  category: { id: number; name: string };
+  authors: { id: number; name: string }[];
+}
+
+export interface FacetResponse {
+  categories: { category__id: number; category__name: string; count: number }[];
+  brands: { brand__id: number; brand__name: string; count: number }[];
+  price_min: string;
+  price_max: string;
+}
+
+export interface SuggestionResponse {
+  suggestions: string[];
+}
+
+export async function fetchBooks(params?: Record<string, any>): Promise<Book[]> {
+  const res = await api.get("/books/", { params });
+  return Array.isArray(res.data) ? res.data : res.data.results;
+}
+
+export async function fetchFacets(params?: Record<string, any>): Promise<FacetResponse> {
+  const res = await api.get<FacetResponse>("/books/facets/", { params });
+  return res.data;
+}
+
+export async function fetchSuggestions(q: string): Promise<string[]> {
+  const res = await api.get<SuggestionResponse>("/books/suggest/", { params: { q } });
+  return res.data.suggestions;
+}
