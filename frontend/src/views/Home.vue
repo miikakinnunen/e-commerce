@@ -9,7 +9,10 @@
           <!-- add sorting / pagination controls here -->
         </div>
 
-        <CatalogGrid :items="books" :loading="loading" />
+        <CatalogGrid :items="books" :loading="loading" :total="total" />
+      </div>
+      <div class="login-bar">
+        <LoginBar />
       </div>
     </div>
   </div>
@@ -21,6 +24,7 @@ import { useCatalogStore } from "../stores/catalog";
 import SearchBar from "../components/SearchBar.vue";
 import CatalogGrid from "../components/CatalogGrid.vue";
 import Facets from "../components/Facets.vue";
+import LoginBar from "../components/LoginBar.vue"
 
 const catalog = useCatalogStore();
 
@@ -66,6 +70,7 @@ watch(
 
 const books = computed(() => catalog.books);
 const loading = computed(() => catalog.loading);
+const total = computed(() => catalog.total);
 </script>
 
 <style scoped>

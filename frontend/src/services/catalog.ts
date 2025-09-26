@@ -29,9 +29,16 @@ export interface SuggestionResponse {
   suggestions: string[];
 }
 
-export async function fetchBooks(params?: Record<string, any>): Promise<Book[]> {
+export interface PaginatedResponse<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+}
+
+export async function fetchBooks(params?: Record<string, any>): Promise<PaginatedResponse<Book>> {
   const res = await api.get("/books/", { params });
-  return Array.isArray(res.data) ? res.data : res.data.results;
+  return res.data as PaginatedResponse<Book>;
 }
 
 export async function fetchFacets(params?: Record<string, any>): Promise<FacetResponse> {

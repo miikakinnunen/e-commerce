@@ -122,11 +122,25 @@ export const useAuthStore = defineStore("auth", {
     },
 
     async logout() {
-      await logoutUser();
+    // If we have no token or no user, just clear state, don't call API
+    if (!this.accessToken || !this.user) {
       this.user = null;
       this.accessToken = null;
       this.twoFAUserId = null;
-    },
+      return;
+    }
+
+    try {
+      await logoutUser();
+    } catch (err) {
+      // You can safely ignore 401 here, means server already considers session gone
+      console.warn("Logout failed or already logged out:", err);
+    }
+
+    this.user = null;
+    this.accessToken = null;
+    this.twoFAUserId = null;
+  },
 
     // Call once on 401 from API interceptor
     async refreshAccessToken() {
@@ -137,7 +151,9 @@ export const useAuthStore = defineStore("auth", {
         console.log("data:", data)
       } catch (err) {
         console.log("loggingout")
-        this.logout();
+        this.user = null;
+        this.accessToken = null;
+        this.twoFAUserId = null;
       }
     },
   },

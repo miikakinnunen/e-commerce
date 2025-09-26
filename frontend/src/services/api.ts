@@ -37,7 +37,13 @@ api.interceptors.response.use(
     // Check if the request is for the login endpoint
     const isLoginEndpoint = originalRequest.url === "/users/login/";
     
-    if (error.response?.status !== 401 || isLoginEndpoint || originalRequest.url === "/users/refresh/" || originalRequest._retry) {
+    if (
+      error.response?.status !== 401 ||
+      isLoginEndpoint ||
+      originalRequest.url === "/users/refresh/" ||
+      originalRequest._retry ||
+      !authStore.accessToken // <- prevent infinite loop here
+    ) {
       return Promise.reject(error);
     }
 

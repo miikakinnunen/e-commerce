@@ -4,8 +4,8 @@
     <div class="meta">
       <h3 class="title">{{ book.title }}</h3>
       <p class="authors">{{ authorsText }}</p>
-      <p class="price">€{{ book.price }}</p>
-      <p class="stock" v-if="book.stock_quantity <= 0">Out of stock</p>
+      <p class="price">{{ book.price }}€</p>
+      <p class="in stock">In stock: {{book.stock_quantity}}</p>
       <img v-if="book.image_url" :src="book.image_url" :alt="'no available image'" class="cover" />
     </div>
   </article>

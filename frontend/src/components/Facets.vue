@@ -1,5 +1,13 @@
 <template>
   <aside class="facets">
+    <PriceSlider
+      v-if="facets"
+      :min="Number(facets.price_min)"
+      :max="Number(facets.price_max)"
+      @change="updatePriceRange"
+    />
+
+    <!-- categories -->
     <section v-if="facets">
       <h4>Categories</h4>
       <ul>
@@ -14,6 +22,7 @@
       </ul>
     </section>
 
+    <!-- brands -->
     <section v-if="facets">
       <h4>Brands</h4>
       <ul>
@@ -35,10 +44,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useCatalogStore } from "../stores/catalog";
-
+import PriceSlider from "./PriceSlider.vue";
 
 const catalog = useCatalogStore();
-
 
 const facets = computed(() => catalog.facets);
 const selectedCategory = computed(() => catalog.filters?.category ?? null);
@@ -57,15 +65,15 @@ function toggleBrand(name: string) {
   catalog.loadFacets();
 }
 
+function updatePriceRange(range: { min: number; max: number }) {
+  catalog.setPriceRange(range.min, range.max);
+  catalog.loadBooks();
+  catalog.loadFacets();
+}
+
 function clearAll() {
   catalog.clearFilters();
   catalog.loadBooks();
   catalog.loadFacets();
-
 }
 </script>
-
-<style scoped>
-.facets { padding:12px; border-right:1px solid #eee; width:230px; }
-button.active { font-weight:700; }
-</style>
