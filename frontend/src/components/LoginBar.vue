@@ -17,8 +17,8 @@
 
     <div v-if="isOpen" class="dropdown-menu">
         <div v-if="!auth.user">
-            <router-link to="/login" @click="closeDropdown">Sign In</router-link>
-            <router-link to="/register" @click="closeDropdown">Sign Up</router-link>
+            <router-link to="/login" @click="closeDropdown">Log in</router-link>
+            <router-link to="/register" @click="closeDropdown">Register</router-link>
         </div>
         <div v-else>
             <p>User <strong>{{ auth.user.email }}</strong> logged in.</p>

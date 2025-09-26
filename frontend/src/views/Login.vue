@@ -55,8 +55,10 @@
 import { ref, onMounted } from "vue";
 import { useAuthStore } from "../stores/auth";
 import { GoogleLogin } from "vue3-google-login";
+import { useRouter } from "vue-router";
 
 const auth = useAuthStore();
+const router = useRouter();
 
 const email = ref("");
 const password = ref("");
@@ -88,6 +90,8 @@ const handleLogin = async () => {
       // Clear form
       email.value = "";
       password.value = "";
+
+      router.push("/");
     }
   } catch (err: any) {
     error.value = err.response?.data?.detail || err.message || "Login failed.";
@@ -107,6 +111,8 @@ async function handleGoogleLogin(response: any) {
       // Clear form
       email.value = "";
       password.value = "";
+
+      router.push("/");
     }
   } catch (err) {
     console.error("Google login failed", err);
@@ -134,6 +140,8 @@ const handle2FA = async () => {
     await auth.verify2FA(otp.value);
     success.value = `2FA successful! Welcome ${auth.user?.email}`;
     otp.value = "";
+
+    router.push("/");
   } catch (err: any) {
     error.value = err.response?.data?.detail || err.message || "Invalid OTP";
   }

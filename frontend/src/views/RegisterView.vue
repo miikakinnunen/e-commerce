@@ -1,5 +1,5 @@
 <template>
-  <div class="register">
+  <div v-if="!auth.user" class="register">
     <h2>Register</h2>
     <form @submit.prevent="handleSubmit">
       <input v-model="email" type="email" placeholder="Email" required />
@@ -16,10 +16,16 @@
       />
 
       <button type="submit">Sign Up</button>
+
+      <div class="divider">OR authenticate and registrate with Google OAuth</div>
+      <GoogleLogin :callback="handleGoogleLogin" />
     </form>
 
     <p v-if="error" class="error">{{ error }}</p>
     <p v-if="success" class="success">{{ success }}</p>
+  </div>
+  <div v-if="auth.user">
+    <h2>User already registered</h2>
   </div>
 </template>
 
@@ -27,10 +33,12 @@
 import { ref } from "vue";
 import { useAuthStore } from "../stores/auth";
 import { RecaptchaV2, useRecaptcha } from "vue3-recaptcha-v2";
+import { useRouter } from "vue-router";
 
 // Pinia auth store
 const auth = useAuthStore();
 
+const router = useRouter();
 // Form fields
 const email = ref("");
 const password = ref("");
@@ -95,6 +103,27 @@ const handleSubmit = async () => {
     error.value = err.response?.data?.error || "Registration failed";
   }
 };
+
+async function handleGoogleLogin(response: any) {
+  error.value = "";
+  success.value = "";
+  try {
+    const idToken = response.credential;
+    const result = await auth.loginWithGoogle(idToken);
+    if (result.twoFARequired) {
+      success.value = "2FA is required. Please check your authenticator app.";
+    } else {
+      success.value = `Login successful! Welcome ${auth.user?.email}`;
+      // Clear form
+      email.value = "";
+      password.value = "";
+
+      router.push("/");
+    }
+  } catch (err) {
+    console.error("Google login failed", err);
+  }
+}
 </script>
 
 <style scoped>
