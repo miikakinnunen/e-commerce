@@ -3,8 +3,14 @@
     <h2>Register</h2>
     <form @submit.prevent="handleSubmit">
       <input v-model="email" type="email" placeholder="Email" required />
+      <p v-if="errors.email" class="error">{{ errors.email }}</p>
+
       <input v-model="password" type="password" placeholder="Password" required />
+      <p v-if="errors.password" class="error">{{ errors.password }}</p>
+
       <input v-model="password2" type="password" placeholder="Confirm Password" required />
+      <p v-if="errors.password2" class="error">{{ errors.password2 }}</p>
+
       <input v-model="firstName" placeholder="First Name (optional)" />
       <input v-model="lastName" placeholder="Last Name (optional)" />
 
@@ -14,6 +20,7 @@
         @load-callback="onVerify"
         @expired-callback="onExpire"
       />
+      <p v-if="errors.recaptcha" class="error">{{ errors.recaptcha }}</p>
 
       <button type="submit">Sign Up</button>
 
@@ -23,6 +30,9 @@
 
     <p v-if="error" class="error">{{ error }}</p>
     <p v-if="success" class="success">{{ success }}</p>
+    <div v-if ="registersuccess">
+      <router-link to="/login">Log in</router-link>
+    </div>
   </div>
   <div v-if="auth.user">
     <h2>User already registered</h2>
@@ -30,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, reactive } from "vue";
 import { useAuthStore } from "../stores/auth";
 import { RecaptchaV2, useRecaptcha } from "vue3-recaptcha-v2";
 import { useRouter } from "vue-router";
@@ -47,6 +57,8 @@ const firstName = ref("");
 const lastName = ref("");
 const error = ref("");
 const success = ref("");
+const registersuccess = ref(false)
+const errors = reactive<{ email?: string; password?: string; password2?: string; recaptcha?: string;}>({});
 
 // reCAPTCHA
 const recaptchaToken = ref("");
@@ -73,21 +85,63 @@ const onExpire = () => {
   recaptchaToken.value = "";
 };
 
+// validate inputs
+function validate() {
+  errors.email = "";
+  errors.password = "";
+  errors.password2 = "";
+
+  if (!email.value) {
+    errors.email = "Email is required";
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+    errors.email = "Invalid email format";
+  }
+
+  if (!password.value) {
+    errors.password = "Password is required";
+  } else if (password.value.length < 8) {
+    errors.password = "Password must be at least 8 characters";
+  }
+
+  if (password.value !== password2.value) {
+      errors.password2 = "Passwords do not match.";
+    }
+
+  if (!recaptchaToken.value) {
+      errors.recaptcha = "Please complete the reCAPTCHA.";
+    }
+
+  return !errors.email && !errors.password && !errors.password2 && !errors.recaptcha;
+}
+
 // Submit handler
 const handleSubmit = async () => {
+  if (!validate()) return;
+  registersuccess.value = false
   try {
     error.value = "";
     success.value = "";
 
-    if (!recaptchaToken.value) {
-      error.value = "Please complete the reCAPTCHA.";
-      return;
-    }
+    // if (!email.value) {
+    // errors.email = "Email is required";
+    // } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+    //   errors.email = "Invalid email format";
+    // }
 
-    if (password.value !== password2.value) {
-      error.value = "Passwords do not match.";
-      return;
-    }
+    // if (!recaptchaToken.value) {
+    //   error.value = "Please complete the reCAPTCHA.";
+    //   return;
+    // }
+
+    // if (password.value !== password2.value) {
+    //   error.value = "Passwords do not match.";
+    //   return;
+    // }
+
+    // if (password.value.length < 8) {
+    //   error.value ="Password needs to be at least 8 characters long.";
+    //   return
+    // }
 
     const result = await auth.register({
       email: email.value,
@@ -99,8 +153,13 @@ const handleSubmit = async () => {
     });
 
     success.value = result.message || "Registration successful! You can now log in.";
+    registersuccess.value = true
   } catch (err: any) {
-    error.value = err.response?.data?.error || "Registration failed";
+    error.value = err.response?.data?.recaptcha
+    || err.response?.data?.email
+    || err.response?.data?.password
+    || err.response?.data?.error 
+    || "Registration failed";
   }
 };
 

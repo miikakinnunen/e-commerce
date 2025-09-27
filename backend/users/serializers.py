@@ -7,6 +7,9 @@ from django.contrib.auth.tokens import default_token_generator
 from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode
 
+#reCAPTCHA imports:
+from .utils import verify_recaptcha
+
 
 """
 Imports:
@@ -48,12 +51,12 @@ User = get_user_model()
     New User object
 """
 class RegisterSerializer(serializers.ModelSerializer):
-    print("3")
     # Defining "templates" for data fields what the incoming data SHOULD match
     # w/o=True means the fields are accepted as INPUT but should not be included in the
     # serialized output when data is returned to the client, so pw can go in, but not out.
     password = serializers.CharField(write_only=True, required=True, validators=[validate_password])
     password2 = serializers.CharField(write_only=True, required=True)
+    
 
 
     """
@@ -67,6 +70,15 @@ class RegisterSerializer(serializers.ModelSerializer):
         fields = ('email', 'first_name', 'last_name', 'password', 'password2')
 
     def validate(self, attrs):
+        ###############
+        # recaptcha_token = attrs.get("recaptcha")
+        # if not recaptcha_token:
+        #     raise serializers.ValidationError({"recaptcha": "reCAPTCHA token is required."})
+
+        # if not verify_recaptcha(recaptcha_token):
+        #     raise serializers.ValidationError({"recaptcha": "Invalid reCAPTCHA."})
+        ###############
+        
         if attrs['password'] != attrs['password2']:
             raise serializers.ValidationError({"password": "Passwords do not match."})
         return attrs

@@ -5,7 +5,9 @@
     <div v-if="!auth.user">
       <form @submit.prevent="handleLogin">
         <input v-model="email" type="email" placeholder="Email" required />
+        <p v-if="errors.email" class="error">{{ errors.email }}</p>
         <input v-model="password" type="password" placeholder="Password" required />
+        <p v-if="errors.password" class="error">{{ errors.password }}</p>
         <button type="submit">Login</button>
         <router-link to="/reset-request">Forgot password?</router-link>
       </form>
@@ -52,7 +54,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, onMounted, reactive } from "vue";
 import { useAuthStore } from "../stores/auth";
 import { GoogleLogin } from "vue3-google-login";
 import { useRouter } from "vue-router";
@@ -76,8 +78,30 @@ onMounted(async () => {
   await auth.initializeAuth();
 });
 
+const errors = reactive<{ email?: string; password?: string }>({});
+
+function validate() {
+  errors.email = "";
+  errors.password = "";
+
+  if (!email.value) {
+    errors.email = "Email is required";
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+    errors.email = "Invalid email format";
+  }
+
+  if (!password.value) {
+    errors.password = "Password is required";
+  } else if (password.value.length < 8) {
+    errors.password = "Password must be at least 8 characters";
+  }
+
+  return !errors.email && !errors.password;
+}
+
 // Login action
 const handleLogin = async () => {
+  if (!validate()) return;
   error.value = "";
   success.value = "";
   try {

@@ -6,7 +6,7 @@
       :max="Number(facets.price_max)"
       @change="updatePriceRange"
     />
-
+    <button v-if="hasAnyFilter" @click="clearAll">Clear filters</button>
     <!-- categories -->
     <section v-if="facets">
       <h4>Categories</h4>
@@ -37,7 +37,7 @@
       </ul>
     </section>
 
-    <button v-if="hasAnyFilter" @click="clearAll">Clear filters</button>
+    
   </aside>
 </template>
 
@@ -55,25 +55,25 @@ const hasAnyFilter = computed(() => Object.keys(catalog.filters || {}).length > 
 
 function toggleCategory(name: string) {
   catalog.setFilter("category", selectedCategory.value === name ? "" : name);
-  catalog.loadBooks();
-  catalog.loadFacets();
+  // catalog.loadBooks();
+  // catalog.loadFacets();
 }
 
 function toggleBrand(name: string) {
   catalog.setFilter("brand", selectedBrand.value === name ? "" : name);
-  catalog.loadBooks();
-  catalog.loadFacets();
+  // catalog.loadBooks();
+  // catalog.loadFacets();
 }
 
 function updatePriceRange(range: { min: number; max: number }) {
   catalog.setPriceRange(range.min, range.max);
-  catalog.loadBooks();
-  catalog.loadFacets();
+  // catalog.loadBooks();
+  // catalog.loadFacets();
 }
 
 function clearAll() {
   catalog.clearFilters();
-  catalog.loadBooks();
-  catalog.loadFacets();
+  // catalog.loadBooks();
+  // catalog.loadFacets();
 }
 </script>
