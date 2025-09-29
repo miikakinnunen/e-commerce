@@ -1,3 +1,4 @@
+# catalog/views.py
 from django.shortcuts import render
 from django.core.cache import cache
 from rest_framework import viewsets, filters
