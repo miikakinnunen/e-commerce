@@ -8,7 +8,7 @@
     <div class="status">
         Showing {{ items.length }} of {{ total }}
       </div>
-      <div class="pagination">
+      <div v-if="catalog.isPaginated" class="pagination">
         <button @click="catalog.loadMore" :disabled="!catalog.next">
           Load more
         </button>

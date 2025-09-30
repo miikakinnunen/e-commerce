@@ -19,6 +19,7 @@ interface CatalogState {
   search: string;
   filters: Record<string, any>;
   loading: boolean;
+  isPaginated: boolean;
 }
 
 export const useCatalogStore = defineStore("catalog", {
@@ -32,6 +33,7 @@ export const useCatalogStore = defineStore("catalog", {
     search: "",
     filters: {},
     loading: false,
+    isPaginated: false,
   }),
 
   actions: {
@@ -39,10 +41,31 @@ export const useCatalogStore = defineStore("catalog", {
       this.loading = true;
       try {
         const res = await fetchBooks(params ?? this.filters);
-        this.books = res.results;
-        this.next = res.next;
-        this.previous = res.previous;
-        this.total = res.count;
+        
+        // 🔑 Check if the response is paginated (DRF style)
+        if (Array.isArray(res.results)) {
+          // --- PAGINATED DATA ---
+          // res is expected to be { count: 10, next: "...", results: [...] }
+          this.books = res.results;
+          this.next = res.next;
+          this.previous = res.previous;
+          this.total = res.count;
+          this.isPaginated = true
+        } else if (Array.isArray(res)) {
+          // --- NON-PAGINATED DATA ---
+          // res is expected to be just the array of books: [...]
+          this.books = res;
+          this.next = null;
+          this.previous = null;
+          this.total = res.length; // Total is the length of the list
+          this.isPaginated = false;
+        } else {
+          // Handle unexpected response structure if necessary
+          console.error("Received unexpected response structure:", res);
+          this.books = [];
+          this.total = 0;
+        }
+
       } finally {
         this.loading = false;
       }

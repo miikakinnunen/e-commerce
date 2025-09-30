@@ -6,6 +6,7 @@
       :max="Number(facets.price_max)"
       @change="updatePriceRange"
     />
+    <OrderButton/>
     <button v-if="hasAnyFilter" @click="clearAll">Clear filters</button>
     <!-- categories -->
     <section v-if="facets">
@@ -45,6 +46,7 @@
 import { computed } from "vue";
 import { useCatalogStore } from "../stores/catalog";
 import PriceSlider from "./PriceSlider.vue";
+import OrderButton from "./OrderButton.vue";
 
 const catalog = useCatalogStore();
 

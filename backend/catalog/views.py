@@ -11,6 +11,7 @@ from .models import Book, Author, Brand, Category
 from .serializers import BookListSerializer
 from .filters import BookFilter
 
+import urllib.parse
 
 class BookViewSet(viewsets.ReadOnlyModelViewSet):
     """
@@ -19,6 +20,7 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
     /api/books/facets/     -> facet counts for current filter
     /api/books/suggest/?q=  -> dynamic suggestions
     """
+    pagination_class = None # commenting this out changes frontend to paginated version
     queryset = Book.objects.all().select_related("brand", "category").prefetch_related("authors")
     serializer_class = BookListSerializer
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter, filters.SearchFilter]
@@ -26,6 +28,8 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
     search_fields = ["title", "description", "authors__name", "brand__name", "category__name"]
     ordering_fields = ["price", "title"]
     ordering = ["price"]
+
+    
 
     # ---------------------------
     # 🔑 Utility: Build normalized cache key
@@ -38,6 +42,36 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
         """
         normalized = frozenset(params.items())  # order-independent
         return f"{prefix}:{hash(normalized)}"
+    
+    def list(self, request, *args, **kwargs):
+        params = request.query_params
+        
+        cache_key = None
+        if not params:
+            # Case 1: no filters at all → "all books"
+            cache_key = "books:all"
+        elif len(params) == 1 and 'category' in params and len(params.getlist('category')) == 1:
+            # Case 2: exactly one parameter, it's 'category', and only one category value
+            category_name = params['category']
+            # Sanitize the category name for cache key
+            sanitized_category = category_name.replace(' ', '_').replace(':', '_')
+            cache_key = f"books:category:{sanitized_category}"
+
+        if cache_key:
+            cached = cache.get(cache_key)
+            if cached:
+                print("CACHED BOOKS LIST RESPONSE")
+                return Response(cached)
+
+        # If not cached, proceed with normal queryset filtering
+        queryset = self.filter_queryset(self.get_queryset())
+        serializer = self.get_serializer(queryset, many=True)
+        data = serializer.data
+
+        if cache_key:
+            cache.set(cache_key, data, timeout=60 * 5)  # cache for 5 min
+
+        return Response(data)
 
     @action(detail=False, methods=["get"])
     def facets(self, request):
