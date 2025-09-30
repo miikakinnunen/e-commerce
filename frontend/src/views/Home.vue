@@ -5,12 +5,20 @@
     <div class="main">
       <Facets />
       <div class="content">
-        <div class="controls">
-          <!-- add sorting / pagination controls here -->
+        <div class="controls" v-if="!route.params.id">
+          <!-- sorting / pagination controls -->
         </div>
 
-        <CatalogGrid :items="books" :loading="loading" :total="total" />
+        <CatalogGrid
+          v-if="!route.params.id"
+          :items="books"
+          :loading="loading"
+          :total="total"
+        />
+
+        <BookDetails v-else />
       </div>
+
       <div class="login-bar">
         <LoginBar />
       </div>
@@ -25,6 +33,13 @@ import SearchBar from "../components/SearchBar.vue";
 import CatalogGrid from "../components/CatalogGrid.vue";
 import Facets from "../components/Facets.vue";
 import LoginBar from "../components/LoginBar.vue"
+import BookDetails from "../components/BookDetails.vue";
+
+import { useRoute, useRouter } from "vue-router";
+
+const route = useRoute();
+const router = useRouter();
+
 
 const catalog = useCatalogStore();
 
@@ -53,20 +68,46 @@ async function onSearch(q: string) {
 }
 
 onMounted(async () => {
+  // url method
+  catalog.filters = { ...route.query };
+
   // initial load
   await catalog.loadFacets();
   await catalog.loadBooks();
 });
 
 // react to filter changes (if other components change filters directly)
+// watch(
+//   () => catalog.filters,
+//   () => {
+//     scheduleLoad();
+//     scheduleFacetLoad();
+//   },
+//   { deep: true }
+// );
+
 watch(
   () => catalog.filters,
-  () => {
-    scheduleLoad();
-    scheduleFacetLoad();
+  (filters) => {
+    console.log("watch 1")
+    router.push({
+      query: { ...filters },
+    });
   },
   { deep: true }
 );
+
+watch(
+  () => route.query,
+  (q) => {
+    console.log("watch 2")
+    catalog.filters = { ...q };
+    catalog.loadBooks();
+    catalog.loadFacets();
+  }
+);
+
+
 
 const books = computed(() => catalog.books);
 const loading = computed(() => catalog.loading);

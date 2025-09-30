@@ -5,12 +5,14 @@ import Login from "../views/Login.vue";
 import RequestReset from "../views/RequestReset.vue";
 import ResetPassword from "../views/ResetPassword.vue";
 
+
 const routes = [
   { path: "/", name: "Home", component: Home },
   { path: "/register", component: RegisterView },
   { path: "/login", name: "Login", component: Login },
   { path: "/reset-request", name: "RequestReset", component: RequestReset },
   { path: "/reset-confirm", name: "ResetConfirm", component: ResetPassword },
+  { path: "/book/:id", name: "BookDetails", component: Home },
 ];
 
 const router = createRouter({

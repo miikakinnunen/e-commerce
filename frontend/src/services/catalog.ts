@@ -10,9 +10,11 @@ export interface Book {
   isbn: string;
   image_url?: string;
   weight_g: string;
+  weight_oz: string;
   height_cm: string;
   width_cm: string;
   depth_cm: string;
+  dimensions_in: string;
   brand: { id: number; name: string };
   category: { id: number; name: string };
   authors: { id: number; name: string }[];
