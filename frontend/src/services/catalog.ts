@@ -21,8 +21,8 @@ export interface Book {
 export interface FacetResponse {
   categories: { category__id: number; category__name: string; count: number }[];
   brands: { brand__id: number; brand__name: string; count: number }[];
-  price_min: string;
-  price_max: string;
+  price_min: number;
+  price_max: number;
 }
 
 export interface SuggestionResponse {

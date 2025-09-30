@@ -26,11 +26,13 @@
 
 <script setup lang="ts">
 import { ref, watch } from "vue";
+import { useCatalogStore } from "../stores/catalog";
 
 // const props = defineProps<{
 //   min: number;
 //   max: number;
 // }>();
+const catalog = useCatalogStore();
 
 const emit = defineEmits<{
   (e: "change", range: { min: number; max: number }): void
@@ -50,6 +52,18 @@ function emitChange() {
     emit("change", { min: localMin.value, max: localMax.value });
   }
 }
+
+watch(
+  () => [catalog.facets?.price_min, catalog.facets?.price_max],
+  ([newMin, newMax]) => {
+    if (newMin !== undefined && newMin !== null) {
+      localMin.value = newMin;
+    }
+    if (newMax !== undefined && newMax !== null) {
+      localMax.value = newMax;
+    }
+  }
+);
 
 // keep local values in sync if facets update
 // watch(() => [props.min, props.max], ([newMin, newMax]) => {
