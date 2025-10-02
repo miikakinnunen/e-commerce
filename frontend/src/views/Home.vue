@@ -86,10 +86,9 @@ onMounted(async () => {
 //   { deep: true }
 // );
 
-watch(
+watch( //Watch 1
   () => catalog.filters,
   (filters) => {
-    console.log("watch 1")
     router.push({
       query: { ...filters },
     });
@@ -97,10 +96,9 @@ watch(
   { deep: true }
 );
 
-watch(
+watch( //Watch 2
   () => route.query,
   (q) => {
-    console.log("watch 2")
     catalog.filters = { ...q };
     catalog.loadBooks();
     catalog.loadFacets();

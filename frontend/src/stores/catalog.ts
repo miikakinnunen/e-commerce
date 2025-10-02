@@ -6,7 +6,6 @@ import {
   fetchSuggestions, 
   type Book, 
   type FacetResponse,
-  type PaginatedResponse,
 } from "../services/catalog";
 
 interface CatalogState {
