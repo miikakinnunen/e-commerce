@@ -78,6 +78,10 @@ const onVerify = () => {
   if (widgetId.value !== null) {
     recaptchaToken.value = handleGetResponse(widgetId.value);
   }
+
+  if (recaptchaToken.value) {
+    errors.recaptcha = undefined;
+  }
 };
 
 // Called when reCAPTCHA expires
@@ -121,27 +125,6 @@ const handleSubmit = async () => {
   try {
     error.value = "";
     success.value = "";
-
-    // if (!email.value) {
-    // errors.email = "Email is required";
-    // } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
-    //   errors.email = "Invalid email format";
-    // }
-
-    // if (!recaptchaToken.value) {
-    //   error.value = "Please complete the reCAPTCHA.";
-    //   return;
-    // }
-
-    // if (password.value !== password2.value) {
-    //   error.value = "Passwords do not match.";
-    //   return;
-    // }
-
-    // if (password.value.length < 8) {
-    //   error.value ="Password needs to be at least 8 characters long.";
-    //   return
-    // }
 
     const result = await auth.register({
       email: email.value,

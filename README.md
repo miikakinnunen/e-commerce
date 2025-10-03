@@ -19,11 +19,42 @@ This is the first task in the **advanced fullstack** specialization, goals of th
 * Creating a product catalog for the database which can be queried with multitude of varying search parameters.
 * Adding automated tests for some of the key elements of the project.
 
-As the first task is primarly about laying out the foundations of the backend and the actual customer facing frontend specifications seem to be coming only at the third task, the frontend that is included in this project is crude and raw, it's intentions are only to test the logical workings of the project and the data filtering that is being queried from the backend. So everything related to the frontend styling is very minimal at this stage of the project.
+As the first task is primarly about laying out the foundations of the backend and the actual customer facing frontend specifications seem to be coming only at the third task, the frontend that is included in this project is crude and raw, intentions are only to test the logical workings of the project and the data filtering that is being queried from the backend. So everything related to the frontend styling is very minimal at this stage of the project.
+
+### Project ERD
+
+![alt text](image.png)
 
 ## **Setup Instructions**
 
-**Backend**
+### **Database**
+
+Now you got two options here, use djangos default `sqlite3` which is ready to go right from the start, or you can setup `PostgreSQL`, in real life usage `PostgreSQL` would be used but when it comes to development or testing the actual code, they both work the same, so if you want to go with `sqlite3` you can skip to **Backend** steps section, but if you want to setup `PostgreSQL`, follow these steps:
+
+* `sudo apt install -y postgresql`
+    * If you already have it installed, you can skip this, use `psql --version` to check it
+* `sudo -u postgres psql`
+    * If you cannot connect to the database, try `sudo systemctl start postgresql`
+* Inside the psql:
+    * `CREATE USER book_user with PASSWORD 'bookpassword123';`
+    * `CREATE DATABASE book_shop OWNER book_user;`
+    * `ALTER ROLE book_user SET client_encoding TO 'utf8';`
+    * `ALTER ROLE book_user SET timezone TO 'UTC';`
+    * `\q`
+* @`/backend` create a file called `.env` and add these lines into it:
+```
+    POSTGRES_DB=book_shop
+    POSTGRES_USER=book_user
+    POSTGRES_PASSWORD='bookpassword123'
+    POSTGRES_HOST=localhost
+    POSTGRES_PORT=5432
+```
+* @`/backend/config/settings.py`
+    * in lines `110-115` you will find sqlite3 settings, you need to comment those out
+    * in lines `119-128` you will find PostgreSQL settings, you need to uncomment these
+
+
+### **Backend**
 
 * **@`/backend`**
     * `python3 --version`
@@ -34,27 +65,31 @@ As the first task is primarly about laying out the foundations of the backend an
     * `python3 -m venv venv`
     * `source venv/bin/activate`
     * `pip install -r requirements.txt`
-    * `python manage.py migrate`
+    * `touch .env`
 
-**Frontend**
+    * **Creating a Django secret and placing it into env's**
+        * `python manage.py shell`
+        * `python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())'`
+        * Copy the key and set it to backend `.env`
+            * `SECRET_KEY=your-key-here`
+        * Close the shell with `Ctrl+D`
+
+    **DO THESE ONLY IF YOU SETUP POSTGRESQL**
+    * `python manage.py migrate`
+    * `python manage.py populate_books`
+    
+
+
+### **Frontend**
 
 * **@`/frontend`**
     * `npm install`
-    * `npm run dev`
+    * `touch .env`
 
-To fully test the authentication features, reviewees are required to create their own unique secrets, first of all start by creating `.env` files to both `backend` and `frontend` roots:
 
-* @`/backend`: `touch .env`
-* @`/frontend`: `touch .env`
+### **Env secrets and id's**
 
-**Django secret**
-
-* @`/backend`:
-    * `python manage.py shell`
-    * `python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())'`
-    * Copy the key and set it to backend `.env`
-        * `SECRET_KEY=your-key-here`
-    * Close the shell with `Ctrl+D`
+To fully test the authentication features, reviewees are required to create their own unique secrets, and placing them correctly into `.env` files to both `backend` and `frontend` roots:
 
 **2FA**
 
@@ -112,6 +147,8 @@ To fully test the authentication features, reviewees are required to create thei
 
 ## **Usage Guide**
 
+### Navigation
+
 Open two terminals, one at backend and one at frontend directories:
 
 * @`/backend/`: `python manage.py runserver`
@@ -123,7 +160,7 @@ Open two terminals, one at backend and one at frontend directories:
     * On the top right corner you will see the user login icon, clicking it opens up links to log in and registration pages.
         * Registration can be done with `email` and `password` with `CAPTCHA` verification
         * Logging in works with the same `email` and `password`
-            * After logging in user is redirected to main page, if the user clickcs the profile icon again they can find `profile` button there, from there they can enable `2FA` for future logins.
+            * After logging in user is redirected to main page, if the user clickcs the profile icon again they can find `profile` button there, from there they can enable `2FA` for future logins, scan the QR code with your mobile device.
         * Alternatively, users can both register and login by authenticatin with Google's OAuth.
     
     * Main page filteing:
@@ -133,8 +170,19 @@ Open two terminals, one at backend and one at frontend directories:
         * `Categories` shows available categories and numbers represent how many books are in that category that currently match your search filters.
         * `Brands` shares the logic with categories but according to book publishers.
 
+### Automated tests
+
+Tests are located at `/backend/tests`, to run the automated tests:
+
+* @`/backend`
+    * `pytest`
+    * `pytest --cov=.` if you want coverage
+
+
 
 ## **Student can explain...**
+
+All the review questions that require me to explain something are gathered here, this way the actual answers are more easily grasped, and if anybody wants to visit the topic again in a later date this section should serve as a good reminder.
 
 ### Student can explain the concept of JWT and its components (header, payload, signature).
     

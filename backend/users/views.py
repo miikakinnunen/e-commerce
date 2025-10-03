@@ -247,7 +247,6 @@ class Enable2FAView(APIView):
             "message": "Scan QR code with your Authenticator app.",
             "qr_code": qr_base64,
             "twofaenabled": True,
-            # "secret": secret   # ⚠️ optional, only if you want to provide recovery setup
         }, status=status.HTTP_201_CREATED)
     
 
@@ -279,17 +278,17 @@ class CustomLoginView(TokenObtainPairView):
                 "last_name": user.last_name,
                 "is_2fa_enabled": user.is_2fa_enabled,
                 },
-            },  # 👈 only return access token in JSON
+            },  
             status=status.HTTP_200_OK
         )
 
-        # 👇 Set refresh token in HttpOnly cookie
+        # Set refresh token in HttpOnly cookie
         response.set_cookie(
             key="refresh_token",
             value=str(refresh),
             httponly=True,
             secure=False,       # only over HTTPS
-            samesite="Lax", # protect CSRF
+            samesite="Lax", 
             #partitioned=True,
             max_age=7*24*60*60, # 7 days
         )
