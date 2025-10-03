@@ -318,6 +318,8 @@ As a hindsight, i would probably create the models for the database first, then 
 
 There are three primary architectural approaches for building a software application: **Monolith, Modular Monolith, and Microservices**. They differ mainly in how the application's components are structured, communicated, and deployed.
 
+---
+
 **Monolith (Traditional)**
 
 A **Monolith** is the traditional architectural style where the entire application—frontend, backend, and database access logic—is built, packaged, and deployed as a single, indivisible unit. It's often simple and fast to start.
@@ -329,6 +331,8 @@ A **Monolith** is the traditional architectural style where the entire applicati
     * **Technology:** All modules (user, product, order) use the same technology stack, programming language, and share the same codebase and database connection.
 
     * **Communication:** Components communicate directly through in-memory function calls.
+
+---
 
 **Modular Monolith (Hybrid)**
 
@@ -344,6 +348,8 @@ In a **Modular Monolith** approach, the application is still deployed as a singl
 
     * **Difference in Action:** If you update the Orders module, you still redeploy the whole application, but the codebase enforces separation, making the code cleaner and easier to extract later.
 
+---
+
 **Microservices**
 
 **Microservices** is an architectural style where a large application is broken down into a collection of smaller, independent services. Each service runs in its own process, manages its own data, and communicates over a lightweight mechanism, typically **HTTP/REST or message queues**.
@@ -357,6 +363,8 @@ In a **Modular Monolith** approach, the application is still deployed as a singl
     **Communication:** Services communicate **over the network** (e.g., Service A sends an HTTP request to Service B).
 
     * **Difference in Action:** The complexity shifts from one large codebase to managing and coordinating many small, distributed services.
+
+---
 
 #### Scalability
 
