@@ -7,7 +7,7 @@
 
 3. [Usage Guide](#usage-guide)
 
-4. [Essential Concepts](#essential-concepts)
+4. [Student can explain...](#student-can-explain)
 
 ## **Overview**
 
@@ -44,7 +44,26 @@ As the first task is primarly about laying out the foundations of the backend an
 
 ## **Usage Guide**
 
-**Usage:**
+Open two terminals, one at backend and one at frontend directories:
+
+* @`/backend/`: `python manage.py runserver`
+    * If your backend terminal does not have venv active, for example if you are coming back to the review after initial setup, you need to repeat `source venv/bin/activate`, when `venv` is activate you see it indicated with "`(venv)`" in front of the terminal command line.
+
+* @`/frontend/`: `npm run dev`
+
+* Navigate to `http://localhost:5173/
+    * On the top right corner you will see the user login icon, clicking it opens up links to log in and registration pages.
+        * Registration can be done with `email` and `password` with `CAPTCHA` verification
+        * Logging in works with the same `email` and `password`
+            * After logging in user is redirected to main page, if the user clickcs the profile icon again they can find `profile` button there, from there they can enable `2FA` for future logins.
+        * Alternatively, users can both register and login by authenticatin with Google's OAuth.
+    
+    * Main page filteing:
+        * Open `Search Bar` on top left corner which will offer you search suggestions when you stop writing.
+        * `Price range` let's you define price parameters for filtering, it will always show min max prices according to your search filters, so the lowest price shown always matches the price of a book that has the lowest prices that matches your filters.
+        * `Order by` you can change the order of the list by the price or title.
+        * `Categories` shows available categories and numbers represent how many books are in that category that currently match your search filters.
+        * `Brands` shares the logic with categories but according to book publishers.
 
 
 ## **Student can explain...**

@@ -13,7 +13,7 @@ def test_book_persistence_and_properties():
     author = Author.objects.create(name="George Orwell")
     brand = Brand.objects.create(name="Penguin Classics")
     category = Category.objects.create(name="Dystopian")
-    # ...
+
     book = Book.objects.create(
         title="1984",
         description="Dystopian novel",
@@ -34,13 +34,13 @@ def test_book_persistence_and_properties():
     assert fetched.category.name == "Dystopian"
     assert author in fetched.authors.all()
 
-    # ✅ Compare as Decimals
+
     assert fetched.weight_oz == Decimal("10.58")
     assert fetched.dimensions_in == "7.87 x 5.12 x 0.79 in"
 
 
 def test_user_creation_and_uniqueness():
-    # Create user
+
     user = User.objects.create_user(
         email="test@example.com", password="strongpassword123"
     )
@@ -48,7 +48,7 @@ def test_user_creation_and_uniqueness():
     assert user.check_password("strongpassword123")
     assert user.is_active
 
-    # Email uniqueness should be enforced
+    # checks if error is raised when trying to create another account with same email
     with pytest.raises(Exception):
         User.objects.create_user(
             email="test@example.com", password="anotherpass"

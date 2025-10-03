@@ -7,9 +7,7 @@ from catalog.models import Book, Brand, Category, Author
 
 pytestmark = pytest.mark.django_db
 
-# ----------------------------
-# Catalog API Tests
-# ----------------------------
+# catalog api tests
 def setup_catalog_data():
     """Helper to set up minimal data for catalog endpoints."""
     category = Category.objects.create(name="Fiction")
@@ -39,9 +37,9 @@ def test_book_list_and_detail():
     assert resp.status_code == 200
 
     data = resp.json()
-    results = data.get("results", data)  # works whether paginated or not
+    #results = data.get("results", data)  # works whether paginated or not
 
-    assert any(b["title"] == "1984" for b in results)
+    assert any(b["title"] == "1984" for b in data)
 
     detail = client.get(f"/api/books/{book.id}/")
     assert detail.status_code == 200
@@ -72,9 +70,7 @@ def test_suggest_endpoint_no_query():
     assert resp.status_code == 200
     assert resp.json()["suggestions"] == []
 
-# ----------------------------
-# User API Tests
-# ----------------------------
+# User api tests
 def create_test_user():
     return User.objects.create_user(
         email="bob@example.com", password="password123"

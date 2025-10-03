@@ -14,7 +14,7 @@ def test_register_input_validation():
         "password2": "SafePass123!",
         "first_name": "<script>alert('XSS')</script>",
         "last_name": "Doe",
-        "recaptcha": "dummy-token",  # skip actual recaptcha verification in tests
+        "recaptcha": "dummy-token",
     }
 
         # Patch verify_recaptcha to always return True

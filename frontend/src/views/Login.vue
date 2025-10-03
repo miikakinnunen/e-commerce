@@ -29,9 +29,11 @@
     <div v-if="auth.user">
       <p>User <strong>{{ auth.user.email }}</strong> logged in.</p>
       <button @click="handleLogout">Logout</button>
+      <button @click="backToMain">Back to Main Page</button>
+
 
       <div v-if="auth.user.is_2fa_enabled">
-        <p>2FA Currently Enabled</p>
+        <p><strong>2FA Currently Enabled</strong></p>
         <button v-if="!qrCode" @click="handleShow2FA">Show QR code</button>
         <div v-if="qrCode">
           <p>{{ twofamessage }}</p>
@@ -39,7 +41,7 @@
         </div>
       </div>
       <div v-else>
-        <p>2FA Currently Disabled</p>
+        <p><strong>2FA Currently Disabled</strong></p>
         <button @click="handleShow2FA">Enable</button>
       </div>
     </div>
@@ -80,6 +82,10 @@ onMounted(async () => {
 
 const errors = reactive<{ email?: string; password?: string }>({});
 
+function backToMain() {
+  router.push("/")
+}
+
 function validate() {
   errors.email = "";
   errors.password = "";
@@ -118,7 +124,7 @@ const handleLogin = async () => {
       router.push("/");
     }
   } catch (err: any) {
-    error.value = err.response?.data?.detail || err.message || "Login failed.";
+    error.value = err.response?.data?.detail || err.response?.data?.error || err.message || "Login failed.";
   }
 };
 
@@ -152,7 +158,7 @@ const handleShow2FA = async () => {
     qrCode.value = response.qr_code;
     twofamessage.value = response.message;
   } catch (err: any) {
-    error.value = err.response?.data?.detail || err.message || "2FA request errror";
+    error.value = err.response?.data?.detail || err.response?.data?.error || err.message || "2FA request errror";
   }
 }
 
@@ -167,7 +173,8 @@ const handle2FA = async () => {
 
     router.push("/");
   } catch (err: any) {
-    error.value = err.response?.data?.detail || err.message || "Invalid OTP";
+    console.log(err)
+    error.value = err.response?.data?.error || err.error || err.message || "Invalid OTP";
   }
 };
 

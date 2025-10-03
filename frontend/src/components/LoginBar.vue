@@ -22,6 +22,7 @@
         </div>
         <div v-else>
             <p>User <strong>{{ auth.user.email }}</strong> logged in.</p>
+            <router-link to="/login" @click="closeDropdown">Profile</router-link>
             <button @click="handleLogout">Logout</button>
         </div>
     </div>
