@@ -61,22 +61,23 @@ Now you got two options here, use djangos default `sqlite3` which is ready to go
         * IF system packages missing (Linux/Debian):
             * `sudo apt update`
             * `sudo apt install python3-venv python3-dev -y`
-            
-    * `python3 -m venv venv`
-    * `source venv/bin/activate`
-    * `pip install -r requirements.txt`
-    * `touch .env`
 
-    * **Creating a Django secret and placing it into env's**
-        * `python manage.py shell`
-        * `python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())'`
-        * Copy the key and set it to backend `.env`
-            * `SECRET_KEY=your-key-here`
-        * Close the shell with `Ctrl+D`
+    * **Installing dependencies**
+        * `python3 -m venv venv`
+        * `source venv/bin/activate`
+        * `pip install -r requirements.txt`
+        * `touch .env`
 
-    **DO THESE ONLY IF YOU SETUP POSTGRESQL**
-    * `python manage.py migrate`
-    * `python manage.py populate_books`
+        * **Creating a Django secret and placing it into env's**
+            * `python manage.py shell`
+            * `python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())'`
+            * Copy the key and set it to backend `.env`
+                * `SECRET_KEY=your-key-here`
+            * Close the shell with `Ctrl+D`
+
+    * **Populating the database**
+        * `python manage.py migrate`
+        * `python manage.py populate_books`
     
 
 
