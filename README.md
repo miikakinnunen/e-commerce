@@ -100,10 +100,10 @@ To fully test the authentication features, reviewees are required to create thei
 3. Under "Signing in to Google", click **2-Step Verification**
 4. Follow the on-screen steps to set up 2-step Verification.
 5. Navigate to: https://myaccount.google.com/apppasswords
-* Set any name to `App name` field and click `Create`
-* Copy the code and insert into to `backend/.env` as:
-    * `EMAIL_HOST_PASSWORD='xxxx xxxx xxxx xxxx'` (wrap the password with `' '`)
-    * Set your email to `EMAIL_HOST_USER=your-email-here` value.
+    * Set any name to `App name` field and click `Create`
+    * Copy the code and insert into to `backend/.env` as:
+        * `EMAIL_HOST_PASSWORD='xxxx xxxx xxxx xxxx'` (wrap the password with `' '`)
+        * Set your email to `EMAIL_HOST_USER=your-email-here` value.
 
 **reCAPTCHA**
 
