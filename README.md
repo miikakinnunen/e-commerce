@@ -42,6 +42,74 @@ As the first task is primarly about laying out the foundations of the backend an
     * `npm install`
     * `npm run dev`
 
+To fully test the authentication features, reviewees are required to create their own unique secrets, first of all start by creating `.env` files to both `backend` and `frontend` roots:
+
+* @`/backend`: `touch .env`
+* @`/frontend`: `touch .env`
+
+**Django secret**
+
+* @`/backend`:
+    * `python manage.py shell`
+    * `python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())'`
+    * Copy the key and set it to backend `.env`
+        * `SECRET_KEY=your-key-here`
+    * Close the shell with `Ctrl+D`
+
+**2FA**
+
+**If you already have 2-step verification enabled, skip to step 5**
+1. Go to your Google Account (http://myaccount.google.com)
+2. In the left navigation panel, click **Security**
+3. Under "Signing in to Google", click **2-Step Verification**
+4. Follow the on-screen steps to set up 2-step Verification.
+5. Navigate to: https://myaccount.google.com/apppasswords
+* Set any name to `App name` field and click `Create`
+* Copy the code and insert into to `backend/.env` as:
+    * `EMAIL_HOST_PASSWORD='xxxx xxxx xxxx xxxx'` (wrap the password with `' '`)
+    * Set your email to `EMAIL_HOST_USER=your-email-here` value.
+
+**reCAPTCHA**
+
+1. Go to Google reCAPTCHA admin console: https://www.google.com/recaptcha/admin/create
+2. Register a new site:
+    * Choose reCAPTCHA Challenge v2 
+
+3. Enter domains:
+    * `localhost` and `127.0.0.1` just to be sure
+4. Accept terms → Submit.
+5. Copy:
+    * Site key → goes to Vue frontend `frontend/.env` --> `VITE_RECAPTCHA_SITE_KEY=your-key-here`
+    * Secret key → goes to Django backend `backend/.env` --> `RECAPTCHA_SECRET_KEY=your-secret-here`
+
+**Google OAuth**
+
+1. Navitage to https://console.cloud.google.com/
+2. Go to APIs & Services -> Credentials -> Create Credentials -> OAuth client ID
+    * If this redirects you to `Google Auth Platform` page and notifies you have not created a project yet, create one
+    * After creating the project you need to configure it, follow the steps and when asked to choose between `internal` and `external`, choose `external`.
+    * After configuring the project, navigate again to `Create Credentials`
+3. Choose `Web Application`
+    * Give it any name
+    * **`Authorized JavaScript origins`:**
+        * http://localhost:5173 
+        * http://127.0.0.1:5173
+        * http://localhost
+    * **`Authorized redirect URIs`**
+        * http://localhost:5173
+        * http://127.0.0.1:5173
+
+4. Create
+5. `Client ID` & `Client Secret` --->
+    * `backend/.env` -->
+        * `GOOGLE_CLIENT_ID=<your-id>`
+        * `GOOGLE_CLIENT_SECRET=GOCSPX-<your-secret>` (make sure not to do double GOCSPX-)
+    * `frontend/.env` -->
+        * `GOOGLE_CLIENT_ID=<your-id>`
+
+
+
+
 ## **Usage Guide**
 
 Open two terminals, one at backend and one at frontend directories:
