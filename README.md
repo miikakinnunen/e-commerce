@@ -92,7 +92,7 @@ Now you got two options here, use djangos default `sqlite3` which is ready to go
 
 To fully test the authentication features, reviewees are required to create their own unique secrets, and placing them correctly into `.env` files to both `backend` and `frontend` roots:
 
-**2FA**
+**Enabling SMTP for password recovery**
 
 **If you already have 2-step verification enabled, skip to step 5**
 1. Go to your Google Account (http://myaccount.google.com)
