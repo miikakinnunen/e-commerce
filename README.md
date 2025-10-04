@@ -141,7 +141,7 @@ To fully test the authentication features, reviewees are required to create thei
         * `GOOGLE_CLIENT_ID=<your-id>`
         * `GOOGLE_CLIENT_SECRET=GOCSPX-<your-secret>` (make sure not to do double GOCSPX-)
     * `frontend/.env` -->
-        * `GOOGLE_CLIENT_ID=<your-id>`
+        * `VITE_GOOGLE_CLIENT_ID=<your-id>`
 
 
 
