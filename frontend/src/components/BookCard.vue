@@ -5,7 +5,18 @@
       <p class="authors">{{ authorsText }}</p>
       <p class="price">{{ book.price }}€</p>
       <p class="in stock">In stock: {{ book.stock_quantity }}</p>
-      <img v-if="book.image_url" :src="book.image_url" :alt="'No image available'" class="cover" />
+      <img
+        v-if="book.image"
+        :src="book.image"
+        :alt="'No image available'"
+        class="cover"
+      />
+      <img
+        v-else
+        :src="notAvailableImage"
+        alt="No image available"
+        class="cover"
+      />
     </div>
   </article>
 </template>
@@ -14,6 +25,7 @@
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 import type { Book } from "../services/catalog";
+import notAvailableImage from "../assets/not-available.png";
 
 const props = defineProps<{ book: Book }>();
 const router = useRouter();

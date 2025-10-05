@@ -33,10 +33,16 @@ class BookListSerializer(serializers.ModelSerializer):
         # include "title" even if your model uses "name" (get_title handles it)
         fields = (
             "id", "title", "description", "price", "stock_quantity", "isbn",
-            "image_url", "brand", "category", "authors",
+            "image_url", "brand", "category", "authors", "image",
             "weight_g", "weight_oz", "height_cm", "width_cm", "depth_cm", "dimensions_in",
         )
 
+    def get_image(self, obj):
+        request = self.context.get("request")
+        if obj.image and hasattr(obj.image, "url"):
+            return request.build_absolute_uri(obj.image.url)
+        return None
+    
     def get_title(self, obj):
         return _get_title(obj)
 

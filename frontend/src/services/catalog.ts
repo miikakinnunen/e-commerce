@@ -18,6 +18,7 @@ export interface Book {
   brand: { id: number; name: string };
   category: { id: number; name: string };
   authors: { id: number; name: string }[];
+  image?: string;
 }
 
 export interface FacetResponse {

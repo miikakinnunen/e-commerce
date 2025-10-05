@@ -32,6 +32,8 @@ class Book(models.Model):
     stock_quantity = models.PositiveIntegerField(default=0)
     isbn = models.CharField(max_length=20, unique=True, blank=True)  # ISBNs are unique, but may be missing
     image_url = models.URLField(blank=True)
+    # added later
+    image = models.ImageField(upload_to="book_images/", blank=True, null=True)
 
     # Structured weight/dimensions (better for calculations/shipping)
     weight_g = models.DecimalField(max_digits=10, decimal_places=2, help_text="Weight in grams")
