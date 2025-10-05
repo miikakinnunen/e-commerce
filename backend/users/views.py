@@ -249,6 +249,26 @@ class Enable2FAView(APIView):
             "twofaenabled": True,
         }, status=status.HTTP_201_CREATED)
     
+class Disable2FAView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        user = request.user
+
+        if not user.is_2fa_enabled and not user.otp_secret:
+            return Response({
+                "message": "2FA is already disabled",
+                "twofaenabled": False,
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        user.otp_secret = None
+        user.is_2fa_enabled = False
+        user.save()
+
+        return Response({
+            "message": "2FA login disabled",
+            "twofaenabled": False
+        }, status=status.HTTP_200_OK)    
 
 class CustomLoginView(TokenObtainPairView):
     def post(self, request, *args, **kwargs):

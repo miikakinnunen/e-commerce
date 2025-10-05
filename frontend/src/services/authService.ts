@@ -37,6 +37,11 @@ export interface TwoFAResponse {
   twofaenabled: boolean;
 }
 
+export interface TwoFADisableResponse {
+  message: string;
+  twofaenabled: boolean;
+}
+
 // Register
 export async function registerUser(payload: RegisterPayload): Promise<RegisterResponse> {
   const response = await api.post("/users/register/", payload, { withCredentials: true });
@@ -52,6 +57,11 @@ export async function loginUser(payload: LoginPayload): Promise<LoginResponse> {
 // Enable 2FA
 export async function enable2FA(): Promise<TwoFAResponse> {
   const response = await api.post("/users/2fa/enable/", null, { withCredentials: true });
+  return response.data;
+}
+
+export async function disable2FA(): Promise<TwoFADisableResponse> {
+  const response = await api.post("/users/2fa/disable/", null, { withCredentials: true });
   return response.data;
 }
 

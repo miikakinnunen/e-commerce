@@ -8,10 +8,11 @@ import {
   refreshAccessToken as refreshServiceAccessToken,
   googleLoginUser,
   enable2FA,
+  disable2FA,
   requestPasswordReset,
   confirmPasswordReset,
 } from "../services/authService";
-import type { LoginResponse, RegisterPayload, TwoFAResponse } from "../services/authService";
+import type { LoginResponse, RegisterPayload, TwoFAResponse, TwoFADisableResponse } from "../services/authService";
 
 interface User {
   id: number;
@@ -103,6 +104,19 @@ export const useAuthStore = defineStore("auth", {
         const data = await enable2FA();
         if (this.user) {
           this.user.is_2fa_enabled = data.twofaenabled
+        }
+        return data
+      } catch (error) {
+        throw error
+      }
+    },
+
+    async disable2FA(): Promise<TwoFADisableResponse> {
+      try { 
+        const data = await disable2FA();
+        if (this.user) {
+          this.user.is_2fa_enabled = data.twofaenabled
+          this.qr_code = null
         }
         return data
       } catch (error) {

@@ -10,6 +10,7 @@ from .views import (
     Verify2FAView,
     GoogleOAuthView,
     CookieTokenRefreshView,
+    Disable2FAView,
     )
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,   # login → access+refresh
@@ -44,6 +45,9 @@ urlpatterns = [
 
     #-> QR code in response
     path("2fa/enable/", Enable2FAView.as_view(), name="enable-2fa"),
+
+    #-> messsage and boolean in response
+    path("2fa/disable/", Disable2FAView.as_view(), name="disable-2fa"),
 
     # <- {user_id:, otp_code}
     # -> {access:, refresh:} (tokens)

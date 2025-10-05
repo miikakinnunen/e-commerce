@@ -35,8 +35,10 @@
       <div v-if="auth.user.is_2fa_enabled">
         <p><strong>2FA Currently Enabled</strong></p>
         <button v-if="!qrCode" @click="handleShow2FA">Show QR code</button>
+        <button @click="handleDisable2FA">Disable 2FA</button>
+        <p>{{ twofamessage }}</p>
         <div v-if="qrCode">
-          <p>{{ twofamessage }}</p>
+        
           <img :src="'data:image/png;base64,' + qrCode" alt="2FA QR Code" />
         </div>
       </div>
@@ -60,6 +62,7 @@ import { ref, onMounted, reactive } from "vue";
 import { useAuthStore } from "../stores/auth";
 import { GoogleLogin } from "vue3-google-login";
 import { useRouter } from "vue-router";
+
 
 const auth = useAuthStore();
 const router = useRouter();
@@ -158,7 +161,21 @@ const handleShow2FA = async () => {
     qrCode.value = response.qr_code;
     twofamessage.value = response.message;
   } catch (err: any) {
-    error.value = err.response?.data?.detail || err.response?.data?.error || err.message || "2FA request errror";
+    error.value = err.response?.data?.detail || err.response?.data?.error || err.message || "2FA request error";
+  }
+}
+
+// Disable 2FA
+const handleDisable2FA = async () => {
+  error.value = "";
+  success.value = "";
+  try {
+    const response = await auth.disable2FA();
+    
+    twofamessage.value = response.message;
+    qrCode.value = "";
+  } catch (err: any) {
+    error.value = err.response?.data?.detail || err.response?.data?.error || err.message || "2FA disable error";
   }
 }
 
