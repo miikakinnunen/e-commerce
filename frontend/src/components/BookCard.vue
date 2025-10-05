@@ -41,7 +41,7 @@ function goToDetails() {
 
 
 <style scoped>
-.book-card { display:flex; gap:12px; padding:12px; border:1px solid #eee; border-radius:6px; }
+.book-card { display:flex; gap:12px; padding:12px; border:1px solid #eee; border-radius:6px; cursor: pointer;}
 .cover { width:96px; height:140px; object-fit:cover; }
 .meta { flex:1; }
 .title { margin:0 0 6px 0; font-size:1.05rem; }

@@ -1,9 +1,10 @@
 <template>
   <div class="home">
-    <SearchBar @search="onSearch" />
+    <SearchBar @search="onSearch" v-if="!route.params.id"/>
 
     <div class="main">
-      <Facets />
+      <Facets 
+      v-if="!route.params.id"/>
       <div class="content">
         <div class="controls" v-if="!route.params.id">
           <!-- sorting / pagination controls -->
@@ -63,8 +64,8 @@ function scheduleFacetLoad() {
 
 async function onSearch(q: string) {
   catalog.setSearch(q);
-  scheduleLoad();
-  scheduleFacetLoad();
+  // scheduleLoad();
+  // scheduleFacetLoad();
 }
 
 onMounted(async () => {
