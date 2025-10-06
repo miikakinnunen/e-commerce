@@ -170,7 +170,7 @@ function goBack() {
   color: #666;
 }
 
-/* Responsive */
+
 @media (max-width: 700px) {
   .book-grid {
     grid-template-columns: 1fr;
