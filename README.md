@@ -40,6 +40,8 @@ Now you got two options here, use djangos default `sqlite3` which is ready to go
     * `CREATE DATABASE book_shop OWNER book_user;`
     * `ALTER ROLE book_user SET client_encoding TO 'utf8';`
     * `ALTER ROLE book_user SET timezone TO 'UTC';`
+    * `CREATE EXTENSION IF NOT EXISTS unaccent;`
+    * `CREATE EXTENSION IF NOT EXISTS pg_trgm;`
     * `\q`
 * @`/backend` create a file called `.env` and add these lines into it:
 ```

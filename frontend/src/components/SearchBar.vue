@@ -54,6 +54,18 @@ function choose(s: string) {
   open.value = false;
 }
 
+// watch catalog filters to reset search input
+watch(
+  () => catalog.filters.search,
+  (newVal) => {
+    if (!newVal) {
+      q.value = "";
+      open.value = false;
+    }
+  }
+);
+
+
 onBeforeUnmount(() => {
   if (timer) window.clearTimeout(timer);
 });

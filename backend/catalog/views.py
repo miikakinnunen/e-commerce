@@ -1,61 +1,114 @@
 # catalog/views.py
-from django.shortcuts import render
-from django.core.cache import cache
+from django.db.models import Q, Value, IntegerField, Case, When, Count, Min, Max
+from django.db.models.functions import Greatest
 from rest_framework import viewsets, filters
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from django.db.models import Count, Min, Max
+from django.core.cache import cache
 
 from .models import Book, Author, Brand, Category
 from .serializers import BookListSerializer
 from .filters import BookFilter
 
-import urllib.parse
+# catalog/views.py (FTS version)
+from django.contrib.postgres.search import SearchVector, SearchQuery, SearchRank
+from django.db.models import F
+from django.db import connection
+
 
 class BookViewSet(viewsets.ReadOnlyModelViewSet):
-    """
-    /api/books/            -> list & filter (faceted)
-    /api/books/{pk}/       -> detail
-    /api/books/facets/     -> facet counts for current filter
-    /api/books/suggest/?q=  -> dynamic suggestions
-    """
-    pagination_class = None # commenting this out changes frontend to paginated version
+    pagination_class = None
     queryset = Book.objects.all().select_related("brand", "category").prefetch_related("authors")
     serializer_class = BookListSerializer
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter, filters.SearchFilter]
     filterset_class = BookFilter
     search_fields = ["title", "description", "authors__name", "brand__name", "category__name"]
-    ordering_fields = ["price", "title"]
+    ordering_fields = ["price", "title"]  # ✅ add "relevance"
     ordering = ["price"]
 
-    
-
-    # ---------------------------
-    # 🔑 Utility: Build normalized cache key
-    # ---------------------------
+    # ------------------------------------------------------
+    # Utility: cache key builder
+    # ------------------------------------------------------
     def make_cache_key(self, prefix: str, params: dict) -> str:
-        """
-        Build a stable cache key:
-        - prefix differentiates "facets", "suggest", etc.
-        - frozenset ensures query param order doesn’t matter.
-        """
-        normalized = frozenset(params.items())  # order-independent
+        normalized = frozenset(params.items())
         return f"{prefix}:{hash(normalized)}"
-    
+
+    # ------------------------------------------------------
+    # Override get_queryset() to add relevance dynamically
+    # ------------------------------------------------------
+    def get_queryset(self):
+        qs = self.filter_queryset(super().get_queryset())
+        ordering = self.request.query_params.get("ordering")
+        search = self.request.query_params.get("search", "").strip()
+
+        # Only annotate when ordering by relevance AND there's a search term
+        if ordering and "relevance" in ordering and search:
+            if connection.vendor == "postgresql":  
+                print("🔍 Using PostgreSQL Full-Text Search")
+
+                vector = (
+                    SearchVector("title", weight="A") +
+                    SearchVector("description", weight="C") +
+                    SearchVector("authors__name", weight="A") +
+                    SearchVector("brand__name", weight="C") +
+                    SearchVector("category__name", weight="B")
+                )
+                query = SearchQuery(search)
+
+                qs = qs.annotate(
+                    relevance=SearchRank(vector, query)
+                ).filter(relevance__gt=0)
+
+                # If ordering=relevance, sort by rank
+                qs = qs.order_by(F("relevance").desc()).distinct()
+
+            else:
+                print("🔎 Using fallback SQLite relevance simulation")
+
+                qs = qs.annotate(
+                    relevance=Greatest(
+                        # Approximate "relevance" using manual field weights
+                        Case(
+                            When(title__icontains=search, then=Value(3)),
+                            default=Value(0),
+                            output_field=IntegerField(),
+                        ),
+                        Case(
+                            When(description__icontains=search, then=Value(2)),
+                            default=Value(0),
+                            output_field=IntegerField(),
+                        ),
+                        Case(
+                            When(authors__name__icontains=search, then=Value(2)),
+                            default=Value(0),
+                            output_field=IntegerField(),
+                        ),
+                        Case(
+                            When(brand__name__icontains=search, then=Value(1)),
+                            default=Value(0),
+                            output_field=IntegerField(),
+                        ),
+                    )
+                ).order_by(F("relevance").desc()).distinct()
+        
+        
+
+        return qs
+
+    # ------------------------------------------------------
+    # list() with caching
+    # ------------------------------------------------------
     def list(self, request, *args, **kwargs):
         params = request.query_params
-        
+
         cache_key = None
         if not params:
-            # Case 1: no filters at all → "all books"
             cache_key = "books:all"
-        elif len(params) == 1 and 'category' in params and len(params.getlist('category')) == 1:
-            # Case 2: exactly one parameter, it's 'category', and only one category value
-            category_name = params['category']
-            # Sanitize the category name for cache key
-            sanitized_category = category_name.replace(' ', '_').replace(':', '_')
-            cache_key = f"books:category:{sanitized_category}"
+        elif len(params) == 1 and "category" in params and len(params.getlist("category")) == 1:
+            category_name = params["category"]
+            sanitized = category_name.replace(" ", "_").replace(":", "_")
+            cache_key = f"books:category:{sanitized}"
 
         if cache_key:
             cached = cache.get(cache_key)
@@ -63,22 +116,20 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
                 print("CACHED BOOKS LIST RESPONSE")
                 return Response(cached)
 
-        # If not cached, proceed with normal queryset filtering
-        queryset = self.filter_queryset(self.get_queryset())
+        queryset = self.get_queryset()
         serializer = self.get_serializer(queryset, many=True)
         data = serializer.data
 
         if cache_key:
-            cache.set(cache_key, data, timeout=60 * 5)  # cache for 5 min
+            cache.set(cache_key, data, timeout=300)
 
         return Response(data)
 
+    # ------------------------------------------------------
+    # facets() for filters
+    # ------------------------------------------------------
     @action(detail=False, methods=["get"])
     def facets(self, request):
-        """
-        Returns counts for categories and brands (respecting current filters).
-        Useful to populate facet UIs on the frontend.
-        """
         cache_key = self.make_cache_key("facets", request.query_params)
         cached = cache.get(cache_key)
         if cached:
@@ -105,15 +156,14 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
             "price_max": price_agg["max_price"],
         }
 
-        cache.set(cache_key, data, timeout=60)  # 1 minute TTL
+        cache.set(cache_key, data, timeout=60)
         return Response(data)
 
+    # ------------------------------------------------------
+    # suggest() endpoint
+    # ------------------------------------------------------
     @action(detail=False, methods=["get"])
     def suggest(self, request):
-        """
-        Simple dynamic suggestions: titles, authors, brands.
-        Cached briefly because multiple users often search for the same term.
-        """
         q = request.query_params.get("q", "").strip()
         if not q:
             return Response({"suggestions": []})
@@ -124,19 +174,10 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
             print("CACHED SUGGEST RESPONSE")
             return Response({"suggestions": cached})
 
-        # titles
-        book_field_names = [f.name for f in Book._meta.get_fields()]
-        title_field = "title" if "title" in book_field_names else "name"
-        title_qs = (
-            Book.objects.filter(**{f"{title_field}__icontains": q})
-            .values_list(title_field, flat=True)
-            .distinct()[:6]
-        )
-
+        title_qs = Book.objects.filter(title__icontains=q).values_list("title", flat=True).distinct()[:6]
         author_qs = Author.objects.filter(name__icontains=q).values_list("name", flat=True)[:6]
         brand_qs = Brand.objects.filter(name__icontains=q).values_list("name", flat=True)[:6]
 
-        # merge + dedupe
         suggestions = []
         for s in list(title_qs) + list(author_qs) + list(brand_qs):
             if s and s not in suggestions:
@@ -144,5 +185,5 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
             if len(suggestions) >= 10:
                 break
 
-        cache.set(cache_key, suggestions, timeout=120)  # 2 minutes TTL
+        cache.set(cache_key, suggestions, timeout=120)
         return Response({"suggestions": suggestions})
