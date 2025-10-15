@@ -42,6 +42,8 @@ Now you got two options here, use djangos default `sqlite3` which is ready to go
     * `ALTER ROLE book_user SET timezone TO 'UTC';`
     * `CREATE EXTENSION IF NOT EXISTS unaccent;`
     * `CREATE EXTENSION IF NOT EXISTS pg_trgm;`
+    * `ALTER USER book_user CREATEDB`
+        * This is required for testing automated tests
     * `\q`
 * @`/backend` create a file called `.env` and add these lines into it:
 ```

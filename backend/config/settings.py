@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "catalog",
     "django_filters",
+    "carts",
 ]
 
 # Manual addition, defines that we use this authentication class for all views
