@@ -10,61 +10,66 @@ from .models import Cart, CartItem
 from .serializers import CartSerializer, CartItemSerializer
 
 
-def get_or_create_cart(request):
-    """
-    Helper function to get or create a cart for either:
-    - authenticated user
-    - guest using cookie UUID
-    """
+def get_cart(request):
+    """Return existing cart if one exists (no creation)."""
     user = request.user if request.user.is_authenticated else None
     guest_uuid = request.COOKIES.get("guest_uuid")
 
     if user:
+        return Cart.objects.filter(user=user).first()
+    elif guest_uuid:
+        return Cart.objects.filter(guest_uuid=guest_uuid).first()
+    return None
+
+
+def get_or_create_cart(request):
+    """Return existing cart or create a new one."""
+    cart = get_cart(request)
+    if cart:
+        return cart
+    user = request.user if request.user.is_authenticated else None
+    if user:
         cart, _ = Cart.objects.get_or_create(user=user)
     else:
-        if guest_uuid:
-            cart, _ = Cart.objects.get_or_create(guest_uuid=guest_uuid)
-        else:
-            cart = Cart.objects.create(guest_uuid=uuid.uuid4())
+        cart = Cart.objects.create(guest_uuid=uuid.uuid4())
     return cart
 
 
+
 class CartView(APIView):
-    """
-    GET -> Retrieve or create cart
-    """
     permission_classes = [AllowAny]
 
     def get(self, request):
-        cart = get_or_create_cart(request)
-        serializer = CartSerializer(cart)
-        response = Response(serializer.data)
+        cart = get_cart(request)
+        if not cart:
+            return Response({"detail": "No active cart"}, status=status.HTTP_404_NOT_FOUND)
 
-        # If guest, ensure cookie exists
-        if not request.user.is_authenticated and not request.COOKIES.get("guest_uuid"):
-            response.set_cookie("guest_uuid", str(cart.guest_uuid), max_age=60 * 60 * 24 * 30)  # 30 days
-        return response
+        serializer = CartSerializer(cart)
+        return Response(serializer.data)
+
 
 
 class AddToCartView(APIView):
-    """
-    POST -> Add book to cart.
-    Payload: {"book_id": <id>, "quantity": 1}
-    """
     permission_classes = [AllowAny]
 
     def post(self, request):
         cart = get_or_create_cart(request)
-        serializer = CartItemSerializer(
-            data=request.data,
-            context={"cart": cart}
-        )
+        serializer = CartItemSerializer(data=request.data, context={"cart": cart})
         if serializer.is_valid():
             serializer.save()
-            return Response(
-                CartSerializer(cart).data, status=status.HTTP_201_CREATED
-            )
+            response = Response(CartSerializer(cart).data, status=status.HTTP_201_CREATED)
+
+            # Set cookie if guest and cookie missing
+            if not request.user.is_authenticated and not request.COOKIES.get("guest_uuid"):
+                response.set_cookie(
+                    "guest_uuid",
+                    str(cart.guest_uuid),
+                    max_age=60 * 60 * 24 * 1,
+                    samesite="Lax",
+                )
+            return response
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
 
 
 class UpdateCartItemView(APIView):

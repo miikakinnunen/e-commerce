@@ -21,6 +21,7 @@ from .utils import generate_2fa_qr_code
 
 # CustomLoginView imports:
 from rest_framework_simplejwt.views import TokenObtainPairView
+from carts.models import Cart
 
 #reCAPTCHA imports:
 from .utils import verify_recaptcha
@@ -288,6 +289,7 @@ class CustomLoginView(TokenObtainPairView):
         refresh = RefreshToken.for_user(user)
         access = refresh.access_token
 
+
         response = Response(
             {
                 "access": str(access),
@@ -301,6 +303,38 @@ class CustomLoginView(TokenObtainPairView):
             },  
             status=status.HTTP_200_OK
         )
+
+        guest_uuid = request.COOKIES.get("guest_uuid")
+        if guest_uuid:
+            try:
+                guest_cart = Cart.objects.get(guest_uuid=guest_uuid)
+            except Cart.DoesNotExist:
+                guest_cart = None
+
+            if guest_cart:
+                # If user already has a cart, decide if you want to merge or override
+                existing_user_cart = Cart.objects.filter(user=user).first()
+
+                if existing_user_cart:
+                    # Merge guest → user (optional)
+                    for item in guest_cart.items.all():
+                        existing_item = existing_user_cart.items.filter(book=item.book).first()
+                        if existing_item:
+                            existing_item.quantity += item.quantity
+                            existing_item.save()
+                        else:
+                            item.cart = existing_user_cart
+                            item.save()
+
+                    guest_cart.delete()
+                else:
+                    # Just attach the guest cart to the user
+                    guest_cart.user = user
+                    guest_cart.guest_uuid = None
+                    guest_cart.save()
+
+                response.delete_cookie("guest_uuid")
+
 
         # Set refresh token in HttpOnly cookie
         response.set_cookie(

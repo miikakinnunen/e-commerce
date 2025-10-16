@@ -10,14 +10,21 @@ import {
 
 export const useCartStore = defineStore("cart", {
   state: () => ({
-    cart: null as Cart | null,
+    cart: { 
+        id: "", 
+        user: null, 
+        guest_uuid: "", 
+        items: [], 
+        total: "0.00", 
+        item_count: 0 
+    } as Cart,
     loading: false,
     error: null as string | null,
   }),
 
   getters: {
-    itemCount: (state) => state.cart?.item_count || 0,
-    total: (state) => state.cart?.total || "0.00",
+    itemCount: (state) => state.cart.item_count,
+    total: (state) => state.cart.total,
   },
 
   actions: {
@@ -44,10 +51,15 @@ export const useCartStore = defineStore("cart", {
       }
     },
 
+    // stores/cart.ts
+
     async updateItem(item_id: number, quantity: number) {
       this.loading = true;
       try {
-        this.cart = await updateCartItem(item_id, quantity);
+        const updatedCart = await updateCartItem(item_id, quantity);
+
+        // ✅ patch fields instead of reassigning
+        Object.assign(this.cart, updatedCart);
       } catch (err: any) {
         this.error = "Failed to update item.";
       } finally {
@@ -58,14 +70,27 @@ export const useCartStore = defineStore("cart", {
     async removeItem(item_id: number) {
       this.loading = true;
       try {
-        await removeCartItem(item_id);
-        // re-fetch cart to sync state
-        this.cart = await fetchCart();
+        const updatedCart = await removeCartItem(item_id);
+
+        // ✅ same here
+        Object.assign(this.cart, updatedCart);
       } catch (err: any) {
         this.error = "Failed to remove item.";
       } finally {
         this.loading = false;
       }
     },
+
+
+    async clearCart() {
+      this.cart = {
+            id: "", 
+            user: null, 
+            guest_uuid: "", 
+            items: [], 
+            total: "0.00", 
+            item_count: 0 
+        } as Cart;
+    }
   },
 });

@@ -4,6 +4,7 @@ import RegisterView from "../views/RegisterView.vue";
 import Login from "../views/Login.vue";
 import RequestReset from "../views/RequestReset.vue";
 import ResetPassword from "../views/ResetPassword.vue";
+import Cart from "../views/Cart.vue"
 
 
 const routes = [
@@ -13,6 +14,9 @@ const routes = [
   { path: "/reset-request", name: "RequestReset", component: RequestReset },
   { path: "/reset-confirm", name: "ResetConfirm", component: ResetPassword },
   { path: "/book/:id", name: "BookDetails", component: Home },
+  // router/index.ts
+  { path: "/cart", name: "cart", component: Cart },
+
 ];
 
 const router = createRouter({

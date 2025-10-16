@@ -19,6 +19,9 @@
       </div>
 
       <div class="info-section">
+        <div class="add-to-cart-container" v-if="book.stock_quantity > 0">
+            <AddToCartButton :book-id="book.id" :quantity="1" />
+        </div>
         <h2 class="title">{{ book.title }}</h2>
         <p class="authors"><strong>Authors:</strong> {{ authorsText }}</p>
         <p><strong>Publisher:</strong> {{ book.brand.name }}</p>
@@ -48,6 +51,7 @@ import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useCatalogStore } from "../stores/catalog";
 import notAvailableImage from "../assets/not-available.png";
+import AddToCartButton from "./cart/AddToCartButton.vue";
 
 const route = useRoute();
 const router = useRouter();

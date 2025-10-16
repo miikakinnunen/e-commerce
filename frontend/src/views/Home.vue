@@ -35,6 +35,7 @@ import CatalogGrid from "../components/CatalogGrid.vue";
 import Facets from "../components/Facets.vue";
 import LoginBar from "../components/LoginBar.vue"
 import BookDetails from "../components/BookDetails.vue";
+import { useCartStore } from "../stores/cart";
 
 import { useRoute, useRouter } from "vue-router";
 
@@ -42,7 +43,9 @@ const route = useRoute();
 const router = useRouter();
 
 
+
 const catalog = useCatalogStore();
+const store = useCartStore();
 
 const DEBOUNCE_MS = 300;
 let booksTimer: number | null = null;
@@ -75,6 +78,7 @@ onMounted(async () => {
   // initial load
   await catalog.loadFacets();
   await catalog.loadBooks();
+  await store.loadCart();
 });
 
 // react to filter changes (if other components change filters directly)

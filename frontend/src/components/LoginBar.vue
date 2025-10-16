@@ -1,5 +1,6 @@
 <template>
   <div class="login-bar">
+    <CartIconButton />
     <button class="profile-button" @click="toggleDropdown">
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -32,8 +33,11 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useAuthStore } from "../stores/auth";
+import { useCartStore } from '../stores/cart';
+import CartIconButton from './cart/CartIconButton.vue';
 
 const auth = useAuthStore();
+const cart = useCartStore();
 
 // Local state for the dropdown menu
 const isOpen = ref(false);
@@ -55,6 +59,7 @@ function closeDropdown() {
 
 const handleLogout = async () => {
   await auth.logout();
+  cart.clearCart();
 };
 </script>
 
