@@ -35,6 +35,10 @@ from django.db import IntegrityError, transaction
 from rest_framework_simplejwt.views import TokenRefreshView
 from .serializers import UserSerializer
 
+# For user addresses
+from .models import UserAddress
+from .serializers import UserAddressSerializer
+
 
 
 User = get_user_model()
@@ -554,3 +558,19 @@ class GoogleOAuthView(APIView):
         )
 
         return resp
+    
+
+class UserAddressListCreateView(generics.ListCreateAPIView):
+    serializer_class = UserAddressSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return UserAddress.objects.filter(user=self.request.user)
+
+
+class UserAddressDetailView(generics.RetrieveUpdateDestroyAPIView):
+    serializer_class = UserAddressSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return UserAddress.objects.filter(user=self.request.user)

@@ -1,0 +1,88 @@
+from rest_framework import serializers
+from .models import Order, OrderItem
+from users.models import UserAddress
+from users.serializers import UserAddressSerializer
+from catalog.models import Book
+from carts.models import Cart
+
+
+class OrderItemSerializer(serializers.ModelSerializer):
+    book_title = serializers.CharField(source="book.title", read_only=True)
+    book_image = serializers.ImageField(source="book.image", read_only=True)
+
+    class Meta:
+        model = OrderItem
+        fields = ["id", "book", "book_title", "book_image", "quantity", "unit_price", "subtotal"]
+        read_only_fields = ["unit_price", "subtotal"]
+
+
+class OrderSerializer(serializers.ModelSerializer):
+    items = OrderItemSerializer(many=True, read_only=True)
+    shipping_address = UserAddressSerializer(required=False)
+
+    class Meta:
+        model = Order
+        fields = [
+            "id",
+            "user",
+            "email",
+            "first_name",
+            "last_name",
+            "shipping_address",
+            "status",
+            "total",
+            "items",
+            "created_at",
+        ]
+        read_only_fields = ["status", "total", "created_at", "user"]
+
+    def validate(self, data):
+        # Ensure shipping address completeness at checkout
+        addr_data = data.get("shipping_address")
+        if addr_data:
+            required = ["address_line1", "city", "postal_code", "country"]
+            missing = [f for f in required if not addr_data.get(f)]
+            if missing:
+                raise serializers.ValidationError(
+                    {"shipping_address": f"Incomplete: missing {', '.join(missing)}"}
+                )
+        return data
+
+    def create(self, validated_data):
+        request = self.context.get("request")
+        user = request.user if request and request.user.is_authenticated else None
+
+        address_data = validated_data.pop("shipping_address", None)
+        if address_data:
+            if user:
+                address = UserAddress.objects.create(user=user, **address_data)
+            else:
+                address = UserAddress.objects.create(**address_data)
+        else:
+            address = None
+
+        order = Order.objects.create(user=user, shipping_address=address, **validated_data)
+
+        # Copy items from cart
+        cart = Cart.objects.filter(user=user).first() if user else None
+        if not cart:
+            guest_uuid = request.COOKIES.get("guest_uuid")
+            cart = Cart.objects.filter(guest_uuid=guest_uuid).first()
+
+        if not cart or not cart.items.exists():
+            raise serializers.ValidationError("Cart is empty.")
+
+        for item in cart.items.all():
+            OrderItem.objects.create(
+                order=order,
+                book=item.book,
+                quantity=item.quantity,
+                unit_price=item.unit_price,
+            )
+
+        order.recalc_total()
+
+        # Optionally clear cart after checkout
+        cart.items.all().delete()
+
+        return order

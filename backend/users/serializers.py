@@ -10,6 +10,8 @@ from django.utils.http import urlsafe_base64_decode
 #reCAPTCHA imports:
 from .utils import verify_recaptcha
 
+from .models import UserAddress
+
 
 """
 Imports:
@@ -146,3 +148,19 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ("id", "email", "first_name", "last_name")
+
+
+
+
+class UserAddressSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UserAddress
+        fields = "__all__"
+        read_only_fields = ["user"]
+
+    def create(self, validated_data):
+        request = self.context.get("request")
+        if request and hasattr(request, "user"):
+            validated_data["user"] = request.user
+        return super().create(validated_data)
+

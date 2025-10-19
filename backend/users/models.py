@@ -5,6 +5,7 @@ from django.contrib.auth.models import (
     AbstractBaseUser, PermissionsMixin, BaseUserManager
 )
 from django.utils import timezone
+from django.conf import settings
 
 #0.11
 class UserManager(BaseUserManager):
@@ -92,3 +93,25 @@ CREATE TABLE users_user (
     -- plus a join table for groups/permissions from PermissionsMixin
 );
 """
+
+class UserAddress(models.Model):
+    """
+    Stores user addresses for shipping/billing.
+    Fields are optional so users can prefill gradually.
+    Checkout/order validation enforces completeness.
+    """
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="addresses"
+    )
+    address_line1 = models.CharField(max_length=255, blank=True)
+    address_line2 = models.CharField(max_length=255, blank=True)
+    city = models.CharField(max_length=100, blank=True)
+    postal_code = models.CharField(max_length=20, blank=True)
+    country = models.CharField(max_length=100, blank=True)
+    phone_number = models.CharField(max_length=30, blank=True)
+    is_default = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"{self.address_line1 or '(incomplete)'} - {self.city or 'unknown'}"

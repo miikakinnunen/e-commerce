@@ -1,0 +1,66 @@
+from django.db import models
+from django.conf import settings
+from django.utils import timezone
+from decimal import Decimal
+
+from catalog.models import Book
+from users.models import UserAddress
+
+
+class Order(models.Model):
+    STATUS_CHOICES = [
+        ("pending", "Pending Payment"),
+        ("paid", "Payment Successful"),
+        ("failed", "Payment Failed"),
+        ("shipped", "Shipped"),
+        ("cancelled", "Cancelled"),
+    ]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="orders"
+    )
+
+    email = models.EmailField()
+    first_name = models.CharField(max_length=150)
+    last_name = models.CharField(max_length=150)
+
+    shipping_address = models.ForeignKey(
+        UserAddress,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="orders"
+    )
+
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
+    total = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
+
+    created_at = models.DateTimeField(default=timezone.now)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Order {self.id} - {self.email} ({self.status})"
+
+    def recalc_total(self):
+        total = sum((item.subtotal for item in self.items.all()), Decimal("0.00"))
+        self.total = total
+        self.save(update_fields=["total"])
+        return total
+
+
+class OrderItem(models.Model):
+    order = models.ForeignKey(Order, related_name="items", on_delete=models.CASCADE)
+    book = models.ForeignKey(Book, on_delete=models.PROTECT)
+    quantity = models.PositiveIntegerField(default=1)
+    unit_price = models.DecimalField(max_digits=12, decimal_places=2)
+
+    @property
+    def subtotal(self):
+        return (self.unit_price * self.quantity).quantize(self.unit_price)
+
+    def __str__(self):
+        return f"{self.book.title} x{self.quantity}"

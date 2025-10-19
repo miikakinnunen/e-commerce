@@ -11,6 +11,8 @@ from .views import (
     GoogleOAuthView,
     CookieTokenRefreshView,
     Disable2FAView,
+    UserAddressListCreateView,
+    UserAddressDetailView,
     )
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,   # login → access+refresh
@@ -54,4 +56,10 @@ urlpatterns = [
     path("2fa/verify/", Verify2FAView.as_view(), name="verify-2fa"),
 
     path("google-oauth/", GoogleOAuthView.as_view(), name="google_oauth"),
+
+    # GET = list all addresses, POST = create a new address
+    path("addresses/", UserAddressListCreateView.as_view(), name="address-list-create"),
+
+    # GET retrieve a single address, PUT/PATCH = update single address, DELETE = delete a single address
+    path("addresses/<int:pk>/", UserAddressDetailView.as_view(), name="address-detail"),
 ]

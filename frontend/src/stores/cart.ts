@@ -57,11 +57,14 @@ export const useCartStore = defineStore("cart", {
       this.loading = true;
       try {
         const updatedCart = await updateCartItem(item_id, quantity);
+        // debug log to inspect returned value
+        console.debug("updateItem response:", updatedCart);
 
-        // ✅ patch fields instead of reassigning
+        // mutate existing reactive cart object
         Object.assign(this.cart, updatedCart);
       } catch (err: any) {
         this.error = "Failed to update item.";
+        console.error(err);
       } finally {
         this.loading = false;
       }
@@ -71,11 +74,13 @@ export const useCartStore = defineStore("cart", {
       this.loading = true;
       try {
         const updatedCart = await removeCartItem(item_id);
+        console.debug("removeItem response:", updatedCart);
 
-        // ✅ same here
+        // mutate existing reactive cart object
         Object.assign(this.cart, updatedCart);
       } catch (err: any) {
         this.error = "Failed to remove item.";
+        console.error(err);
       } finally {
         this.loading = false;
       }
