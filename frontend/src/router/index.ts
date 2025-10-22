@@ -5,6 +5,7 @@ import Login from "../views/Login.vue";
 import RequestReset from "../views/RequestReset.vue";
 import ResetPassword from "../views/ResetPassword.vue";
 import Cart from "../views/Cart.vue"
+import CheckoutPage from "../views/CheckoutPage.vue";
 
 
 const routes = [
@@ -16,6 +17,7 @@ const routes = [
   { path: "/book/:id", name: "BookDetails", component: Home },
   // router/index.ts
   { path: "/cart", name: "cart", component: Cart },
+  { path: "/checkout", name: "checkout", component: CheckoutPage },
 
 ];
 

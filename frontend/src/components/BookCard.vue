@@ -1,22 +1,28 @@
 <template>
-  <article class="book-card" @click="goToDetails">
-    <div class="meta">
-      <h3 class="title">{{ book.title }}</h3>
-      <p class="authors">{{ authorsText }}</p>
-      <p class="price">{{ book.price }}€</p>
-      <p class="in stock">In stock: {{ book.stock_quantity }}</p>
-      <img
-        v-if="book.image"
-        :src="book.image"
-        :alt="'No image available'"
-        class="cover"
-      />
-      <img
-        v-else
-        :src="notAvailableImage"
-        alt="No image available"
-        class="cover"
-      />
+  <article
+    class="flex gap-3 p-3 border border-gray-200 rounded-lg cursor-pointer hover:shadow-sm transition"
+    @click="goToDetails"
+  >
+    <img
+      v-if="book.image"
+      :src="book.image"
+      alt="Book cover"
+      class="w-24 h-36 object-cover rounded"
+    />
+    <img
+      v-else
+      :src="notAvailableImage"
+      alt="No image available"
+      class="w-24 h-36 object-cover rounded"
+    />
+
+    <div class="flex-1 flex flex-col justify-between">
+      <div>
+        <h3 class="text-lg font-semibold mb-1">{{ book.title }}</h3>
+        <p class="text-gray-600 mb-1">{{ authorsText }}</p>
+        <p class="text-blue-600 font-medium mb-1">{{ book.price }}€</p>
+        <p class="text-gray-500 text-sm">In stock: {{ book.stock_quantity }}</p>
+      </div>
     </div>
   </article>
 </template>
@@ -38,11 +44,3 @@ function goToDetails() {
   router.push(`/book/${props.book.id}`);
 }
 </script>
-
-
-<style scoped>
-.book-card { display:flex; gap:12px; padding:12px; border:1px solid #eee; border-radius:6px; cursor: pointer;}
-.cover { width:96px; height:140px; object-fit:cover; }
-.meta { flex:1; }
-.title { margin:0 0 6px 0; font-size:1.05rem; }
-</style>

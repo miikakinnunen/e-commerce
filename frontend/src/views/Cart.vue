@@ -1,22 +1,30 @@
-<!-- src/views/Cart.vue -->
 <template>
-  <div class="cart-page container mx-auto py-8">
+  <div class="cart-page container mx-auto py-8 max-w-4xl">
     <h1 class="text-2xl font-semibold mb-6">Your Cart</h1>
 
     <!-- Empty cart -->
+     <button
+      @click="goBack"
+      class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition"
+    >
+      ← Back
+    </button>
+
     <div v-if="!cart.items?.length" class="text-gray-500 text-center py-12">
       <p>Your cart is empty.</p>
-      <RouterLink to="/" class="text-blue-500 hover:underline">Continue shopping</RouterLink>
+      <RouterLink to="/" class="text-blue-500 hover:underline">
+        Continue shopping
+      </RouterLink>
     </div>
 
     <!-- Cart table -->
     <div v-else>
-      <table class="w-full border-collapse">
-        <thead class="border-b text-left text-gray-600">
+      <table class="w-full border border-gray-200 rounded overflow-hidden">
+        <thead class="bg-gray-100 text-left text-gray-600">
           <tr>
             <th class="p-3">Product</th>
             <th class="p-3">Price</th>
-            <th class="p-3 w-24">Qty</th>
+            <th class="p-3 w-20">Qty</th>
             <th class="p-3">Subtotal</th>
             <th class="p-3"></th>
           </tr>
@@ -41,11 +49,18 @@
 import { onMounted } from "vue";
 import { storeToRefs } from "pinia";
 import { useCartStore } from "../stores/cart";
-import CartItemRow from "../components/CartItemRow.vue";
-import CartSummary from "../components/CartSummary.vue";
+import CartItemRow from "../components/cart/CartItemRow.vue";
+import CartSummary from "../components/cart/CartSummary.vue";
+import router from "../router";
 
 const store = useCartStore();
-const { cart, loading, error } = storeToRefs(store);
+const { cart } = storeToRefs(store);
+
+function goBack() {
+  router.push("/")
+}
+
+
 
 onMounted(async () => {
   await store.loadCart(); // Ensure cart is loaded
@@ -59,17 +74,3 @@ async function removeItem(itemId: number) {
   await store.removeItem(itemId);
 }
 </script>
-
-
-<style scoped>
-.container {
-  max-width: 900px;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-th, td {
-  border-bottom: 1px solid #e5e7eb;
-}
-</style>

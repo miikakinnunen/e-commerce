@@ -1,22 +1,42 @@
 <template>
-  <div class="searchbar">
+  <div class="relative flex items-center gap-2">
+    <!-- Input -->
     <input
       v-model="q"
       @input="onInput"
       @keydown.enter.prevent="submit"
       placeholder="Search books, authors, brands..."
       aria-label="Search books"
+      class="flex-1 p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
     />
-    <button @click="submit">Search</button>
 
-    <ul v-if="suggestions.length && open" class="suggestions">
-      <li v-for="s in suggestions" :key="s" @click="choose(s)">{{ s }}</li>
+    <!-- Search button -->
+    <button
+      @click="submit"
+      class="px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+    >
+      Search
+    </button>
+
+    <!-- Suggestions dropdown -->
+    <ul
+      v-if="suggestions.length && open"
+      class="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded shadow max-h-60 overflow-auto z-10"
+    >
+      <li
+        v-for="s in suggestions"
+        :key="s"
+        @click="choose(s)"
+        class="px-3 py-2 cursor-pointer hover:bg-gray-100"
+      >
+        {{ s }}
+      </li>
     </ul>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted, onBeforeUnmount, computed } from "vue";
+import { ref, watch, onBeforeUnmount, computed } from "vue";
 import { useCatalogStore } from "../stores/catalog";
 
 const emit = defineEmits<{
@@ -54,7 +74,6 @@ function choose(s: string) {
   open.value = false;
 }
 
-// watch catalog filters to reset search input
 watch(
   () => catalog.filters.search,
   (newVal) => {
@@ -65,15 +84,7 @@ watch(
   }
 );
 
-
 onBeforeUnmount(() => {
   if (timer) window.clearTimeout(timer);
 });
 </script>
-
-<style scoped>
-.searchbar { position:relative; display:flex; gap:8px; align-items:center; }
-.suggestions { position:absolute; top:100%; left:0; right:0; background:#fff; border:1px solid #ddd; max-height:240px; overflow:auto; z-index:10; list-style:none; margin:6px 0 0; padding:0; }
-.suggestions li { padding:8px; cursor:pointer; }
-.suggestions li:hover { background:#f5f5f5; }
-</style>

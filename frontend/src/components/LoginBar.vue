@@ -1,12 +1,17 @@
 <template>
-  <div class="login-bar">
+  <div class="relative inline-flex items-center space-x-3">
     <CartIconButton />
-    <button class="profile-button" @click="toggleDropdown">
+
+    <!-- Profile Button -->
+    <button
+      class="p-2 rounded-full hover:bg-gray-100 transition-colors"
+      @click="toggleDropdown"
+    >
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 24 24"
         fill="currentColor"
-        class="w-6 h-6"
+        class="w-7 h-7 text-gray-700"
       >
         <path
           fill-rule="evenodd"
@@ -16,16 +21,38 @@
       </svg>
     </button>
 
-    <div v-if="isOpen" class="dropdown-menu">
-        <div v-if="!auth.user">
-            <router-link to="/login" @click="closeDropdown">Log in</router-link>
-            <router-link to="/register" @click="closeDropdown">Register</router-link>
-        </div>
-        <div v-else>
-            <p>User <strong>{{ auth.user.email }}</strong> logged in.</p>
-            <router-link to="/login" @click="closeDropdown">Profile</router-link>
-            <button @click="handleLogout">Logout</button>
-        </div>
+    <!-- Dropdown Menu -->
+    <div
+      v-if="isOpen"
+      class="absolute right-0 top-full mt-2 w-48 bg-white border border-gray-200 shadow-md rounded-md flex flex-col z-50"
+    >
+      <div v-if="!auth.user" class="flex flex-col">
+        <router-link
+          to="/login"
+          @click="closeDropdown"
+          class="px-4 py-2 hover:bg-gray-100"
+        >Log in</router-link>
+        <router-link
+          to="/register"
+          @click="closeDropdown"
+          class="px-4 py-2 hover:bg-gray-100"
+        >Register</router-link>
+      </div>
+
+      <div v-else class="flex flex-col">
+        <p class="px-4 py-2 text-gray-700 text-sm">
+          User <strong>{{ auth.user.email }}</strong> logged in.
+        </p>
+        <router-link
+          to="/login"
+          @click="closeDropdown"
+          class="px-4 py-2 hover:bg-gray-100 text-left"
+        >Profile</router-link>
+        <button
+          @click="handleLogout"
+          class="px-4 py-2 text-left hover:bg-gray-100"
+        >Logout</button>
+      </div>
     </div>
   </div>
 </template>
@@ -38,80 +65,19 @@ import CartIconButton from './cart/CartIconButton.vue';
 
 const auth = useAuthStore();
 const cart = useCartStore();
-
-// Local state for the dropdown menu
 const isOpen = ref(false);
 
-/**
- * Toggles the visibility of the dropdown menu.
- */
 function toggleDropdown() {
   isOpen.value = !isOpen.value;
 }
 
-/**
- * Closes the dropdown (useful after a link is clicked).
- */
 function closeDropdown() {
   isOpen.value = false;
 }
 
-
 const handleLogout = async () => {
   await auth.logout();
   cart.clearCart();
+  closeDropdown();
 };
 </script>
-
-<style scoped>
-.login-bar {
-  position: relative;
-  /* Ensure the login bar is positioned correctly in the overall layout */
-  display: inline-block;
-}
-
-.profile-button {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 8px;
-  /* Style the SVG icon */
-}
-
-.profile-button svg {
-  width: 28px;
-  height: 28px;
-  color: #333; /* Default icon color */
-}
-
-.dropdown-menu {
-  position: absolute;
-  top: 100%; /* Position below the button */
-  right: 0;
-  background: white;
-  border: 1px solid #ddd;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  padding: 10px 0;
-  z-index: 1000; /* Ensure it stays on top */
-  min-width: 180px;
-  display: flex;
-  flex-direction: column;
-}
-
-.dropdown-menu a,
-.dropdown-menu button {
-  padding: 8px 15px;
-  text-decoration: none;
-  color: #333;
-  text-align: left;
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-
-.dropdown-menu a:hover,
-.dropdown-menu button:hover {
-  background-color: #f5f5f5;
-}
-
-</style>

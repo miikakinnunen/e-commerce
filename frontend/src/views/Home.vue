@@ -1,12 +1,12 @@
 <template>
   <div class="home">
-    <SearchBar @search="onSearch" v-if="!route.params.id"/>
+    <SearchBar @search="onSearch" v-if="!route.params.id" />
 
-    <div class="main">
-      <Facets 
-      v-if="!route.params.id"/>
-      <div class="content">
-        <div class="controls" v-if="!route.params.id">
+    <div class="main flex gap-4 mt-3">
+      <Facets v-if="!route.params.id" />
+
+      <div class="content flex-1 p-2">
+        <div class="controls flex justify-end mb-3" v-if="!route.params.id">
           <!-- sorting / pagination controls -->
         </div>
 
@@ -33,16 +33,13 @@ import { useCatalogStore } from "../stores/catalog";
 import SearchBar from "../components/SearchBar.vue";
 import CatalogGrid from "../components/CatalogGrid.vue";
 import Facets from "../components/Facets.vue";
-import LoginBar from "../components/LoginBar.vue"
+import LoginBar from "../components/LoginBar.vue";
 import BookDetails from "../components/BookDetails.vue";
 import { useCartStore } from "../stores/cart";
-
 import { useRoute, useRouter } from "vue-router";
 
 const route = useRoute();
 const router = useRouter();
-
-
 
 const catalog = useCatalogStore();
 const store = useCartStore();
@@ -72,36 +69,21 @@ async function onSearch(q: string) {
 }
 
 onMounted(async () => {
-  // url method
   catalog.filters = { ...route.query };
-
-  // initial load
   await catalog.loadFacets();
   await catalog.loadBooks();
   await store.loadCart();
 });
 
-// react to filter changes (if other components change filters directly)
-// watch(
-//   () => catalog.filters,
-//   () => {
-//     scheduleLoad();
-//     scheduleFacetLoad();
-//   },
-//   { deep: true }
-// );
-
-watch( //Watch 1
+watch(
   () => catalog.filters,
   (filters) => {
-    router.push({
-      query: { ...filters },
-    });
+    router.push({ query: { ...filters } });
   },
   { deep: true }
 );
 
-watch( //Watch 2
+watch(
   () => route.query,
   (q) => {
     catalog.filters = { ...q };
@@ -110,15 +92,7 @@ watch( //Watch 2
   }
 );
 
-
-
 const books = computed(() => catalog.books);
 const loading = computed(() => catalog.loading);
 const total = computed(() => catalog.total);
 </script>
-
-<style scoped>
-.main { display:flex; gap:16px; margin-top:12px; }
-.content { flex:1; padding:8px; }
-.controls { margin-bottom:12px; display:flex; justify-content:flex-end; }
-</style>

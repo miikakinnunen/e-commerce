@@ -1,37 +1,52 @@
 <template>
-  <div class="price-slider">
-  <label>Price Range</label>
-  <div class="inputs">
-    <input type="number" @input="emitChange" v-model.number="localMin" :min="0" :max="35" />
-    <span>–</span>
-    <input type="number" @input="emitChange" v-model.number="localMax" :min="35" :max="70" />
-  </div>
+  <div class="price-slider my-4">
+    <label class="block mb-2 font-medium text-gray-700">Price Range</label>
 
-  <input
-    type="range"
-    :min="0"
-    :max="35"
-    v-model.number="localMin"
-    @change="emitChange"
-  />
-  <input
-    type="range"
-    :min="35"
-    :max="70"
-    v-model.number="localMax"
-    @change="emitChange"
-  />
-</div>
+    <!-- Number Inputs -->
+    <div class="flex items-center gap-2 mb-2">
+      <input
+        type="number"
+        v-model.number="localMin"
+        @input="emitChange"
+        :min="0"
+        :max="35"
+        class="w-20 p-1 border rounded text-center"
+      />
+      <span class="text-gray-500">–</span>
+      <input
+        type="number"
+        v-model.number="localMax"
+        @input="emitChange"
+        :min="35"
+        :max="70"
+        class="w-20 p-1 border rounded text-center"
+      />
+    </div>
+
+    <!-- Range Sliders -->
+    <input
+      type="range"
+      :min="0"
+      :max="35"
+      v-model.number="localMin"
+      @change="emitChange"
+      class="w-full h-2 bg-gray-200 rounded-lg accent-blue-600 mb-1"
+    />
+    <input
+      type="range"
+      :min="35"
+      :max="70"
+      v-model.number="localMax"
+      @change="emitChange"
+      class="w-full h-2 bg-gray-200 rounded-lg accent-blue-600"
+    />
+  </div>
 </template>
 
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { useCatalogStore } from "../stores/catalog";
 
-// const props = defineProps<{
-//   min: number;
-//   max: number;
-// }>();
 const catalog = useCatalogStore();
 
 const emit = defineEmits<{
@@ -44,9 +59,6 @@ const HARDCODED_MAX = 70;
 const localMin = ref(HARDCODED_MIN);
 const localMax = ref(HARDCODED_MAX);
 
-// const localMin = ref(props.min);
-// const localMax = ref(props.max);
-
 function emitChange() {
   if (localMin.value <= localMax.value) {
     emit("change", { min: localMin.value, max: localMax.value });
@@ -56,24 +68,8 @@ function emitChange() {
 watch(
   () => [catalog.facets?.price_min, catalog.facets?.price_max],
   ([newMin, newMax]) => {
-    if (newMin !== undefined && newMin !== null) {
-      localMin.value = newMin;
-    }
-    if (newMax !== undefined && newMax !== null) {
-      localMax.value = newMax;
-    }
+    if (newMin !== undefined && newMin !== null) localMin.value = newMin;
+    if (newMax !== undefined && newMax !== null) localMax.value = newMax;
   }
 );
-
-// keep local values in sync if facets update
-// watch(() => [props.min, props.max], ([newMin, newMax]) => {
-//   localMin.value = newMin;
-//   localMax.value = newMax;
-// });
 </script>
-
-<style scoped>
-.price-slider { margin: 16px 0; }
-.inputs { display:flex; gap:8px; margin-bottom:8px; }
-input[type=number] { width:70px; }
-</style>

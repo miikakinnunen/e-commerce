@@ -17,6 +17,9 @@
 </template>
 
 <script setup lang="ts">
+import { useRouter } from 'vue-router'; // 1. Import useRouter
+
+const router = useRouter();
 const props = defineProps<{ total: string }>();
 
 function formatPrice(value: string) {
@@ -24,7 +27,6 @@ function formatPrice(value: string) {
 }
 
 function goToCheckout() {
-  // You can later route to /checkout
-  alert("Checkout flow coming soon!");
+  router.push('/checkout');
 }
 </script>

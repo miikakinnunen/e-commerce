@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "catalog",
     "django_filters",
     "carts",
+    "orders",
 ]
 
 # Manual addition, defines that we use this authentication class for all views

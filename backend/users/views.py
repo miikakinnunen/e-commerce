@@ -560,12 +560,45 @@ class GoogleOAuthView(APIView):
         return resp
     
 
+from rest_framework import generics, permissions
+from .models import UserAddress
+from .serializers import UserAddressSerializer
+
+
 class UserAddressListCreateView(generics.ListCreateAPIView):
     serializer_class = UserAddressSerializer
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
         return UserAddress.objects.filter(user=self.request.user)
+
+    def perform_create(self, serializer):
+        user = self.request.user
+        data = self.request.data
+
+        # 1️⃣ If this address is marked as default, unset all others
+        if data.get("is_default"):
+            UserAddress.objects.filter(user=user, is_default=True).update(is_default=False)
+
+        # 2️⃣ Save the new address
+        address = serializer.save(user=user)
+
+        # 3️⃣ Auto-fill user first/last name if missing
+        first_name = data.get("first_name")
+        last_name = data.get("last_name")
+        updated = False
+
+        if first_name and not user.first_name:
+            user.first_name = first_name
+            updated = True
+        if last_name and not user.last_name:
+            user.last_name = last_name
+            updated = True
+
+        if updated:
+            user.save(update_fields=["first_name", "last_name"])
+
+        return address
 
 
 class UserAddressDetailView(generics.RetrieveUpdateDestroyAPIView):
@@ -574,3 +607,34 @@ class UserAddressDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def get_queryset(self):
         return UserAddress.objects.filter(user=self.request.user)
+
+    def perform_update(self, serializer):
+        user = self.request.user
+        data = self.request.data
+
+        # 1️⃣ If updated address is set as default, unset all others first
+        if data.get("is_default"):
+            UserAddress.objects.filter(user=user, is_default=True).exclude(
+                id=serializer.instance.id
+            ).update(is_default=False)
+
+        # 2️⃣ Save the updated address
+        address = serializer.save()
+
+        # 3️⃣ Auto-fill user first/last name if missing
+        first_name = data.get("first_name")
+        last_name = data.get("last_name")
+        updated = False
+
+        if first_name and not user.first_name:
+            user.first_name = first_name
+            updated = True
+        if last_name and not user.last_name:
+            user.last_name = last_name
+            updated = True
+
+        if updated:
+            user.save(update_fields=["first_name", "last_name"])
+
+        return address
+

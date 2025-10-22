@@ -42,6 +42,17 @@ export interface TwoFADisableResponse {
   twofaenabled: boolean;
 }
 
+export interface UserAddress {
+  id: number;
+  address_line1?: string;
+  address_line2?: string;
+  city?: string;
+  postal_code?: string;
+  country?: string;
+  phone_number?: string;
+  is_default: boolean;
+}
+
 // Register
 export async function registerUser(payload: RegisterPayload): Promise<RegisterResponse> {
   const response = await api.post("/users/register/", payload, { withCredentials: true });
@@ -102,5 +113,10 @@ export async function confirmPasswordReset(uid: string, token: string, newPasswo
     new_password: newPassword,
     confirm_password: confirmPassword,
   });
+  return response.data;
+}
+
+export async function fetchUserAddress() {
+  const response = await api.get("/user/address/");
   return response.data;
 }

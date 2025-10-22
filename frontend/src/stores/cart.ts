@@ -19,6 +19,7 @@ export const useCartStore = defineStore("cart", {
         item_count: 0 
     } as Cart,
     loading: false,
+    cartloaded: false,
     error: null as string | null,
   }),
 
@@ -29,6 +30,7 @@ export const useCartStore = defineStore("cart", {
 
   actions: {
     async loadCart() {
+      if (this.cartloaded) return;
       this.loading = true;
       this.error = null;
       try {
@@ -36,6 +38,7 @@ export const useCartStore = defineStore("cart", {
       } catch (err: any) {
         this.error = "Failed to load cart.";
       } finally {
+        this.cartloaded = true;
         this.loading = false;
       }
     },
