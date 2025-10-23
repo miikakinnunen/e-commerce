@@ -103,7 +103,10 @@ class UserAddress(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        related_name="addresses"
+        related_name="addresses",
+        null=True,
+        blank=True,
+
     )
     address_line1 = models.CharField(max_length=255, blank=True)
     address_line2 = models.CharField(max_length=255, blank=True)

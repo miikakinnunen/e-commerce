@@ -566,6 +566,7 @@ from .serializers import UserAddressSerializer
 
 
 class UserAddressListCreateView(generics.ListCreateAPIView):
+    pagination_class = None
     serializer_class = UserAddressSerializer
     permission_classes = [permissions.IsAuthenticated]
 

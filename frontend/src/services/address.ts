@@ -17,7 +17,8 @@ export interface UserAddress {
  */
 export async function fetchUserAddresses(): Promise<UserAddress[]> {
   const response = await api.get("/users/addresses/");
-  return response.data.results || [];
+  //return response.data.results || [];
+  return response.data
 }
 
 /**

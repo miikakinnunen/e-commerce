@@ -48,44 +48,63 @@
           class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
         />
 
+        <div class="relative">
+          <input
+            v-model="form.shipping_address.address_line1"
+            type="text"
+            placeholder="Building address e.g Maaherrantie 5"
+            required
+            @input="fetchSuggestions(form.shipping_address.address_line1)"
+            @focus="showSuggestions = suggestions.length > 0"
+            @blur="() => handleBlur()"
+            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+          />
+          <ul
+            v-if="showSuggestions"
+            class="absolute z-10 bg-white border border-gray-200 rounded shadow-md w-full max-h-48 overflow-auto mt-1"
+          >
+            <li
+              v-for="(s, index) in suggestions"
+              :key="index"
+              @click="selectSuggestion(s)"
+              class="p-2 hover:bg-gray-100 cursor-pointer text-sm"
+            >
+              {{ s.formatted }}
+            </li>
+          </ul>
+        </div>
+
         <input
-          v-model="form.address_line1"
+          v-model="form.shipping_address.address_line2"
           type="text"
-          placeholder="Address Line 1"
-          required
-          class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-        />
-        <input
-          v-model="form.address_line2"
-          type="text"
-          placeholder="Address Line 2"
+          placeholder="Appartment address e.g B 23"
           class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
         />
 
         <div class="grid grid-cols-3 gap-4">
           <input
-            v-model="form.postal_code"
+            v-model="form.shipping_address.postal_code"
             type="text"
             placeholder="Postal Code"
             required
             class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
           />
           <input
-            v-model="form.city"
+            v-model="form.shipping_address.city"
             type="text"
             placeholder="City"
             required
             class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
           />
           <input
-            v-model="form.country"
+            v-model="form.shipping_address.country"
             type="text"
             placeholder="Country"
             required
             class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
           />
           <input
-            v-model="form.phone_number"
+            v-model="form.shipping_address.phone_number"
             type="text"
             placeholder="Phone number"
             required
@@ -179,7 +198,7 @@ const setAsDefault = ref(false);
 const message = reactive({ type: "", text: "" });
 
 const cartStore = useCartStore();
-const { cart, loading: cartLoading } = storeToRefs(cartStore);
+//const { cart, loading: cartLoading } = storeToRefs(cartStore);
 //const cart = cartStore.cart
 const authStore = useAuthStore();
 const orderStore = useOrderStore();
@@ -189,13 +208,66 @@ const form = reactive({
   email: "",
   first_name: "",
   last_name: "",
-  address_line1: "",
-  address_line2: "",
-  postal_code: "",
-  city: "",
-  country: "",
-  phone_number: "",
+  // address_line1: "",
+  // address_line2: "",
+  // postal_code: "",
+  // city: "",
+  // country: "",
+  // phone_number: "",
+  shipping_address: {
+    address_line1: "",
+    address_line2: "",
+    postal_code: "",
+    city: "",
+    country: "",
+    phone_number: "",
+  }
 });
+
+const geoapifyKey = import.meta.env.VITE_GEOAPIFY_KEY;
+const suggestions = ref<{ formatted: string }[]>([]);
+const showSuggestions = ref(false);
+
+
+function handleBlur() {
+  window.setTimeout(() => {
+    showSuggestions.value = false;
+  }, 200);
+}
+
+
+async function fetchSuggestions(query: string) {
+  if (query.length < 3) {
+    suggestions.value = [];
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(query)}&limit=5&apiKey=${geoapifyKey}`
+    );
+    const data = await response.json();
+    suggestions.value = data.features.map((f: any) => ({
+      formatted: f.properties.formatted,
+      city: f.properties.city,
+      postcode: f.properties.postcode,
+      country: f.properties.country,
+      address_line1: f.properties.address_line1,
+    }));
+    showSuggestions.value = true;
+  } catch (err) {
+    console.error("Geoapify autocomplete failed:", err);
+  }
+}
+
+function selectSuggestion(suggestion: any) {
+  form.shipping_address.address_line1 = suggestion.address_line1 || suggestion.formatted;
+  form.shipping_address.city = suggestion.city || "";
+  form.shipping_address.postal_code = suggestion.postcode || "";
+  form.shipping_address.country = suggestion.country || "";
+  showSuggestions.value = false;
+}
+
 
 onMounted(async () => {
   // if (!cartStore.cartloaded) {
@@ -208,12 +280,12 @@ onMounted(async () => {
     form.email = authStore.user.email || "";
     form.first_name = authStore.user.first_name || "";
     form.last_name = authStore.user.last_name || "";
-    form.address_line1 = address?.address_line1 || "";
-    form.address_line2 = address?.address_line2 || "";
-    form.city = address?.city || "";
-    form.postal_code = address?.postal_code || "";
-    form.country = address?.country || "";
-    form.phone_number = address?.phone_number || "";
+    form.shipping_address.address_line1 = address?.address_line1 || "";
+    form.shipping_address.address_line2 = address?.address_line2 || "";
+    form.shipping_address.city = address?.city || "";
+    form.shipping_address.postal_code = address?.postal_code || "";
+    form.shipping_address.country = address?.country || "";
+    form.shipping_address.phone_number = address?.phone_number || "";
   }
 });
 
@@ -240,8 +312,9 @@ async function submitOrder() {
     // Save address if requested
     if (saveAddress.value) {
       await addressStore.saveAddress({
-        ...form,
+        ...form.shipping_address,
         is_default: setAsDefault.value,
+        skip_geoapify_check: true,
       });
       message.text += " Address information saved.";
     }
@@ -249,7 +322,7 @@ async function submitOrder() {
   } catch (err: any) {
     console.error("Order failed:", err);
     message.type = "error";
-    message.text = err?.response?.data?.detail || "❌ Failed to place order. Please try again.";
+    message.text = err?.response?.data?.detail || err?.response?.data[0] || err?.response?.data?.shipping_address?.non_field_errors || "❌ Failed to place order. Please try again.";
   }
 }
 

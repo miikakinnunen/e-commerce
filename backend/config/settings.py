@@ -59,6 +59,38 @@ INSTALLED_APPS = [
     "orders",
 ]
 
+## added for goeapify debug
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'root': {
+        'handlers': ['console'],
+        'level': 'DEBUG',
+    },
+    'handlers': {
+        # Define a handler that sends logs to the console
+        'console': {
+            'class': 'logging.StreamHandler',
+            'level': 'DEBUG'
+        },
+    },
+    'loggers': {
+        # This is the crucial part:
+        # 1. 'django': For general Django events (like HTTP requests)
+        # 2. 'users.serializers': This is the name of the logger instance you created
+        'users.serializers': {
+            'handlers': ['console'],
+            'level': 'DEBUG',  # Log messages at INFO level and above (DEBUG, WARNING, ERROR)
+            'propagate': True,
+        },
+        # You can also use a simple catch-all root logger:
+        '': {
+            'handlers': ['console'],
+            'level': 'DEBUG',
+        }
+    },
+}
+
 # Manual addition, defines that we use this authentication class for all views
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
@@ -194,6 +226,9 @@ EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD")
 EMAIL_USE_TLS = True
 FRONTEND_PASSWORD_RESET_URL = "http://localhost:5173/reset-confirm"
+
+# geoapicication key
+GEOAPIFY_API_KEY = os.environ.get("GEOAPIFY_API_KEY")
 
 # reCAPTCHA secret key (Google test key)
 # RECAPTCHA_SECRET_KEY = "6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe" accepts all

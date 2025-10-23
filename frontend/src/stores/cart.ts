@@ -30,7 +30,7 @@ export const useCartStore = defineStore("cart", {
 
   actions: {
     async loadCart() {
-      if (this.cartloaded) return;
+      if (this.cartloaded) return; // added to prevent duplicate loads on main page -> cart -> checkout
       this.loading = true;
       this.error = null;
       try {

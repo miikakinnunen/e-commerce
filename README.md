@@ -147,6 +147,15 @@ To fully test the authentication features, reviewees are required to create thei
     * `frontend/.env` -->
         * `VITE_GOOGLE_CLIENT_ID=<your-id>`
 
+**Geoapify**
+
+1. Navigate to https://myprojects.geoapify.com/login
+2. Register if not existing account
+3. Verify email
+4. Create a Project
+    * This creates automatically an API key, copy that and set it into:
+        * `frontend/.env` --> `VITE_GEOAPIFY_KEY=<your-key>`
+
 
 
 

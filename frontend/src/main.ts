@@ -25,6 +25,5 @@ app.use(VueRecaptchaInstall, {
   cnDomains: false,
 });
 
-console.log(import.meta.env.VITE_RECAPTCHA_SITE_KEY)
 
 app.mount("#app");

@@ -12,6 +12,12 @@ from .utils import verify_recaptcha
 
 from .models import UserAddress
 
+from django.conf import settings
+import requests
+GEOAPIFY_API_KEY = getattr(settings, "GEOAPIFY_API_KEY", None)
+import logging
+logger = logging.getLogger(__name__)
+
 
 """
 Imports:
@@ -153,6 +159,9 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class UserAddressSerializer(serializers.ModelSerializer):
+
+    skip_geoapify_check = serializers.BooleanField(write_only=True, required=False)
+
     class Meta:
         model = UserAddress
         fields = "__all__"
@@ -163,4 +172,105 @@ class UserAddressSerializer(serializers.ModelSerializer):
         if request and hasattr(request, "user"):
             validated_data["user"] = request.user
         return super().create(validated_data)
+    
+    def validate(self, data):
+        logger.warning("Geoapify validation triggered ✅")
+        skip_check = data.pop("skip_geoapify_check", False)
+
+        # required fields
+        if skip_check:
+            logger.debug("Skipping Geoapify check via 'skip_geoapify_check' field.")
+            
+            # Since the data will be used to create a model instance, 
+            # we must ensure required fields are still checked.
+            for field in ["address_line1", "city", "postal_code", "country"]:
+                if not data.get(field):
+                    raise serializers.ValidationError({field: f"{field.replace('_',' ').title()} is required."})
+            
+            return data
+
+        if not GEOAPIFY_API_KEY:
+            return data
+
+        query = f"{data.get('address_line1')}, {data.get('city')}, {data.get('postal_code')}, {data.get('country')}"
+        url = (
+            "https://api.geoapify.com/v1/geocode/search"
+            f"?text={requests.utils.quote(query)}&limit=1&apiKey={GEOAPIFY_API_KEY}"
+        )
+
+        try:
+            res = requests.get(url, timeout=5)
+            res.raise_for_status()
+            result = res.json()
+            features = result.get("features", [])
+            if not features:
+                raise serializers.ValidationError("Could not find this address on Geoapify.")
+
+            feature = features[0]
+            props = feature.get("properties", {})
+
+            logger.info(f"Geoapify Query Result: {result}")
+            logger.info(f"Geoapify Query Props: {props}")
+
+
+            result_type = props.get("result_type")
+            logger.info(f"result_type: {result_type}")
+            if result_type not in ("building", "address"):
+                raise serializers.ValidationError(
+                    f"Address validation failed: result type '{result_type}' is not a known building or precise address."
+                )
+
+            
+
+            # --- CONFIDENCE CHECK ---
+            confidence = 1.0
+            rank = props.get("rank") or {}
+            if isinstance(rank, dict) and rank.get("confidence") is not None:
+                 confidence = float(rank["confidence"])
+            
+            # Use a slightly higher threshold for better confidence in the match
+            CONFIDENCE_THRESHOLD = 0.7 
+            if confidence < CONFIDENCE_THRESHOLD:
+                raise serializers.ValidationError(f"Address confidence is too low ({confidence:.2f}).")
+
+            # --- STRICTNESS CHECK: Require a house/street match ---
+            # If Geoapify returns a country or city center, it's not a precise address.
+            if not props.get("street") and not props.get("housenumber"):
+                 raise serializers.ValidationError("Address must include a street and house number.")
+
+            # Normalize strings for comparison
+            def norm(x): return (x or "").strip().lower()
+
+            match_city = norm(props.get("city"))
+            match_postcode = norm(str(props.get("postcode") or ""))
+            match_country = norm(props.get("country"))
+
+            input_city = norm(data["city"])
+            input_postcode = norm(str(data["postal_code"]))
+            input_country = norm(data["country"])
+
+##### not tested yet this portion, problem is invalid addresses not declined
+            if not match_city or not match_postcode:
+                raise serializers.ValidationError("Geoapify could not determine a city/postcode for this address.")
+
+            if match_city != input_city or match_postcode != input_postcode:
+                raise serializers.ValidationError(
+                    f"Provided city/postcode ({input_city} {input_postcode}) does not match validated location ({match_city} {match_postcode})."
+                )
+####
+            if match_city and match_city != input_city:
+                raise serializers.ValidationError("Provided city does not match validated location.")
+
+            if match_postcode and match_postcode != input_postcode:
+                raise serializers.ValidationError("Postal code does not match the provided city.")
+
+            if match_country and match_country != input_country:
+                raise serializers.ValidationError("Country does not match validated location.")
+
+        except requests.exceptions.RequestException:
+            raise serializers.ValidationError("Failed to connect to Geoapify API.")
+        except ValueError:
+            raise serializers.ValidationError("Invalid Geoapify API response.")
+
+        return data
 

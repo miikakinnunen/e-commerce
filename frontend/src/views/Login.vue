@@ -62,9 +62,11 @@ import { ref, onMounted, reactive } from "vue";
 import { useAuthStore } from "../stores/auth";
 import { GoogleLogin } from "vue3-google-login";
 import { useRouter } from "vue-router";
+import { useCartStore } from "../stores/cart";
 
 
 const auth = useAuthStore();
+const cart = useCartStore();
 const router = useRouter();
 
 const email = ref("");
@@ -124,6 +126,7 @@ const handleLogin = async () => {
       email.value = "";
       password.value = "";
 
+      cart.cartloaded = false
       router.push("/");
     }
   } catch (err: any) {
