@@ -1,9 +1,16 @@
 from rest_framework import serializers
-from .models import Order, OrderItem
+from .models import Order, OrderItem, ShippingOption
 from users.models import UserAddress
 from users.serializers import UserAddressSerializer
 from catalog.models import Book
 from carts.models import Cart
+
+
+
+class ShippingOptionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ShippingOption
+        fields = ["id", "name", "description", "price", "estimated_days"]
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
@@ -19,6 +26,14 @@ class OrderItemSerializer(serializers.ModelSerializer):
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
     shipping_address = UserAddressSerializer(required=False)
+    shipping_option = ShippingOptionSerializer(read_only=True)
+    shipping_option_id = serializers.PrimaryKeyRelatedField(
+        source="shipping_option",
+        queryset=ShippingOption.objects.all(),
+        write_only=True,
+        required=True,
+    )
+
 
     class Meta:
         model = Order
@@ -33,10 +48,14 @@ class OrderSerializer(serializers.ModelSerializer):
             "total",
             "items",
             "created_at",
+            "shipping_option",
+            "shipping_option_id",
+
         ]
         read_only_fields = ["status", "total", "created_at", "user"]
 
     def validate(self, data):
+        
         # Ensure shipping address completeness at checkout
         addr_data = data.get("shipping_address")
         if addr_data:
@@ -46,6 +65,17 @@ class OrderSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(
                     {"shipping_address": f"Incomplete: missing {', '.join(missing)}"}
                 )
+            
+        shipping_option = data.get("shipping_option")
+
+        
+        
+        if not shipping_option:
+            raise serializers.ValidationError("Shipping action is required")
+        
+        if not shipping_option.price:
+            raise serializers.ValidationError("Invalid shipping price")
+        
         return data
 
     def create(self, validated_data):
@@ -53,6 +83,8 @@ class OrderSerializer(serializers.ModelSerializer):
         user = request.user if request and request.user.is_authenticated else None
 
         address_data = validated_data.pop("shipping_address", None)
+        shipping_option = validated_data.pop("shipping_option", None)
+
         if address_data:
             if user:
                 address = UserAddress.objects.create(user=user, **address_data)
@@ -61,7 +93,7 @@ class OrderSerializer(serializers.ModelSerializer):
         else:
             address = None
 
-        order = Order.objects.create(user=user, shipping_address=address, **validated_data)
+        order = Order.objects.create(user=user, shipping_address=address, shipping_option=shipping_option, **validated_data)
 
         # Copy items from cart
         cart = Cart.objects.filter(user=user).first() if user else None
@@ -81,6 +113,9 @@ class OrderSerializer(serializers.ModelSerializer):
             )
 
         order.recalc_total()
+        if shipping_option:
+            order.total += shipping_option.price
+            order.save(update_fields=["total"])
 
         # Optionally clear cart after checkout
         cart.items.all().delete()

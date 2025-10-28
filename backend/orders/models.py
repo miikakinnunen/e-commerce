@@ -6,6 +6,14 @@ from decimal import Decimal
 from catalog.models import Book
 from users.models import UserAddress
 
+class ShippingOption(models.Model):
+    name = models.CharField(max_length=100)
+    description = models.TextField(blank=True)
+    price = models.DecimalField(max_digits=6, decimal_places=2)
+    estimated_days = models.PositiveIntegerField(default=3)
+
+    def __str__(self):
+        return f"{self.name} (${self.price})"
 
 class Order(models.Model):
     STATUS_CHOICES = [
@@ -15,6 +23,13 @@ class Order(models.Model):
         ("shipped", "Shipped"),
         ("cancelled", "Cancelled"),
     ]
+    shipping_option = models.ForeignKey(
+        ShippingOption,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="orders",
+    )
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -64,3 +79,6 @@ class OrderItem(models.Model):
 
     def __str__(self):
         return f"{self.book.title} x{self.quantity}"
+    
+
+

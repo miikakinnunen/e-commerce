@@ -34,7 +34,7 @@
         </tbody>
       </table>
 
-      <CheckoutSummary :total="cart.total" class="mt-6" />
+      <CheckoutSummary :itemprices="cart.total" class="mt-6" />
 
       
     </div>

@@ -15,8 +15,7 @@ from .models import UserAddress
 from django.conf import settings
 import requests
 GEOAPIFY_API_KEY = getattr(settings, "GEOAPIFY_API_KEY", None)
-import logging
-logger = logging.getLogger(__name__)
+
 
 
 """
@@ -174,12 +173,12 @@ class UserAddressSerializer(serializers.ModelSerializer):
         return super().create(validated_data)
     
     def validate(self, data):
-        logger.warning("Geoapify validation triggered ✅")
+      
         skip_check = data.pop("skip_geoapify_check", False)
 
         # required fields
         if skip_check:
-            logger.debug("Skipping Geoapify check via 'skip_geoapify_check' field.")
+           
             
             # Since the data will be used to create a model instance, 
             # we must ensure required fields are still checked.
@@ -209,12 +208,9 @@ class UserAddressSerializer(serializers.ModelSerializer):
             feature = features[0]
             props = feature.get("properties", {})
 
-            logger.info(f"Geoapify Query Result: {result}")
-            logger.info(f"Geoapify Query Props: {props}")
-
 
             result_type = props.get("result_type")
-            logger.info(f"result_type: {result_type}")
+
             if result_type not in ("building", "address"):
                 raise serializers.ValidationError(
                     f"Address validation failed: result type '{result_type}' is not a known building or precise address."

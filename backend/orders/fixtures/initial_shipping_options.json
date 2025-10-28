@@ -1,0 +1,22 @@
+[
+  {
+    "model": "orders.shippingoption", 
+    "pk": 1,
+    "fields": {
+      "name": "Standard Shipping",
+      "description": "Delivery in 3-5 business days.",
+      "price": "5.00",
+      "estimated_days": 5
+    }
+  },
+  {
+    "model": "orders.shippingoption", 
+    "pk": 2,
+    "fields": {
+      "name": "Express Shipping",
+      "description": "Delivery in 1-2 business days.",
+      "price": "15.00",
+      "estimated_days": 2
+    }
+  }
+]

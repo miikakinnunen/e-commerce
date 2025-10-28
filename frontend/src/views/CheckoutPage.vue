@@ -124,6 +124,10 @@
           </label>
         </div>
 
+        
+        <ShippingOptions />
+        
+
 
         <button
           type="submit"
@@ -190,6 +194,7 @@ import { storeToRefs } from "pinia";
 import { useAddressStore } from "../stores/address";
 import CheckoutProducts from "../components/cart/CheckoutProducts.vue"
 import router from "../router";
+import ShippingOptions from "../components/ShippingOptions.vue";
 
 
 
@@ -214,6 +219,8 @@ const form = reactive({
   // city: "",
   // country: "",
   // phone_number: "",
+  //shipping_option_id: null as number | null,
+  shipping_option_id: null as number | null,
   shipping_address: {
     address_line1: "",
     address_line2: "",
@@ -273,6 +280,9 @@ onMounted(async () => {
   // if (!cartStore.cartloaded) {
   //   await cartStore.loadCart();
   // }
+  // if (!orderStore.shippingOptions) {
+  //   await orderStore.fetchShippingOptions();
+  // }
   
   if (authStore.user) {
     await addressStore.loadAddress();
@@ -300,6 +310,11 @@ function mainPage() {
 async function submitOrder() {
   message.text = "";
   message.type = "";
+  if (!orderStore.selectedShippingOption.id) {
+    message.type = "error";
+    message.text = "Please select a shipping option.";
+    return;
+  }
 
   try {
     const result = await orderStore.placeOrder(form);
