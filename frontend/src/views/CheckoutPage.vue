@@ -112,7 +112,7 @@
           />
         </div>
 
-        <div class="space-y-2">
+        <div v-if=authStore.user class="space-y-2">
           <label class="flex items-center space-x-2">
             <input type="checkbox" v-model="saveAddress" class="accent-blue-600" />
             <span>Save this address for future checkouts</span>
@@ -151,6 +151,16 @@
       <div>
         <CheckoutProducts />
       </div>
+
+      <!-- Stripe Payment Element appears here after order creation -->
+      <div v-if="orderStore.stripe_secret" class="mt-8">
+        <StripePaymentForm
+          :clientSecret="orderStore.stripe_secret"
+          :orderId="orderStore.order.id"
+          @paymentSuccess="handlePaymentSuccess"
+          @paymentError="handlePaymentError"
+        />
+      </div>
       
       <!-- Right: Cart Summary 
       <div>
@@ -183,6 +193,7 @@
       -->
     </div>
   </div>
+
 </template>
 
 <script setup lang="ts">
@@ -195,12 +206,18 @@ import { useAddressStore } from "../stores/address";
 import CheckoutProducts from "../components/cart/CheckoutProducts.vue"
 import router from "../router";
 import ShippingOptions from "../components/ShippingOptions.vue";
+import { createPaymentIntent } from "../services/payments";
+import StripePaymentForm from "../components/cart/StripePaymentForm.vue";
 
 
 
 const saveAddress = ref(false);
 const setAsDefault = ref(false);
 const message = reactive({ type: "", text: "" });
+
+const isSubmitting = ref(false);
+const clientSecret = ref<string | null>(null);
+const orderId = ref<number | null>(null);
 
 const cartStore = useCartStore();
 //const { cart, loading: cartLoading } = storeToRefs(cartStore);
@@ -319,26 +336,52 @@ async function submitOrder() {
   try {
     const result = await orderStore.placeOrder(form);
     message.type = "success";
-    message.text = "✅ Your order was placed successfully!";
+    message.text = "✅ Proceed to payment!";
 
-    // Clear cart both locally and on backend
-    await cartStore.clearCart();
+    const stripeIntent = await createPaymentIntent(result.id)
+    console.log("Stripe Intent: ", stripeIntent)
+    orderStore.stripe_secret = stripeIntent.client_secret
+    console.log("client secret ", orderStore.stripe_secret)
 
-    // Save address if requested
-    if (saveAddress.value) {
-      await addressStore.saveAddress({
-        ...form.shipping_address,
-        is_default: setAsDefault.value,
-        skip_geoapify_check: true,
-      });
-      message.text += " Address information saved.";
-    }
+
+    
+
+    // // Save address if requested
+    // if (saveAddress.value) {
+    //   await addressStore.saveAddress({
+    //     ...form.shipping_address,
+    //     is_default: setAsDefault.value,
+    //     skip_geoapify_check: true,
+    //   });
+    //   message.text += " Address information saved.";
+    // }
+
+    // await cartStore.clearCart();
+    // router.push("/order-confirmation")
 
   } catch (err: any) {
     console.error("Order failed:", err);
     message.type = "error";
     message.text = err?.response?.data?.detail || err?.response?.data[0] || err?.response?.data?.shipping_address?.non_field_errors || "❌ Failed to place order. Please try again.";
   }
+}
+
+async function handlePaymentSuccess() {
+  if (saveAddress.value) {
+    await addressStore.saveAddress({
+      ...form.shipping_address,
+      is_default: setAsDefault.value,
+      skip_geoapify_check: true,
+    });
+    message.text += " Address information saved.";
+  }
+  cartStore.clearCart();
+  orderStore.clearOder();
+  router.push("/order-confirmation");
+}
+
+function handlePaymentError(errMsg: string) {
+  message.text = errMsg;
 }
 
 </script>

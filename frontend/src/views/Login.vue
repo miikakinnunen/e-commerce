@@ -147,7 +147,7 @@ async function handleGoogleLogin(response: any) {
       // Clear form
       email.value = "";
       password.value = "";
-
+      cart.cartloaded = false
       router.push("/");
     }
   } catch (err) {

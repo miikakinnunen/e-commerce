@@ -1,0 +1,26 @@
+Hello {{ order.first_name }},
+
+Thank you for your order! Here are your deasdfasdfasdfadsfatails:
+
+Order Number: #{{ order.id }}
+Date: {{ order.created_at|date:"Y-m-d" }}
+Total Amount: ${{ order.total }}
+
+Shipping Address:
+{{ order.shipping_address.address_line1 }} {% if order.shipping_address.address_line2 %}{{ order.shipping_address.address_line2 }}{% endif %}
+{{ order.shipping_address.city }}, {{ order.shipping_address.postal_code }}
+{{ order.shipping_address.country }}
+
+Items:
+{% for item in order.items.all %}
+- {{ item.book.title }} (x{{ item.quantity }}) @ {{ item.unit_price }}€
+{% endfor %}
+
+Shipping: {{ order.shipping_option.name }}
+Estimated delivary: {{ order.shipping_option.description }}
+Shipping price: {{ order.shipping_option.price }}
+
+*Total: {{ order.total }}€*
+
+Thanks,
+Niinuli's Bookshop

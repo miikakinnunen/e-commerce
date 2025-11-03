@@ -543,7 +543,38 @@ class GoogleOAuthView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+        
+        guest_uuid = request.COOKIES.get("guest_uuid")
+        if guest_uuid:
+            try:
+                guest_cart = Cart.objects.get(guest_uuid=guest_uuid)
+            except Cart.DoesNotExist:
+                guest_cart = None
 
+            if guest_cart:
+                # If user already has a cart, decide if you want to merge or override
+                existing_user_cart = Cart.objects.filter(user=user).first()
+
+                if existing_user_cart:
+                    # Merge guest → user (optional)
+                    for item in guest_cart.items.all():
+                        existing_item = existing_user_cart.items.filter(book=item.book).first()
+                        if existing_item:
+                            existing_item.quantity += item.quantity
+                            existing_item.save()
+                        else:
+                            item.cart = existing_user_cart
+                            item.save()
+
+                    guest_cart.delete()
+                else:
+                    # Just attach the guest cart to the user
+                    guest_cart.user = user
+                    guest_cart.guest_uuid = None
+                    guest_cart.save()
+
+                resp.delete_cookie("guest_uuid")
+                
         # cookie: choose secure/samesite according to dev vs prod
         # in production: secure=True and samesite="None"
         # in development on http: secure=False, samesite="Lax" or "Strict"

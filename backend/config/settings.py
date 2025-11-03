@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "django_filters",
     "carts",
     "orders",
+    "payments",
 ]
 
 ## added for goeapify debug
@@ -123,7 +124,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -247,6 +248,9 @@ CACHES = {
     }
 }
 
+STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")   # sk_test_...
+STRIPE_PUBLIC_KEY = os.getenv("STRIPE_PUBLIC_KEY", "")   # pk_test_...
+STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")  # whsec_...
 
 CORS_ALLOWED_ORIGINS = [
     # "http://localhost:3000",

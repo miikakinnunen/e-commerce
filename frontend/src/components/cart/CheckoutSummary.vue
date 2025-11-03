@@ -30,14 +30,14 @@ const orderStore = useOrderStore();
 // Assuming your store has a getter named `selectedShippingPrice` (from the last example):
 const shippingPriceDisplay = computed(() => {
     // 1. Get the raw string/number value from the getter
-    const orderPrice = orderStore.selectedShippingOption.price;
+    const orderPrice = orderStore.shippingPrice;
     // 2. Safely ensure it's a number and format it
     return Number(orderPrice || 0).toFixed(2);
 });
 
 const calculateTotal = computed(() => {
-  const orderPrice = orderStore.selectedShippingOption.price;
-  return Number(orderPrice) + Number(props.itemprices)
+  const orderPrice = orderStore.shippingPrice;
+  return (Number(orderPrice) + Number(props.itemprices)).toFixed(2);
 })
 
 

@@ -5,6 +5,11 @@ from users.serializers import UserAddressSerializer
 from catalog.models import Book
 from carts.models import Cart
 
+from django.core.mail import send_mail
+from django.template.loader import render_to_string
+from django.conf import settings
+from django.core.mail import EmailMultiAlternatives
+
 
 
 class ShippingOptionSerializer(serializers.ModelSerializer):
@@ -77,6 +82,20 @@ class OrderSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Invalid shipping price")
         
         return data
+    
+    def send_order_confirmation(self, order):
+        subject = f"Your Order Confirmation (#{order.id})"
+        from_email = settings.DEFAULT_FROM_EMAIL
+        to = [order.email]
+
+        context = {"order": order}
+
+        text_content = render_to_string("emails/order_confirmation.txt", context)
+        html_content = render_to_string("emails/order_confirmation.html", context)
+
+        email = EmailMultiAlternatives(subject, text_content, from_email, to)
+        email.attach_alternative(html_content, "text/html")
+        email.send()
 
     def create(self, validated_data):
         request = self.context.get("request")
@@ -119,5 +138,7 @@ class OrderSerializer(serializers.ModelSerializer):
 
         # Optionally clear cart after checkout
         cart.items.all().delete()
+
+        self.send_order_confirmation(order)
 
         return order

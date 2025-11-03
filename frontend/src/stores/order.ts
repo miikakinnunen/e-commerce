@@ -11,6 +11,7 @@ export const useOrderStore = defineStore("order", {
     shippingOptions: [] as any[],
     shippingOptionsLoading: false,
     selectedShippingOption: null as any | null, // full option object, not just id
+    stripe_secret: null as string | null,
   }),
 
   getters: {
@@ -37,6 +38,14 @@ export const useOrderStore = defineStore("order", {
       this.selectedShippingOption = option;
     },
 
+    async clearOder() {
+      // this.order = null as any,
+      // this.loading = false,
+      // this.error = null as string | null,
+      this.selectedShippingOption = null as any | null,
+      this.stripe_secret = null as string | null
+    },
+
     async placeOrder(data: OrderData) {
       this.loading = true;
       this.error = null;
@@ -46,7 +55,7 @@ export const useOrderStore = defineStore("order", {
         console.log("PAYLOAD", payload)
         const response = await createOrder(payload);
         this.order = response;
-        
+        console.log("THIS ORDER RESPONSE: ", this.order)
         return response;
       } catch (err: any) {
         this.error = "Failed to place order.";
