@@ -1,6 +1,6 @@
 Hello {{ order.first_name }},
 
-Thank you for your order! Here are your deasdfasdfasdfadsfatails:
+Payment for the following Order has {{ status }}:
 
 Order Number: #{{ order.id }}
 Date: {{ order.created_at|date:"Y-m-d" }}

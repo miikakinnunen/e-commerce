@@ -122,14 +122,37 @@ class OrderSerializer(serializers.ModelSerializer):
 
         if not cart or not cart.items.exists():
             raise serializers.ValidationError("Cart is empty.")
+        
+        ### Stock validation
+        for item in cart.items.select_related("book"):
+                book = Book.objects.select_for_update().get(pk=item.book.pk)
 
-        for item in cart.items.all():
-            OrderItem.objects.create(
+                if book.stock_quantity < item.quantity:
+                    raise serializers.ValidationError(
+                        f"Not enough stock for '{book.title}'. Available: {book.stock_quantity}"
+                    )
+
+                # Deduct stock immediately (reservation)
+                book.stock_quantity -= item.quantity
+                book.save(update_fields=["stock_quantity"])
+
+                OrderItem.objects.create(
                 order=order,
                 book=item.book,
                 quantity=item.quantity,
                 unit_price=item.unit_price,
             )
+        ########
+        
+
+        # Handled in stock validation (above)
+        # for item in cart.items.all():
+        #     OrderItem.objects.create(
+        #         order=order,
+        #         book=item.book,
+        #         quantity=item.quantity,
+        #         unit_price=item.unit_price,
+        #     )
 
         order.recalc_total()
         if shipping_option:

@@ -59,11 +59,10 @@
         <p>Order #{{ order.id }} | Placed on {{ order.created_at|date:"F j, Y" }}</p>
       </div>
 
-      <p>We’ve received your order and it’s now being processed.</p>
 
-      <p>Here's a summary:</p>
+      <h3>Here's a summary:</h3>
 
-      <p>
+      <h5>
         Shipping to: 
         {{ order.shipping_address.address_line1 }} 
         {% if order.shipping_address.address_line2 %}
@@ -71,17 +70,17 @@
         {% endif %}
         {{ order.shipping_address.postal_code }} {{ order.shipping_address.city }}<br>
         {{ order.shipping_address.country }}
-      </p>
+      </h5>
 
-      <p>
+      <h5>
         Shipping Method: {{ order.shipping_option.name}}
-      </p>
-      <p>
+      </h5>
+      <h5>
         Shipping Price: {{ order.shipping_option.price }}€
-      </p>
-      <p>
+      </h5>
+      <h5>
         Estimated {{ order.shipping_option.description }}
-      </p>
+      </h5>
 
       <div class="order-details">
         <table>

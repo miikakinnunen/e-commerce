@@ -156,6 +156,19 @@ To fully test the authentication features, reviewees are required to create thei
     * This creates automatically an API key, copy that and set it into:
         * `frontend/.env` --> `VITE_GEOAPIFY_KEY=<your-key>`
 
+**Stripe**
+
+1. Navigate to https://dashboard.stripe.com/login
+2. Register if not existing account
+3. Proceed with setup to the point when you can access `Sandbox` mode
+4. In `Sandbox`, at the bottom of the screen you can `developers` menu, at the bottom of the overview tab you can find `Publishable key` and `Secret key`.
+    * `backend/.evn` --->
+        * `STRIPE_SECRET_KEY=<your-pk-test-key>`
+        * `STRIPE_PUBLIC_KEY=<your-sk-test-key>`
+        * Also create `STRIPE_WEBHOOK_SECRET=`, we will populate this later.
+    * `frontend/.env` --->
+        * `VITE_STRIPE_PUBLIC_KEY=<your-pk-test-key>`
+
 
 
 

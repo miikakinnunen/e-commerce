@@ -252,6 +252,17 @@ STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")   # sk_test_...
 STRIPE_PUBLIC_KEY = os.getenv("STRIPE_PUBLIC_KEY", "")   # pk_test_...
 STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")  # whsec_...
 
+CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "amqp://guest:guest@localhost:5672//")
+CELERY_RESULT_BACKEND = "rpc://"
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_TASK_ACKS_LATE = True  # ack tasks after successful execution
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1  # more predictable task distribution
+CELERY_TIMEZONE = "UTC"
+# Optionally set result backend if you need results (Redis, DB, etc)
+# CELERY_RESULT_BACKEND = "redis://localhost:6379/0"
+
 CORS_ALLOWED_ORIGINS = [
     # "http://localhost:3000",
     # "http://127.0.0.1:3000",

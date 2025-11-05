@@ -17,6 +17,8 @@ from django.core.mail import EmailMultiAlternatives
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
 
+from .tasks import handle_payment_webhook
+
 logger = logging.getLogger(__name__)
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
@@ -124,129 +126,183 @@ class CreatePaymentIntentView(APIView):
         })
 
 
-@method_decorator(csrf_exempt, name="dispatch")  # Stripe signs webhooks; CSRF not required
+
+
+
+@method_decorator(csrf_exempt, name="dispatch")
 class StripeWebhookView(APIView):
-    """
-    Endpoint to receive Stripe webhooks and update order/payment records.
-    Configure Stripe webhook endpoint in Stripe dashboard to point here.
-    """
     permission_classes = [permissions.AllowAny]
 
     def post(self, request, *args, **kwargs):
         payload = request.body
         sig_header = request.META.get("HTTP_STRIPE_SIGNATURE")
         webhook_secret = settings.STRIPE_WEBHOOK_SECRET
-        event = None
 
         try:
             if webhook_secret:
                 event = stripe.Webhook.construct_event(payload, sig_header, webhook_secret)
             else:
-                # unsafe: only for dev if no webhook secret provided
                 logger.info("UNSAFE VERIFICATION SKIP")
                 event = stripe.Event.construct_from(json.loads(payload), stripe.api_key)
-        except ValueError as e:
+        except ValueError:
             logger.exception("Invalid payload")
             return Response(status=400)
-        except stripe.error.SignatureVerificationError as e:
+        except stripe.error.SignatureVerificationError:
             logger.exception("Invalid signature")
             return Response(status=400)
 
-        # Handle the event types we care about
-        typ = event["type"]
-        data = event["data"]["object"]
-        #logger.info(f"Stripe webhook received: {typ}")
+        typ = event["type"] # e.g event.type == 'payment_intent.succeeded'
+        data = event["data"]["object"] # 
 
+        # payment_intent = event.data.object # contains a stripe.PaymentIntent
+        # Extract the PaymentIntent id for the event. Some events include it under different keys:
+        pi_id = data.get("id") or data.get("payment_intent") or (data.get("object") and data["object"].get("payment_intent"))
+
+        if not pi_id:
+            # If we cannot identify a PI id, log and return 200 (Stripe won't retry if 2xx),
+            # but you can return 400 if you prefer strict handling.
+            logger.warning("Webhook received with no payment_intent id: %s", typ)
+            return Response(status=200)
+
+        # Enqueue background processing and return quickly
         try:
-            if typ in ("payment_intent.succeeded", "payment_intent.payment_failed", "payment_intent.requires_action", "payment_intent.canceled"):
-                pi_id = data.get("id")
-                payment = Payment.objects.filter(stripe_payment_intent=pi_id).first()
-                # If not found, try matching by metadata.order_id
-                if not payment and data.get("metadata", {}).get("order_id"):
-                    from orders.models import Order as OrderModel
-                    order_id = data["metadata"]["order_id"]
-                    order = OrderModel.objects.filter(pk=order_id).first()
-                    if order:
-                        payment, _ = Payment.objects.get_or_create(order=order, defaults={
-                            "stripe_payment_intent": pi_id,
-                            "amount": order.total,
-                            "currency": "eur",
-                        })
-
-                if not payment:
-                    logger.warning("Payment record not found for PaymentIntent %s", pi_id)
-                else:
-                    # Update raw response and status
-                    payment.raw_response = data
-                    payment.status = data.get("status") or payment.status
-                    charges = data.get("charges", {}).get("data", [])
-                    if charges and "payment_method_details" in charges[0]:
-                        details = charges[0]["payment_method_details"]
-                        pm_type = details.get("type")
-                        if pm_type:
-                            logger.info("payment method found: ", pm_type)
-                            payment.payment_method = pm_type
-
-                    payment.save(update_fields=["raw_response", "status", "updated_at", "payment_method"])
-
-                    # Update order status according to payment outcome
-                    order = payment.order
-                    if typ == "payment_intent.succeeded":
-                        order.status = "paid"
-                        order.save(update_fields=["status"])
-                        send_order_confirmation(order, True)
-                        # you may send confirmation email here or trigger background job
-                    elif typ == "payment_intent.payment_failed":
-                        order.status = "failed"
-                        order.save(update_fields=["status"])
-                        #send_order_confirmation(order, False)
-                    elif typ == "payment_intent.canceled":
-                        order.status = "cancelled"
-                        order.save(update_fields=["status"])
-                    elif typ == "payment_intent.requires_action":
-                        order.status = "pending"
-                        order.save(update_fields=["status"])
-
-            elif typ == "charge.failed":
-                # Handle charge failures specifically (e.g. card declined, expired)
-                #logger.info("charge failed type: ", typ)
-                charge = data
-                pi_id = charge.get("payment_intent")
-                failure_code = charge.get("failure_code")
-                failure_message = charge.get("failure_message")
-                payment = Payment.objects.filter(stripe_payment_intent=pi_id).first()
-
-                if payment:
-                    payment.status = "failed"
-                    payment.raw_response = data
-                    payment.save(update_fields=["status", "raw_response", "updated_at"])
-
-                    order = payment.order
-                    order.status = "failed"
-                    order.save(update_fields=["status"])
-
-                    # Customize error reason
-                    reason_map = {
-                        "card_declined": "Your card was declined.",
-                        "expired_card": "Your card has expired.",
-                        "incorrect_number": "Invalid card number.",
-                        "insufficient_funds": "Insufficient funds.",
-                        "processing_error": "Payment processing error. Please try again.",
-                    }
-                    user_friendly_reason = reason_map.get(failure_code, "Payment failed.")
-
-                    # Send email with failure reason
-                    #send_order_confirmation(order, False)
-                    #logger.info("user friendly: ", user_friendly_reason)
-                    logger.warning(
-                        f"Payment failed for order {order.id}: {failure_code} ({failure_message})"
-                    )
-
-            else:
-                # Log unexpected events
-                logger.info(f"Unhandled Stripe event type: {typ}")
+            # `.delay()` schedules the task asynchronously
+            handle_payment_webhook.delay(str(pi_id), str(typ), data)
+            logger.info("Enqueued payment webhook task for PI=%s event=%s", pi_id, typ)
         except Exception:
-            logger.exception("Failed handling stripe webhook")
-            return Response(user_friendly_reason, status=500)
+            logger.exception("Failed to enqueue payment webhook task")
+            return Response(status=500)
 
+        # Return 200 ASAP so Stripe knows we've received the event
         return Response(status=200)
+
+
+
+
+
+# @method_decorator(csrf_exempt, name="dispatch")  # Stripe signs webhooks; CSRF not required
+# class StripeWebhookView(APIView):
+#     """
+#     Endpoint to receive Stripe webhooks and update order/payment records.
+#     Configure Stripe webhook endpoint in Stripe dashboard to point here.
+#     """
+#     permission_classes = [permissions.AllowAny]
+
+#     def post(self, request, *args, **kwargs):
+#         payload = request.body
+#         sig_header = request.META.get("HTTP_STRIPE_SIGNATURE")
+#         webhook_secret = settings.STRIPE_WEBHOOK_SECRET
+#         event = None
+
+#         try:
+#             if webhook_secret:
+#                 event = stripe.Webhook.construct_event(payload, sig_header, webhook_secret)
+#             else:
+#                 # unsafe: only for dev if no webhook secret provided
+#                 logger.info("UNSAFE VERIFICATION SKIP")
+#                 event = stripe.Event.construct_from(json.loads(payload), stripe.api_key)
+#         except ValueError as e:
+#             logger.exception("Invalid payload")
+#             return Response(status=400)
+#         except stripe.error.SignatureVerificationError as e:
+#             logger.exception("Invalid signature")
+#             return Response(status=400)
+
+#         # Handle the event types we care about
+#         typ = event["type"]
+#         data = event["data"]["object"]
+#         #logger.info(f"Stripe webhook received: {typ}")
+
+#         try:
+#             if typ in ("payment_intent.succeeded", "payment_intent.payment_failed", "payment_intent.requires_action", "payment_intent.canceled"):
+#                 pi_id = data.get("id")
+#                 payment = Payment.objects.filter(stripe_payment_intent=pi_id).first()
+#                 # If not found, try matching by metadata.order_id
+#                 if not payment and data.get("metadata", {}).get("order_id"):
+#                     from orders.models import Order as OrderModel
+#                     order_id = data["metadata"]["order_id"]
+#                     order = OrderModel.objects.filter(pk=order_id).first()
+#                     if order:
+#                         payment, _ = Payment.objects.get_or_create(order=order, defaults={
+#                             "stripe_payment_intent": pi_id,
+#                             "amount": order.total,
+#                             "currency": "eur",
+#                         })
+
+#                 if not payment:
+#                     logger.warning("Payment record not found for PaymentIntent %s", pi_id)
+#                 else:
+#                     # Update raw response and status
+#                     payment.raw_response = data
+#                     payment.status = data.get("status") or payment.status
+#                     charges = data.get("charges", {}).get("data", [])
+#                     if charges and "payment_method_details" in charges[0]:
+#                         details = charges[0]["payment_method_details"]
+#                         pm_type = details.get("type")
+#                         if pm_type:
+#                             logger.info("payment method found: ", pm_type)
+#                             payment.payment_method = pm_type
+
+#                     payment.save(update_fields=["raw_response", "status", "updated_at", "payment_method"])
+
+#                     # Update order status according to payment outcome
+#                     order = payment.order
+#                     if typ == "payment_intent.succeeded":
+#                         order.status = "paid"
+#                         order.save(update_fields=["status"])
+#                         send_order_confirmation(order, True)
+#                         # you may send confirmation email here or trigger background job
+#                     elif typ == "payment_intent.payment_failed":
+#                         order.status = "failed"
+#                         order.save(update_fields=["status"])
+#                         #send_order_confirmation(order, False)
+#                     elif typ == "payment_intent.canceled":
+#                         order.status = "cancelled"
+#                         order.save(update_fields=["status"])
+#                     elif typ == "payment_intent.requires_action":
+#                         order.status = "pending"
+#                         order.save(update_fields=["status"])
+
+#             elif typ == "charge.failed":
+#                 # Handle charge failures specifically (e.g. card declined, expired)
+#                 #logger.info("charge failed type: ", typ)
+#                 charge = data
+#                 pi_id = charge.get("payment_intent")
+#                 failure_code = charge.get("failure_code")
+#                 failure_message = charge.get("failure_message")
+#                 payment = Payment.objects.filter(stripe_payment_intent=pi_id).first()
+
+#                 if payment:
+#                     payment.status = "failed"
+#                     payment.raw_response = data
+#                     payment.save(update_fields=["status", "raw_response", "updated_at"])
+
+#                     order = payment.order
+#                     order.status = "failed"
+#                     order.save(update_fields=["status"])
+
+#                     # Customize error reason
+#                     reason_map = {
+#                         "card_declined": "Your card was declined.",
+#                         "expired_card": "Your card has expired.",
+#                         "incorrect_number": "Invalid card number.",
+#                         "insufficient_funds": "Insufficient funds.",
+#                         "processing_error": "Payment processing error. Please try again.",
+#                     }
+#                     user_friendly_reason = reason_map.get(failure_code, "Payment failed.")
+
+#                     # Send email with failure reason
+#                     #send_order_confirmation(order, False)
+#                     #logger.info("user friendly: ", user_friendly_reason)
+#                     logger.warning(
+#                         f"Payment failed for order {order.id}: {failure_code} ({failure_message})"
+#                     )
+
+#             else:
+#                 # Log unexpected events
+#                 logger.info(f"Unhandled Stripe event type: {typ}")
+#         except Exception:
+#             logger.exception("Failed handling stripe webhook")
+#             return Response(user_friendly_reason, status=500)
+
+#         return Response(status=200)
