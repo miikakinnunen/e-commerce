@@ -25,6 +25,10 @@ pkill -f "stripe listen --forward-to" 2> /dev/null || true
 # 5. Stop and Remove RabbitMQ Docker container
 echo "Attempting graceful stop of RabbitMQ container..."
 
+# 6. Stop Celery beat
+#echo "Attempting to stop Celery beat..."
+#pkill -f "celery -A config beat" 2> /dev/null || true
+
 # We use -t 1 to force the stop after 1 second, preventing the hang.
 docker stop -t 1 rabbitmq 2> /dev/null || true
 

@@ -9,17 +9,18 @@ docker run -d --rm --name rabbitmq \
 
 echo "Starting Django backend..."
 cd backend
-source venv/bin/activate
+source venv/bin/activate 
 python manage.py runserver &
 
 echo "Starting Celery worker..."
 #export CELERY_BROKER_URL=amqp://guest:guest@localhost:5672//
+#celery -A config beat --loglevel=info &
 celery -A config worker --loglevel=info &
-
-echo "Starting frontend..."
-cd ../frontend
-npm run dev &
 
 echo "Staring Stripe listen..."
 cd ..
-stripe listen --forward-to localhost:8000/api/payments/webhook/
+stripe listen --forward-to localhost:8000/api/payments/webhook/ &
+
+echo "Starting frontend..."
+cd ../frontend
+npm run dev 

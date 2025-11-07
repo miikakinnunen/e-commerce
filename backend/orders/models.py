@@ -6,6 +6,8 @@ from decimal import Decimal
 from catalog.models import Book
 from users.models import UserAddress
 
+from datetime import timedelta
+
 class ShippingOption(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True)
@@ -56,6 +58,11 @@ class Order(models.Model):
 
     created_at = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(auto_now=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+
+    def set_expiration(self, minutes=30):
+        self.expires_at = timezone.now() + timedelta(minutes=minutes)
+        self.save(update_fields=["expires_at"])
 
     def __str__(self):
         return f"Order {self.id} - {self.email} ({self.status})"

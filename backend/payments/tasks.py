@@ -98,14 +98,15 @@ def handle_payment_webhook(self, stripe_pi_id: str, event_type: str, payload: Di
                 order.status = "paid"
                 order.save(update_fields=["status"])
                 # enqueue email send
-                send_payment_email.delay(order.id, True)
+                #send_payment_email.delay(order.id, True)
             elif event_type in ("payment_intent.payment_failed", "charge.failed"):
                 order.status = "failed"
                 order.save(update_fields=["status"])
-                send_payment_email.delay(order.id, False)
+                #send_payment_email.delay(order.id, False)
             elif event_type == "payment_intent.canceled":
                 order.status = "cancelled"
                 order.save(update_fields=["status"])
+                restock_items(order)
             elif event_type == "payment_intent.requires_action":
                 order.status = "pending"
                 order.save(update_fields=["status"])
@@ -122,6 +123,14 @@ def handle_payment_webhook(self, stripe_pi_id: str, event_type: str, payload: Di
         except self.MaxRetriesExceededError:
             logger.error("Max retries exceeded for webhook PI=%s", stripe_pi_id)
             raise
+
+def restock_items(order):
+    logger.info("RESTOCK INITIATED")
+    for item in order.items.all():
+        book = item.book
+        book.stock_quantity += item.quantity
+        logger.info("Restocking %s with quantity of %s", book.title, item.quantity)
+        book.save(update_fields=["stock_quantity"])
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)

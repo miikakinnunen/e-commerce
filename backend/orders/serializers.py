@@ -10,6 +10,8 @@ from django.template.loader import render_to_string
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 
+from django.db import transaction
+
 
 
 class ShippingOptionSerializer(serializers.ModelSerializer):
@@ -104,63 +106,65 @@ class OrderSerializer(serializers.ModelSerializer):
         address_data = validated_data.pop("shipping_address", None)
         shipping_option = validated_data.pop("shipping_option", None)
 
-        if address_data:
-            if user:
-                address = UserAddress.objects.create(user=user, **address_data)
+        with transaction.atomic():
+            if address_data:
+                if user:
+                    address = UserAddress.objects.create(user=user, **address_data)
+                else:
+                    address = UserAddress.objects.create(**address_data)
             else:
-                address = UserAddress.objects.create(**address_data)
-        else:
-            address = None
+                address = None
 
-        order = Order.objects.create(user=user, shipping_address=address, shipping_option=shipping_option, **validated_data)
+            order = Order.objects.create(user=user, shipping_address=address, shipping_option=shipping_option, **validated_data)
+            order.set_expiration(minutes=30)
+            
+            # Copy items from cart
+            cart = Cart.objects.filter(user=user).first() if user else None
+            if not cart:
+                guest_uuid = request.COOKIES.get("guest_uuid")
+                cart = Cart.objects.filter(guest_uuid=guest_uuid).first()
 
-        # Copy items from cart
-        cart = Cart.objects.filter(user=user).first() if user else None
-        if not cart:
-            guest_uuid = request.COOKIES.get("guest_uuid")
-            cart = Cart.objects.filter(guest_uuid=guest_uuid).first()
+            if not cart or not cart.items.exists():
+                raise serializers.ValidationError("Cart is empty.")
+            
+            ### Stock validation
+            for item in cart.items.select_related("book"):
+                    book = Book.objects.select_for_update().get(pk=item.book.pk)
 
-        if not cart or not cart.items.exists():
-            raise serializers.ValidationError("Cart is empty.")
-        
-        ### Stock validation
-        for item in cart.items.select_related("book"):
-                book = Book.objects.select_for_update().get(pk=item.book.pk)
+                    if book.stock_quantity < item.quantity:
+                        raise serializers.ValidationError(
+                            f"Not enough stock for '{book.title}'. Available: {book.stock_quantity}"
+                        )
 
-                if book.stock_quantity < item.quantity:
-                    raise serializers.ValidationError(
-                        f"Not enough stock for '{book.title}'. Available: {book.stock_quantity}"
-                    )
+                    # Deduct stock immediately (reservation)
+                    book.stock_quantity -= item.quantity
+                    book.save(update_fields=["stock_quantity"])
 
-                # Deduct stock immediately (reservation)
-                book.stock_quantity -= item.quantity
-                book.save(update_fields=["stock_quantity"])
+                    OrderItem.objects.create(
+                    order=order,
+                    book=item.book,
+                    quantity=item.quantity,
+                    unit_price=item.unit_price,
+                )
+            ########
+            
 
-                OrderItem.objects.create(
-                order=order,
-                book=item.book,
-                quantity=item.quantity,
-                unit_price=item.unit_price,
-            )
-        ########
-        
+            # Handled in stock validation (above)
+            # for item in cart.items.all():
+            #     OrderItem.objects.create(
+            #         order=order,
+            #         book=item.book,
+            #         quantity=item.quantity,
+            #         unit_price=item.unit_price,
+            #     )
 
-        # Handled in stock validation (above)
-        # for item in cart.items.all():
-        #     OrderItem.objects.create(
-        #         order=order,
-        #         book=item.book,
-        #         quantity=item.quantity,
-        #         unit_price=item.unit_price,
-        #     )
+            order.recalc_total()
+            if shipping_option:
+                order.total += shipping_option.price
+                order.save(update_fields=["total"])
 
-        order.recalc_total()
-        if shipping_option:
-            order.total += shipping_option.price
-            order.save(update_fields=["total"])
-
-        # Optionally clear cart after checkout
-        cart.items.all().delete()
+            # Optionally clear cart after checkout
+            cart.items.all().delete()
 
         self.send_order_confirmation(order)
 
