@@ -57,6 +57,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "created_at",
             "shipping_option",
             "shipping_option_id",
+            "tracking_number",
 
         ]
         read_only_fields = ["status", "total", "created_at", "user"]

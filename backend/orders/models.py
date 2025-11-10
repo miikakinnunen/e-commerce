@@ -20,6 +20,7 @@ class ShippingOption(models.Model):
 class Order(models.Model):
     STATUS_CHOICES = [
         ("pending", "Pending Payment"),
+        ("processed", "Order Processed"),
         ("paid", "Payment Successful"),
         ("failed", "Payment Failed"),
         ("shipped", "Shipped"),
@@ -29,7 +30,7 @@ class Order(models.Model):
         ShippingOption,
         on_delete=models.SET_NULL,
         null=True,
-        blank=True,
+        blank=True, 
         related_name="orders",
     )
 
@@ -44,6 +45,7 @@ class Order(models.Model):
     email = models.EmailField()
     first_name = models.CharField(max_length=150)
     last_name = models.CharField(max_length=150)
+    tracking_number = models.CharField(max_length=100, blank=True, null=True)
 
     shipping_address = models.ForeignKey(
         UserAddress,

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Your Order has been Cancelled!</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f8f9fa;
+        color: #333;
+        margin: 0;
+        padding: 20px;
+      }
+      .container {
+        max-width: 600px;
+        margin: 0 auto;
+        background-color: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+      }
+      .header {
+        border-bottom: 2px solid #007bff;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+      }
+      .header h1 {
+        color: #007bff;
+      }
+      .order-details {
+        margin-top: 10px;
+      }
+      .order-details table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .order-details th, .order-details td {
+        border-bottom: 1px solid #ddd;
+        padding: 8px;
+        text-align: left;
+      }
+      .order-summary {
+        font-weight: bold;
+        text-align: right;
+        margin-top: 20px;
+      }
+      .footer {
+        margin-top: 30px;
+        font-size: 12px;
+        text-align: center;
+        color: #888;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Greetings {{ order.first_name }}!</h1>
+        <p>The Following Order(#{{ order.id }}) has been Cancelled | Cancellation received at {{ order.updated_at|date:"F j, Y" }}</p>
+      </div>
+
+      <h3>Order Summary:</h3>
+
+      <h5>
+        Shipping to: 
+        {{ order.shipping_address.address_line1 }} 
+        {% if order.shipping_address.address_line2 %}
+          {{ order.shipping_address.address_line2 }}<br>
+        {% endif %}
+        {{ order.shipping_address.postal_code }} {{ order.shipping_address.city }}<br>
+        {{ order.shipping_address.country }}
+      </h5>
+
+      <h5>
+        Payment Status: {{ order.status }}
+      </h5>
+      <h5>
+        Shipping Method: {{ order.shipping_option.name}}
+      </h5>
+      <h5>
+        Shipping Price: {{ order.shipping_option.price }}€
+      </h5>
+      <h5>
+        Estimated {{ order.shipping_option.description }}
+      </h5>
+
+      <div class="order-details">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Quantity</th>
+              <th>Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in order.items.all %}
+              <tr>
+                <td>{{ item.book.title }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.subtotal }}€</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <p class="order-summary">Total: {{ order.total }}€</p>
+
+      
+
+      <div class="footer">
+        <p>Need help? Contact us at <a href="mailto:{{order.email}}">customer support.</a></p>
+        <p>© {{ now|date:"Y" }} Niinuli's book shop</p>
+      </div>
+    </div>
+  </body>
+</html>

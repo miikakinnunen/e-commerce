@@ -22,5 +22,5 @@ cd ..
 stripe listen --forward-to localhost:8000/api/payments/webhook/ &
 
 echo "Starting frontend..."
-cd ../frontend
+cd frontend
 npm run dev 

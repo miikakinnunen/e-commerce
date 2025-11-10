@@ -7,6 +7,7 @@ import ResetPassword from "../views/ResetPassword.vue";
 import Cart from "../views/Cart.vue"
 import CheckoutPage from "../views/CheckoutPage.vue";
 import OrderConfirmationPage from "../views/OrderConfirmationPage.vue";
+import MyOrders from "../views/MyOrders.vue";
 
 
 const routes = [
@@ -20,6 +21,7 @@ const routes = [
   { path: "/cart", name: "cart", component: Cart },
   { path: "/checkout", name: "checkout", component: CheckoutPage },
   { path: "/order-confirmation", name: "OrderConfirmation", component: OrderConfirmationPage },
+  { path: "/my-orders", name: "MyOrders", component: MyOrders },
 
 ];
 

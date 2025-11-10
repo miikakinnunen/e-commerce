@@ -1,10 +1,14 @@
 // src/stores/order.ts
 import { defineStore } from "pinia";
-import { createOrder, getShippingOptions, type OrderData } from "../services/order";
+import { cancelOrder, createOrder, getShippingOptions, getOrders, type OrderData } from "../services/order";
+import type { PastOrder } from "../services/order";
+// import { server } from "typescript";
+// import type { Book } from "./catalog.ts"
 
 export const useOrderStore = defineStore("order", {
   state: () => ({
     order: null as any,
+    pastOrders: [] as PastOrder[],
     loading: false,
     error: null as string | null,
 
@@ -60,6 +64,29 @@ export const useOrderStore = defineStore("order", {
       } catch (err: any) {
         this.error = "Failed to place order.";
         throw err;
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    async cancelOrder(id: number) {
+      try {
+        const resp = cancelOrder(id);
+        console.log("ORDER CANCELED: ", resp)
+        return resp
+      } catch {
+        this.error = "Failed to cancel order.";
+      }
+    },
+    
+    async fetchOrders(filters?: { status?: string; from?: string; to?: string }) {
+      this.loading = true;
+      this.error = null;
+      try {
+        this.pastOrders = await getOrders(filters);
+        console.log("RECEIVED PAST ORDERS: ", this.pastOrders)
+      } catch {
+        this.error = "Failed to fetch orders.";
       } finally {
         this.loading = false;
       }

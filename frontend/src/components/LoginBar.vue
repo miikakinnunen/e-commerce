@@ -48,6 +48,11 @@
           @click="closeDropdown"
           class="px-4 py-2 hover:bg-gray-100 text-left"
         >Profile</router-link>
+        <router-link
+          to="/my-orders"
+          @click="closeDropdown"
+          class="px-4 py-2 hover:bg-gray-100"
+        >My Orders</router-link>
         <button
           @click="handleLogout"
           class="px-4 py-2 text-left hover:bg-gray-100"
