@@ -20,7 +20,7 @@
     
     <div class="grid md:grid-cols-2 gap-8">
       <!-- Left: User and Address Form -->
-      <form @submit.prevent="submitOrder" class="space-y-4">
+      <form v-if="!order" @submit.prevent="submitOrder" class="space-y-4">
         <h2 class="text-xl font-semibold">Shipping Information</h2>
 
         <div class="grid grid-cols-2 gap-4">
@@ -47,6 +47,7 @@
           required
           class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
         />
+        <p v-if="errors.email" class="error">{{ errors.email }}</p>
 
         <div class="relative">
           <input
@@ -106,11 +107,13 @@
           <input
             v-model="form.shipping_address.phone_number"
             type="text"
-            placeholder="Phone number"
+            placeholder="Phone number e.g +358..."
             required
             class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
           />
+          
         </div>
+        <p v-if="errors.phone_number" class="error justify-center rounded p-3 text-center bg-red-100 text-md font-bold mt-4 text-red-500">{{ errors.phone_number }}</p>
 
         <div v-if=authStore.user class="space-y-2">
           <label class="flex items-center space-x-2">
@@ -146,10 +149,18 @@
           {{ message.text }}
         </div>
 
+        <div v-if="orderStore.message" class="flex justify-center rounded p-3 text-center bg-green-100 text-md font-bold mt-4 text-green-500">{{ orderStore.message }}</div>
+
+        <!-- Remove this in finished product -->
+        <div v-if="orderStore.error" class="flex justify-center rounded p-3 text-center bg-red-100 text-md font-bold mt-4 text-red-500">{{ orderStore.error }}</div>
+
         
       </form>
-      <div>
+      <div v-if="!order">
         <CheckoutProducts />
+      </div>
+      <div v-else>
+        <OrderConfirmationComponent />
       </div>
 
       <!-- Stripe Payment Element appears here after order creation -->
@@ -197,7 +208,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, onMounted, ref } from "vue";
+import { reactive, onMounted, ref, computed } from "vue";
 import { useCartStore } from "../stores/cart";
 import { useAuthStore } from "../stores/auth";
 import { useOrderStore } from "../stores/order";
@@ -208,6 +219,8 @@ import router from "../router";
 import ShippingOptions from "../components/ShippingOptions.vue";
 import { createPaymentIntent } from "../services/payments";
 import StripePaymentForm from "../components/cart/StripePaymentForm.vue";
+import OrderConfirmationComponent from "../components/cart/OrderConfirmationComponent.vue";
+
 
 
 
@@ -225,6 +238,8 @@ const cartStore = useCartStore();
 const authStore = useAuthStore();
 const orderStore = useOrderStore();
 const addressStore = useAddressStore();
+const order = computed(() => orderStore.order)
+const errors = reactive<{ email?: string; phone_number?: string }>({});
 
 const form = reactive({
   email: "",
@@ -300,8 +315,7 @@ onMounted(async () => {
   // if (!orderStore.shippingOptions) {
   //   await orderStore.fetchShippingOptions();
   // }
-  
-  if (authStore.user) {
+    if (authStore.user) {
     await addressStore.loadAddress();
     const address = addressStore.defaultAddress;
     form.email = authStore.user.email || "";
@@ -314,6 +328,15 @@ onMounted(async () => {
     form.shipping_address.country = address?.country || "";
     form.shipping_address.phone_number = address?.phone_number || "";
   }
+  if (!orderStore.order) {
+    await orderStore.checkPendingOrder();
+    if (order?.value?.id) {
+      const stripeIntent = await createPaymentIntent(order.value.id)
+      orderStore.stripe_secret = stripeIntent.client_secret
+    }
+  }
+
+
 });
 
 function goBack() {
@@ -324,24 +347,69 @@ function mainPage() {
   router.push("/")
 }
 
+function validate() {
+  errors.email = "";
+  errors.phone_number = "";
+
+  let isValid = true;
+
+  if (!form.email) {
+    errors.email = "Email is required";
+    isValid = false;
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+    errors.email = "Invalid email format";
+    isValid = false;
+  }
+
+  const phone = form.shipping_address.phone_number.trim();
+  
+  if (!phone) {
+    errors.phone_number = "Phone number is required";
+    isValid = false;
+  } 
+
+  else if (!/^\+[\d\s-]{7,15}$/.test(phone)) { 
+    errors.phone_number = "Invalid phone format. Please include country code and only use digits, spaces, or hyphens.";
+    isValid = false;
+  }
+
+  return isValid;
+}
+
 async function submitOrder() {
   message.text = "";
   message.type = "";
-  if (!orderStore.selectedShippingOption.id) {
+
+  if (!validate()) {
+    message.text = "Please fix the highlighted errors.";
+    message.type = "error";
+    return;
+  }
+  
+  if (!orderStore.selectedShippingOption?.id) {
+    console.log("should be logging error")
     message.type = "error";
     message.text = "Please select a shipping option.";
+    //orderStore.displayError("Please select a shipping option.")
     return;
   }
 
   try {
     const result = await orderStore.placeOrder(form);
     message.type = "success";
-    message.text = "✅ Proceed to payment!";
+    
+    //message.text = "✅ Proceed to payment!";
 
     const stripeIntent = await createPaymentIntent(result.id)
     console.log("Stripe Intent: ", stripeIntent)
     orderStore.stripe_secret = stripeIntent.client_secret
     console.log("client secret ", orderStore.stripe_secret)
+    orderStore.displayMessage("✅ Proceed to payment!")
+    //const result = await orderStore.placeOrder(form);
+    message.type = "success";
+    //message.text = "✅ Proceed to payment!";
+
+    
 
 
     
@@ -374,9 +442,10 @@ async function handlePaymentSuccess() {
       skip_geoapify_check: true,
     });
     message.text += " Address information saved.";
+    orderStore.displayMessage("Address information saved.")
   }
   cartStore.clearCart();
-  orderStore.clearOder();
+  orderStore.clearOrder(true); //cant clear yet, order confirmation needs the store
   router.push("/order-confirmation");
 }
 

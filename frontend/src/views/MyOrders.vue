@@ -29,6 +29,7 @@
           <option value="processed">Processed</option>
           <option value="shipped">Shipped</option>
           <option value="canceled">Canceled</option>
+          <option value="refunded">Refunded</option>
         </select>
 
         <label class="block text-sm font-medium text-gray-700 mb-1">From Date</label>
@@ -199,7 +200,7 @@ function getDate30DaysAgo() {
 }
 
 function goBack() {
-  router.push("/cart")
+  router.push("/")
 }
 
 async function cancelOrder(id: number) {

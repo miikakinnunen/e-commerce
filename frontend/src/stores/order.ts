@@ -1,6 +1,6 @@
 // src/stores/order.ts
 import { defineStore } from "pinia";
-import { cancelOrder, createOrder, getShippingOptions, getOrders, type OrderData } from "../services/order";
+import { cancelOrder, createOrder, checkPendingOrder, getShippingOptions, getOrders, type OrderData } from "../services/order";
 import type { PastOrder } from "../services/order";
 // import { server } from "typescript";
 // import type { Book } from "./catalog.ts"
@@ -11,6 +11,7 @@ export const useOrderStore = defineStore("order", {
     pastOrders: [] as PastOrder[],
     loading: false,
     error: null as string | null,
+    message: null as string | null,
 
     shippingOptions: [] as any[],
     shippingOptionsLoading: false,
@@ -42,12 +43,40 @@ export const useOrderStore = defineStore("order", {
       this.selectedShippingOption = option;
     },
 
-    async clearOder() {
-      // this.order = null as any,
+    async clearOrder(timeout?: boolean) {
+      if (timeout) {
+        const order_id = this.order.id
+        console.log("INITIATING TIMEOUT CLEAR")
+
+        setTimeout(() => {
+          if (this.order?.id === order_id) {
+            this.order = null as any;
+          }
+        }, 15000);
+      } else {
+        this.order = null as any
+      }
+      //this.order = null as any,
       // this.loading = false,
       // this.error = null as string | null,
       this.selectedShippingOption = null as any | null,
       this.stripe_secret = null as string | null
+    },
+
+    async displayMessage(message: string) {
+      this.message = message
+
+      setTimeout(() => {
+        this.message = null;
+    }, 5000);
+    },
+
+    async displayError(error: string) {
+      this.error = error
+
+      setTimeout(() => {
+        this.error = null;
+    }, 10000);
     },
 
     async placeOrder(data: OrderData) {
@@ -73,9 +102,24 @@ export const useOrderStore = defineStore("order", {
       try {
         const resp = cancelOrder(id);
         console.log("ORDER CANCELED: ", resp)
+        this.clearOrder();
         return resp
       } catch {
         this.error = "Failed to cancel order.";
+      }
+    },
+
+    async checkPendingOrder() {
+      if (this.order) return;
+      this.error = null;
+      this.loading = true;
+      try {
+        this.order = await checkPendingOrder();
+        console.log("RECEIVED EXISTING ORDER: ", this.order)
+      } catch (err: any) {
+        this.error = "Failed to load existing order."
+      } finally {
+        this.loading = false;
       }
     },
     

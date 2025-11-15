@@ -58,6 +58,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "shipping_option",
             "shipping_option_id",
             "tracking_number",
+            "guest_uuid",
 
         ]
         read_only_fields = ["status", "total", "created_at", "user"]
@@ -104,6 +105,7 @@ class OrderSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         user = request.user if request and request.user.is_authenticated else None
 
+
         address_data = validated_data.pop("shipping_address", None)
         shipping_option = validated_data.pop("shipping_option", None)
 
@@ -111,18 +113,22 @@ class OrderSerializer(serializers.ModelSerializer):
             if address_data:
                 if user:
                     address = UserAddress.objects.create(user=user, **address_data)
+                    order = Order.objects.create(user=user, shipping_address=address, shipping_option=shipping_option, **validated_data)
                 else:
                     address = UserAddress.objects.create(**address_data)
+                    guest_uuid = request.COOKIES.get("guest_uuid")
+                    order = Order.objects.create(guest_uuid=guest_uuid, shipping_address=address, shipping_option=shipping_option, **validated_data)
             else:
                 address = None
 
-            order = Order.objects.create(user=user, shipping_address=address, shipping_option=shipping_option, **validated_data)
-            order.set_expiration(minutes=30)
+            #order = Order.objects.create(user=user, shipping_address=address, shipping_option=shipping_option, **validated_data)
+            order.set_expiration(minutes=1)
             
             # Copy items from cart
             cart = Cart.objects.filter(user=user).first() if user else None
             if not cart:
-                guest_uuid = request.COOKIES.get("guest_uuid")
+                if not guest_uuid:
+                    guest_uuid = request.COOKIES.get("guest_uuid")
                 cart = Cart.objects.filter(guest_uuid=guest_uuid).first()
 
             if not cart or not cart.items.exists():
@@ -166,7 +172,8 @@ class OrderSerializer(serializers.ModelSerializer):
 
             # Optionally clear cart after checkout
             cart.items.all().delete()
-
-        self.send_order_confirmation(order)
+        
+        #COMMENTED FOR DEV
+        #self.send_order_confirmation(order)
 
         return order

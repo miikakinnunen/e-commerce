@@ -12,6 +12,7 @@ class Payment(models.Model):
         ("failed", "Failed"),
         ("requires_action", "Requires Action"),
         ("canceled", "Canceled"),
+        ("refunded", "Refunded"),
     ]
 
     order = models.OneToOneField(Order, related_name="payment", on_delete=models.CASCADE)

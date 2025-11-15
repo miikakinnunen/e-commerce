@@ -76,6 +76,7 @@ class CreatePaymentIntentView(APIView):
         if existing and existing.stripe_payment_intent:
             try:
                 intent = stripe.PaymentIntent.retrieve(existing.stripe_payment_intent)
+                logger.info("REUSING EXISTING INTENT")
             except Exception as e:
                 logger.exception("Failed to retrieve existing PaymentIntent")
                 intent = None

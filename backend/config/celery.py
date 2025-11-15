@@ -16,9 +16,9 @@ def debug_task(self):
     print(f"Request: {self.request!r}")
 
 app.conf.beat_schedule = {
-    "cleanup-expired-orders-every-10-minutes": {
+    "cleanup-expired-orders-every-15-minutes": {
         "task": "orders.tasks.cleanup_expired_orders",
-        "schedule": crontab(minute="*/30"),
+        "schedule": crontab(minute="*/15"),
     },
     "simulate-processing-and-shipping": {
         "task": "orders.tasks.simulate_shipment",

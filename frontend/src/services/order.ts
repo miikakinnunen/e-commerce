@@ -83,3 +83,7 @@ export async function cancelOrder(id: number) {
   return response.data
 }
 
+export async function checkPendingOrder() {
+  const response = await api.get(`/orders/pending-order/`);
+  return response.data
+}

@@ -1,7 +1,7 @@
 <template>
   <div class="container mx-auto p-8">
     <div v-if="!order" class="text-center text-gray-600">
-      <p>No recent order found.</p>
+      <p>No recent order, check your email for past orders.</p>
       <router-link to="/" class="text-blue-600 hover:underline">Go back home</router-link>
     </div>
 
@@ -36,8 +36,14 @@
       </div>
 
       <p class="text-right font-semibold mt-4">Total: €{{ order.total }}</p>
+
+      <div v-if="orderStore.message" 
+        class="flex justify-center rounded p-3 text-center bg-green-100 text-md font-bold mt-4 text-green-500">
+        {{ orderStore.message }}
+      </div>
+
       <div class="text-center mt-8">
-        <router-link to="/" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+        <router-link @click="clearOrder" to="/" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
           Continue Shopping
         </router-link>
       </div>
@@ -49,4 +55,8 @@
 import { useOrderStore } from "../stores/order";
 const orderStore = useOrderStore();
 const order = orderStore.order;
+
+function clearOrder() {
+  orderStore.clearOrder();
+}
 </script>

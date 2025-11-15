@@ -25,6 +25,7 @@ class Order(models.Model):
         ("failed", "Payment Failed"),
         ("shipped", "Shipped"),
         ("cancelled", "Cancelled"),
+        ("refunded", "Refunded"),
     ]
     shipping_option = models.ForeignKey(
         ShippingOption,
@@ -41,6 +42,7 @@ class Order(models.Model):
         on_delete=models.SET_NULL,
         related_name="orders"
     )
+    guest_uuid = models.UUIDField(null=True, blank=True, db_index=True)
 
     email = models.EmailField()
     first_name = models.CharField(max_length=150)
