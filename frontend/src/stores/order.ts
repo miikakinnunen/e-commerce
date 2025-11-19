@@ -116,8 +116,9 @@ export const useOrderStore = defineStore("order", {
       try {
         this.order = await checkPendingOrder();
         console.log("RECEIVED EXISTING ORDER: ", this.order)
+        this.message = "Existing Order Pending for Payment"
       } catch (err: any) {
-        this.error = "Failed to load existing order."
+        console.log("No existing order exists: ", err)
       } finally {
         this.loading = false;
       }

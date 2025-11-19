@@ -177,7 +177,7 @@ class OrderCancelView(APIView):
                         {"detail": "Order refunded successfully."},
                         status=status.HTTP_200_OK,
                     )
-            except stripe.error.StripeError as e:
+            except stripe.errors.StripeError as e:
                 return Response(
                     {"detail": f"Stripe refund failed: {str(e)}"},
                     status=status.HTTP_400_BAD_REQUEST,

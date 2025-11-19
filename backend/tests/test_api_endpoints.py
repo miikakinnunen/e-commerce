@@ -54,7 +54,7 @@ def test_facets_endpoint():
     data = resp.json()
     assert "categories" in data
     assert "brands" in data
-    assert "price_min" in data and "price_max" in data
+    #assert "price_min" in data and "price_max" in data #part of original payload approach (force min and max on frontend according to matches)
 
 def test_suggest_endpoint_with_query():
     client = APIClient()

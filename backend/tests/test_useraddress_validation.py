@@ -6,7 +6,7 @@ from users.serializers import UserAddressSerializer
 import requests
 
 # Helper to create a fake Geoapify response wrapper
-def geo_feature(city="Kuopio", postcode="70100", country="Finland", confidence=0.9):
+def geo_feature(city="Kuopio", postcode="70600", country="Finland", confidence=0.9, result_type="building"):
     return {
         "features": [
             {
@@ -14,6 +14,9 @@ def geo_feature(city="Kuopio", postcode="70100", country="Finland", confidence=0
                     "city": city,
                     "postcode": postcode,
                     "country": country,
+                    "result_type": result_type,
+                    "street": "Kotkankallionkatu",     # Street name
+                    "housenumber": "6",               # House number
                     # Structure used in example code:
                     "rank": {"confidence": confidence},
                     "formatted": f"{city}, {postcode}, {country}",
@@ -25,9 +28,10 @@ def geo_feature(city="Kuopio", postcode="70100", country="Finland", confidence=0
 # Convenience payload builder
 def base_payload(**overrides):
     payload = {
-        "address_line1": "Kotikatu 22",
+        "address_line1": "Kotkankallionkatu 6",
+        "address_line2": "C 36",
         "city": "Kuopio",
-        "postal_code": "70100",
+        "postal_code": "70600",
         "country": "Finland",
         "phone_number": "010123456",
     }
@@ -68,7 +72,7 @@ def test_validate_postcode_mismatch(mock_get):
 
     serializer = UserAddressSerializer(data=base_payload())
     assert not serializer.is_valid()
-    assert "postal" in json.dumps(serializer.errors).lower() or "postal" in str(serializer.errors).lower()
+    assert "postcode" in json.dumps(serializer.errors).lower() or "postcode" in str(serializer.errors).lower()
 
 
 @patch("users.serializers.requests.get")

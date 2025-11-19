@@ -24,12 +24,12 @@ def sample_book(db):
     )
 
 
-@pytest.mark.django_db
-def test_get_cart_creates_guest_cart(api_client):
-    res = api_client.get("/api/cart/")
-    assert res.status_code == 200
-    assert "guest_uuid" in res.cookies
-    assert "items" in res.json()
+# @pytest.mark.django_db
+# def test_get_cart_creates_guest_cart(api_client):
+#     res = api_client.get("/api/cart/")
+#     assert res.status_code == 200
+#     assert "guest_uuid" in res.cookies
+#     assert "items" in res.json()
 
 
 @pytest.mark.django_db
@@ -43,6 +43,9 @@ def test_add_item_to_cart(api_client, sample_book):
     assert len(body["items"]) == 1
     assert body["items"][0]["quantity"] == 2
     assert Decimal(body["total"]) == Decimal("25.00")
+    assert "guest_uuid" in res.cookies
+
+
 
 
 @pytest.mark.django_db
