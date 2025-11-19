@@ -1,19 +1,27 @@
 <template>
-  <div class="login-container">
-    <h2 v-if="!auth.user">Login</h2>
+  <div class="login-container m-20">
+    <h2 class="flex justify-center text-2xl font-bold mb-4" v-if="!auth.user">Login</h2>
 
-    <div v-if="!auth.user">
-      <form @submit.prevent="handleLogin">
-        <input v-model="email" type="email" placeholder="Email" required />
+    <div class="flex justify-center " v-if="!auth.user">
+      
+      <form class="grid grid-cols-1 gap-4" @submit.prevent="handleLogin">
+        <input class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" v-model="email" type="email" placeholder="Email" required />
         <p v-if="errors.email" class="error">{{ errors.email }}</p>
-        <input v-model="password" type="password" placeholder="Password" required />
+
+        <input class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" v-model="password" type="password" placeholder="Password" required />
         <p v-if="errors.password" class="error">{{ errors.password }}</p>
-        <button type="submit">Login</button>
-        <router-link to="/reset-request">Forgot password?</router-link>
+
+        <button class=" bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors" type="submit">Login</button>
+        <router-link class=" bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-center" type="submit" to="/reset-request">Forgot password?</router-link>
       </form>
-      <div class="divider">OR</div>
-      <GoogleLogin :callback="handleGoogleLogin" />
+      
+      
     </div>
+    <div class="divider flex justify-center m-4 font-semibold">OR</div>
+    <p class="flex justify-center m-4">
+    <GoogleLogin :callback="handleGoogleLogin" />
+    </p>
+
 
 
     

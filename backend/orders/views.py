@@ -162,7 +162,7 @@ class OrderCancelView(APIView):
 
                 order.status = "refunded"
                 payment.status = "refunded"
-                payment.raw_response = refund
+                payment.set_raw_response = refund
                 payment.save(update_fields=["status", "raw_response", "updated_at"])
                 order.save(update_fields=["status", "updated_at"])
 

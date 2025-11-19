@@ -36,3 +36,4 @@ typing_extensions==4.15.0
 tzdata==2025.2
 urllib3==2.5.0
 stripe==13.1.0
+django-cryptography-5

@@ -8,6 +8,8 @@ from users.models import UserAddress
 
 from datetime import timedelta
 
+from django_cryptography.fields import encrypt
+
 class ShippingOption(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True)
@@ -44,10 +46,11 @@ class Order(models.Model):
     )
     guest_uuid = models.UUIDField(null=True, blank=True, db_index=True)
 
-    email = models.EmailField()
-    first_name = models.CharField(max_length=150)
-    last_name = models.CharField(max_length=150)
-    tracking_number = models.CharField(max_length=100, blank=True, null=True)
+    # 🔐 Encrypted customer data
+    email = encrypt(models.EmailField())
+    first_name = encrypt(models.CharField(max_length=150))
+    last_name = encrypt(models.CharField(max_length=150))
+    tracking_number = encrypt(models.CharField(max_length=100, blank=True, null=True))
 
     shipping_address = models.ForeignKey(
         UserAddress,

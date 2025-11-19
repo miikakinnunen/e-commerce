@@ -7,6 +7,8 @@ from django.contrib.auth.models import (
 from django.utils import timezone
 from django.conf import settings
 
+from django_cryptography.fields import encrypt
+
 #0.11
 class UserManager(BaseUserManager):
     """
@@ -108,13 +110,13 @@ class UserAddress(models.Model):
         blank=True,
 
     )
-    address_line1 = models.CharField(max_length=255, blank=True)
-    address_line2 = models.CharField(max_length=255, blank=True)
-    city = models.CharField(max_length=100, blank=True)
-    postal_code = models.CharField(max_length=20, blank=True)
-    country = models.CharField(max_length=100, blank=True)
-    phone_number = models.CharField(max_length=30, blank=True)
-    is_default = models.BooleanField(default=False)
+    # 🔐 PII fields encrypted
+    address_line1 = encrypt(models.CharField(max_length=255, blank=True))
+    address_line2 = encrypt(models.CharField(max_length=255, blank=True))
+    city = encrypt(models.CharField(max_length=100, blank=True))
+    postal_code = encrypt(models.CharField(max_length=20, blank=True))
+    country = encrypt(models.CharField(max_length=100, blank=True))
+    phone_number = encrypt(models.CharField(max_length=30, blank=True))
 
     def __str__(self):
         return f"{self.address_line1 or '(incomplete)'} - {self.city or 'unknown'}"

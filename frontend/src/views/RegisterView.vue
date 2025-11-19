@@ -1,32 +1,44 @@
 <template>
-  <div v-if="!auth.user" class="register">
-    <h2>Register</h2>
-    <form @submit.prevent="handleSubmit">
-      <input v-model="email" type="email" placeholder="Email" required />
+  <div v-if="!auth.user" class="register m-20">
+    <h2 class="flex justify-center text-3xl font-bold mb-4">Register</h2>
+    <div class="form-container flex justify-center m-8">
+      <form class="w-2/7 grid grid-cols-1 gap-2" @submit.prevent="handleSubmit">
+      <input class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" v-model="email" type="email" placeholder="Email" required />
       <p v-if="errors.email" class="error">{{ errors.email }}</p>
 
-      <input v-model="password" type="password" placeholder="Password" required />
+      <input class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" v-model="password" type="password" placeholder="Password" required />
       <p v-if="errors.password" class="error">{{ errors.password }}</p>
 
-      <input v-model="password2" type="password" placeholder="Confirm Password" required />
+      <input class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" v-model="password2" type="password" placeholder="Confirm Password" required />
       <p v-if="errors.password2" class="error">{{ errors.password2 }}</p>
 
-      <input v-model="firstName" placeholder="First Name (optional)" />
-      <input v-model="lastName" placeholder="Last Name (optional)" />
+      <input class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" v-model="firstName" placeholder="First Name (optional)" />
+      <input class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" v-model="lastName" placeholder="Last Name (optional)" />
 
       <!-- reCAPTCHA v2 -->
-      <RecaptchaV2
+      <div class="flex justify-center m-4">
+        <RecaptchaV2
         @widget-id="handleWidgetId"
         @load-callback="onVerify"
         @expired-callback="onExpire"
       />
+      </div>
       <p v-if="errors.recaptcha" class="error">{{ errors.recaptcha }}</p>
 
-      <button type="submit">Sign Up</button>
+      <button class=" bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"  type="submit">Sign Up</button>
 
-      <div class="divider">OR authenticate and registrate with Google OAuth</div>
-      <GoogleLogin :callback="handleGoogleLogin" />
+      <div class="divider flex justify-center m-2 font-bold">OR</div>
+
+      <div class="flex justify-center font-semibold">
+        Authenticate with Google
+      </div>
+
+      <div class="flex justify-center">
+        <GoogleLogin :callback="handleGoogleLogin" />
+      </div>
+      
     </form>
+    </div>
 
     <p v-if="error" class="error">{{ error }}</p>
     <p v-if="success" class="success">{{ success }}</p>

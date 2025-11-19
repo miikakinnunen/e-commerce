@@ -11,6 +11,8 @@ from django.db import transaction
 from .models import Payment
 from orders.models import Order
 
+import json
+
 logger = logging.getLogger(__name__)
 
 
@@ -47,7 +49,7 @@ def handle_payment_webhook(self, stripe_pi_id: str, event_type: str, payload: Di
                             "amount": order.total,
                             "currency": getattr(order, "currency", "eur"),
                             "status": "pending",
-                            "raw_response": payload,
+                            "raw_response": json.dumps(payload),
                         },
                     )
 
@@ -76,13 +78,13 @@ def handle_payment_webhook(self, stripe_pi_id: str, event_type: str, payload: Di
         if payment.status == new_status:
             logger.info("Payment %s already at status %s — skipping.", stripe_pi_id, new_status)
             # update raw_response anyway
-            payment.raw_response = payload
+            payment.set_raw_response = payload
             payment.save(update_fields=["raw_response", "updated_at"])
             return {"status": "ok", "reason": "already_processed"}
 
         # Save updated raw_response and status atomically and then update order status
         with transaction.atomic():
-            payment.raw_response = payload
+            payment.set_raw_response = payload
             payment.status = new_status
             # try to record payment method from charges if present
             charges = payload.get("charges", {}).get("data", []) if isinstance(payload, dict) else []
