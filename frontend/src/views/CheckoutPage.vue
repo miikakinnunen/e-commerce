@@ -430,8 +430,21 @@ async function submitOrder() {
   } catch (err: any) {
     console.error("Order failed:", err);
     message.type = "error";
-    message.text = err?.response?.data?.detail || err?.response?.data[0] || err?.response?.data?.shipping_address?.non_field_errors || "❌ Failed to place order. Please try again.";
-  }
+    
+    let errorText = "❌ Failed to place order. Please try again.";
+    
+    if (err.response) {
+        // Backend returned an error response (4xx, 5xx)
+        console.log(err.response)
+        errorText = err.response.data?.detail || err.response.data?.non_field_errors || err.response.data[0] || errorText;
+    } else if (err.request) {
+        // Request was made but no response received (Network Error / Server Down)
+        errorText = "❌ Network error: Could not connect to the server. Please check your internet connection.";
+    } 
+    // Otherwise, it's a generic JS/other error.
+
+    orderStore.displayError(errorText);
+}
 }
 
 async function handlePaymentSuccess() {
@@ -445,7 +458,7 @@ async function handlePaymentSuccess() {
     orderStore.displayMessage("Address information saved.")
   }
   cartStore.clearCart();
-  orderStore.clearOrder(true); //cant clear yet, order confirmation needs the store
+  orderStore.clearOrder(true); //clearing cart with the timeout so order confirmation can access the cart
   router.push("/order-confirmation");
 }
 

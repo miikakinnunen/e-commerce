@@ -82,7 +82,7 @@ async function cancelOrder(id: number) {
         //cartStore.clearCart();
         //orderStore.clearOrder();
         orderStore.order = null
-        //window.location.reload();
+        window.location.reload();
     } catch (err: any) {
         orderStore.error = err
         error.value = "Failed to Cancel Order Manually"

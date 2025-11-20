@@ -72,26 +72,28 @@ class CreatePaymentIntentView(APIView):
         amount_cents = int((order.total * Decimal("100")).quantize(Decimal("1")))
 
         # Create or reuse PaymentIntent for this order
-        existing = getattr(order, "payment", None)
-        if existing and existing.stripe_payment_intent:
-            try:
-                intent = stripe.PaymentIntent.retrieve(existing.stripe_payment_intent)
-                logger.info("REUSING EXISTING INTENT")
-            except Exception as e:
-                logger.exception("Failed to retrieve existing PaymentIntent")
+        try:  # <-- START OF NEW/MODIFIED TRY BLOCK
+            # Create or reuse PaymentIntent for this order
+            existing = getattr(order, "payment", None)
+            if existing and existing.stripe_payment_intent:
+                try:
+                    intent = stripe.PaymentIntent.retrieve(existing.stripe_payment_intent)
+                    logger.info("REUSING EXISTING INTENT")
+                except Exception as e:
+                    logger.exception("Failed to retrieve existing PaymentIntent")
+                    intent = None
+            else:
                 intent = None
-        else:
-            intent = None
 
-        if not intent:
-            # Create a fresh PaymentIntent
-            intent = stripe.PaymentIntent.create(
-                amount=amount_cents,
-                currency="eur",  # make configurable
-                metadata={"order_id": str(order.id)},
-                description=f"Order {order.id} payment",
-                automatic_payment_methods={"enabled": True},  # lets Stripe pick card + wallets
-            )
+            if not intent:
+                # Create a fresh PaymentIntent
+                intent = stripe.PaymentIntent.create(
+                    amount=amount_cents,
+                    currency="eur",  # make configurable
+                    metadata={"order_id": str(order.id)},
+                    description=f"Order {order.id} payment",
+                    automatic_payment_methods={"enabled": True},
+                )
 
             # Save Payment entry
             payment_obj, _ = Payment.objects.update_or_create(
@@ -100,21 +102,24 @@ class CreatePaymentIntentView(APIView):
                     "stripe_payment_intent": intent.id,
                     "amount": order.total,
                     "currency": "eur",
-                    "status": "pending",
-                    "raw_response": intent,  # may be JSON serializable
-                }
-            )
-        else:
-            # update DB record if present
-            payment_obj, _ = Payment.objects.update_or_create(
-                order=order,
-                defaults={
-                    "stripe_payment_intent": intent.id,
-                    "amount": order.total,
-                    "currency": "eur",
-                    "status": intent.status,
+                    "status": intent.status if intent else "pending", # Use actual intent status
                     "raw_response": intent,
                 }
+            )
+
+        except stripe.error.ApiConnectionError as e:
+            #  Handle network issues connecting to Stripe
+            logger.error("Stripe API connection failed: %s", e)
+            return Response(
+                {"detail": "Payment service is temporarily unavailable due to a network error. Please try again shortly."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE
+            )
+        except Exception as e:
+            # Handle any other Stripe API errors or unexpected exceptions
+            logger.exception("An error occurred during Stripe Payment Intent processing")
+            return Response(
+                {"detail": "A payment processing error occurred. Please try again."},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
         # Send client_secret to frontend
