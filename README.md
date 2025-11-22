@@ -253,6 +253,13 @@ Approach was pretty straightforward, i started building things from bottom to up
 
 To test the dockerized version, simply run `docker compose up --build` at the root of the project (where docker-compose.yml is located). As a preparation turn off any previous application related features with `./stop_all.sh` and i also suggest to shut down any local postgres services so the ports wont overlap, `systemctl stop postgresql`, also in the `backend/.env` **comment out** the `POSTGRES_HOST=localhost` and **uncomment** `POSTGRES_HOST=postgres` and `CELERY_BROKER_URL=amqp://guest:guest@rabbitmq:5672//`
 
+Testing the stripe payment functionality, you need to run the `Stripe CLI` in another terminal, it is not part of the application itself, rather it is a testing tool for the Stripe which enables us to receive webhooks to dev environment:
+
+* **@backend:**
+    * `source venv/bin/activate` (if you already do not see `(venv)` at the start of the cmd line)
+    * `stripe listen --forward-to localhost:8000/api/payments/webhook/`
+        * After the testing you can run `pkill -f "stripe listen --forward-to"`
+
 ### Extra extras
 
 * Order state is preserved to both logged in and guest users if they navigate elsewhere during the order process.
