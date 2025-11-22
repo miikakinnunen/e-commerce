@@ -122,7 +122,7 @@ class OrderSerializer(serializers.ModelSerializer):
                 address = None
 
             #order = Order.objects.create(user=user, shipping_address=address, shipping_option=shipping_option, **validated_data)
-            order.set_expiration(minutes=1)
+            order.set_expiration(minutes=3)
             
             # Copy items from cart
             cart = Cart.objects.filter(user=user).first() if user else None

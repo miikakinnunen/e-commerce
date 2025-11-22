@@ -171,7 +171,7 @@ class OrderCancelView(APIView):
                     item.book.save(update_fields=["stock_quantity"])
 
                 #COMMENTED DURING DEV
-                #send_order_cancellation_email(order)
+                send_order_cancellation_email(order)
 
                 return Response(
                         {"detail": "Order refunded successfully."},
@@ -196,6 +196,6 @@ class OrderCancelView(APIView):
             item.book.save(update_fields=["stock_quantity"])
 
         #COMMENTED DURING DEV
-        #send_order_cancellation_email(order)
+        send_order_cancellation_email(order)
 
         return Response({"detail": "Order cancelled successfully."}, status=status.HTTP_200_OK)

@@ -16,6 +16,9 @@ from django.conf import settings
 import requests
 GEOAPIFY_API_KEY = getattr(settings, "GEOAPIFY_API_KEY", None)
 
+import logging
+logger = logging.getLogger(__name__)
+
 
 
 """
@@ -208,10 +211,9 @@ class UserAddressSerializer(serializers.ModelSerializer):
             feature = features[0]
             props = feature.get("properties", {})
 
-
             result_type = props.get("result_type")
 
-            if result_type not in ("building", "address"):
+            if result_type not in ("building", "address", "postcode", "street"):
                 raise serializers.ValidationError(
                     f"Address validation failed: result type '{result_type}' is not a known building or precise address."
                 )
@@ -224,15 +226,14 @@ class UserAddressSerializer(serializers.ModelSerializer):
             if isinstance(rank, dict) and rank.get("confidence") is not None:
                  confidence = float(rank["confidence"])
             
-            # Use a slightly higher threshold for better confidence in the match
             CONFIDENCE_THRESHOLD = 0.7 
             if confidence < CONFIDENCE_THRESHOLD:
-                raise serializers.ValidationError(f"Address confidence is too low ({confidence:.2f}).")
+                raise serializers.ValidationError(f"Address confidence is too low ({confidence:.2f}), please check your address details.")
 
             # --- STRICTNESS CHECK: Require a house/street match ---
             # If Geoapify returns a country or city center, it's not a precise address.
-            if not props.get("street") and not props.get("housenumber"):
-                 raise serializers.ValidationError("Address must include a street and house number.")
+            if not props.get("street") or not props.get("housenumber"):
+                 raise serializers.ValidationError("Address must include a street and building number.")
 
             # Normalize strings for comparison
             def norm(x): return (x or "").strip().lower()

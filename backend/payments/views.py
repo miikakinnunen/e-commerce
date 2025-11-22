@@ -72,8 +72,7 @@ class CreatePaymentIntentView(APIView):
         amount_cents = int((order.total * Decimal("100")).quantize(Decimal("1")))
 
         # Create or reuse PaymentIntent for this order
-        try:  # <-- START OF NEW/MODIFIED TRY BLOCK
-            # Create or reuse PaymentIntent for this order
+        try: 
             existing = getattr(order, "payment", None)
             if existing and existing.stripe_payment_intent:
                 try:
@@ -102,7 +101,7 @@ class CreatePaymentIntentView(APIView):
                     "stripe_payment_intent": intent.id,
                     "amount": order.total,
                     "currency": "eur",
-                    "status": intent.status if intent else "pending", # Use actual intent status
+                    "status": intent.status if intent else "pending", 
                     "raw_response": intent,
                 }
             )
@@ -157,7 +156,7 @@ class StripeWebhookView(APIView):
             logger.exception("Invalid signature")
             return Response(status=400)
 
-        typ = event["type"] # e.g event.type == 'payment_intent.succeeded'
+        typ = event["type"] 
         data = event["data"]["object"] # 
 
         # payment_intent = event.data.object # contains a stripe.PaymentIntent
@@ -165,12 +164,10 @@ class StripeWebhookView(APIView):
         pi_id = data.get("id") or data.get("payment_intent") or (data.get("object") and data["object"].get("payment_intent"))
 
         if not pi_id:
-            # If we cannot identify a PI id, log and return 200 (Stripe won't retry if 2xx),
-            # but you can return 400 if you prefer strict handling.
             logger.warning("Webhook received with no payment_intent id: %s", typ)
             return Response(status=200)
 
-        # Enqueue background processing and return quickly
+
         try:
             # `.delay()` schedules the task asynchronously
             handle_payment_webhook.delay(str(pi_id), str(typ), data)
@@ -179,7 +176,7 @@ class StripeWebhookView(APIView):
             logger.exception("Failed to enqueue payment webhook task")
             return Response(status=500)
 
-        # Return 200 ASAP so Stripe knows we've received the event
+        # Return 200 ASAP
         return Response(status=200)
 
 

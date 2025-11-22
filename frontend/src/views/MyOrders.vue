@@ -110,11 +110,13 @@
                     <span class="font-medium">{{ item.unit_price }}€</span>
                   </li>
                 </ul>
+
                 <p class="text-md font-semibold text-gray-700 mt-2">Shipping:</p>
                   <div class="flex justify-between text-sm text-gray-600 border-l-2 border-indigo-200 pl-3 mt-1">
                     <span>{{ order.shipping_option.name }}</span>
                     <span>{{ order.shipping_option.price }}€</span>
                   </div>
+
                 <p class="text-md font-semibold text-gray-700 mt-2">Shipping Address:</p>
                   <div class="text-sm text-gray-600 border-l-2 border-indigo-200 pl-3 mt-1">
                     <span>
@@ -126,6 +128,14 @@
                     </p>
 
                   </div>
+
+                 <p v-if=order.tracking_number class="text-md font-semibold text-gray-700 mt-2">Tracking code:</p>
+                  <div v-if=order.tracking_number class="text-sm text-gray-600 border-l-2 border-indigo-200 pl-3 mt-1">
+                    <span>
+                      {{ order.tracking_number }}
+                    </span>
+                  </div>
+
                 <p class="text-md font-semibold text-gray-700 mt-2">Order Cancellation:</p>
                   <div class="flex text-sm justify-between text-gray-600 border-l-2 border-indigo-200 pl-3 mt-1">
                     <span v-if="order.status === 'pending' || order.status === 'paid'">

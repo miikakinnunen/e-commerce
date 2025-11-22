@@ -436,7 +436,7 @@ async function submitOrder() {
     if (err.response) {
         // Backend returned an error response (4xx, 5xx)
         console.log(err.response)
-        errorText = err.response.data?.detail || err.response.data?.non_field_errors || err.response.data[0] || errorText;
+        errorText = err.response?.data[0] || err.response.data?.shipping_address?.non_field_errors[0] || err.response.data[0] || errorText;
     } else if (err.request) {
         // Request was made but no response received (Network Error / Server Down)
         errorText = "❌ Network error: Could not connect to the server. Please check your internet connection.";

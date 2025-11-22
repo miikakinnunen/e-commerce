@@ -133,7 +133,6 @@ class LogoutView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
-        print("LOGGING OUT")
         try:
             # 1️⃣ Prefer refresh token from cookie
             refresh_token = request.COOKIES.get("refresh_token")

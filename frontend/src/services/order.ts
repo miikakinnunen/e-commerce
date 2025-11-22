@@ -46,7 +46,7 @@ export interface PastOrder {
   total: string;
   shipping_option: ShippingOption;
   items: OrderedItem[];
-  tracking_number: string;
+  tracking_number: string | null;
   shipping_address: {
     address_line1: string;
     address_line2: string | null;
