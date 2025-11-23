@@ -40,13 +40,15 @@
         </tbody>
       </table>
 
+      <div v-if="cartStore.error" class="flex justify-center rounded p-3 text-center bg-red-100 text-md font-bold mt-4 text-red-500">{{ cartStore.error }}</div>
+
       <CartSummary :total="cart.total" class="mt-6" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted } from "vue";
+import { onMounted, computed } from "vue";
 import { storeToRefs } from "pinia";
 import { useCartStore } from "../stores/cart";
 import CartItemRow from "../components/cart/CartItemRow.vue";
@@ -60,7 +62,10 @@ function goBack() {
   router.push("/")
 }
 
-
+const cartStore = useCartStore();
+const cartError = computed (() => {
+  cartStore.error
+})
 
 onMounted(async () => {
   await store.loadCart(); // Ensure cart is loaded

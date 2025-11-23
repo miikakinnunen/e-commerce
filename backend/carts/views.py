@@ -82,6 +82,8 @@ class UpdateCartItemView(APIView):
     def patch(self, request, pk):
         item = get_object_or_404(CartItem, pk=pk)
         quantity = request.data.get("quantity")
+        if quantity > item.book.stock_quantity:
+            return Response(f"Only {item.book.stock_quantity} copies of {item.book.title} currently in stock.", status=status.HTTP_400_BAD_REQUEST)
         if quantity is not None and int(quantity) > 0:
             item.quantity = int(quantity)
             item.save()

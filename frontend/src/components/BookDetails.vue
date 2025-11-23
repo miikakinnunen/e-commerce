@@ -50,11 +50,15 @@
         </div>
       </div>
     </div>
+    <div v-if="cartStore.error" class="flex justify-center rounded p-3 text-center bg-red-100 text-md font-bold mt-4 text-red-500">{{ cartStore.error }}</div>
   </div>
 
   <div v-else class="text-center mt-10 text-gray-500 text-lg">
     <p>Book not found.</p>
   </div>
+
+  
+
 </template>
 
 <script setup lang="ts">
@@ -63,10 +67,15 @@ import { useRoute, useRouter } from "vue-router";
 import { useCatalogStore } from "../stores/catalog";
 import notAvailableImage from "../assets/not-available.png";
 import AddToCartButton from "./cart/AddToCartButton.vue";
+import { useCartStore } from "../stores/cart";
 
 const route = useRoute();
 const router = useRouter();
 const catalog = useCatalogStore();
+const cartStore = useCartStore();
+const cartError = computed (() => {
+  cartStore.error
+})
 
 const book = computed(() =>
   catalog.books.find((b) => b.id === Number(route.params.id))
@@ -77,6 +86,7 @@ const authorsText = computed(() =>
 );
 
 function goBack() {
+  cartStore.error = null;
   router.back();
 }
 </script>

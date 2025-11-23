@@ -48,7 +48,11 @@ export const useCartStore = defineStore("cart", {
       try {
         this.cart = await addToCart(book_id, quantity);
       } catch (err: any) {
-        this.error = "Failed to add item.";
+        this.error = err.response?.data[0] || "Failed to add item to cart.";
+        setTimeout(() => {
+          this.error = null;
+      }, 10000);
+        console.log("ADD ERROR:", err)
       } finally {
         this.loading = false;
       }
@@ -66,8 +70,11 @@ export const useCartStore = defineStore("cart", {
         // mutate existing reactive cart object
         Object.assign(this.cart, updatedCart);
       } catch (err: any) {
-        this.error = "Failed to update item.";
+        this.error = err.response?.data || "Failed to update item.";
         console.error(err);
+        setTimeout(() => {
+            this.error = null;
+        }, 5000);
       } finally {
         this.loading = false;
       }

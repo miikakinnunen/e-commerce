@@ -142,6 +142,7 @@ class StripeWebhookView(APIView):
         payload = request.body
         sig_header = request.META.get("HTTP_STRIPE_SIGNATURE")
         webhook_secret = settings.STRIPE_WEBHOOK_SECRET
+        #logger.info("VIEW PAYLOAD: %s", payload)
 
         try:
             if webhook_secret:

@@ -96,22 +96,26 @@ def handle_payment_webhook(self, stripe_pi_id: str, event_type: str, payload: Di
             payment.save(update_fields=["raw_response", "status", "payment_method", "updated_at"])
 
             # Update order status based on event
-            if event_type == "payment_intent.succeeded":
+            if event_type in ("payment_intent.succeeded", "charge.succeeded"):
                 order.status = "paid"
                 order.save(update_fields=["status"])
+                #logger.info("SETTING STATUS %s", event_type)
                 # enqueue email send
                 send_payment_email.delay(order.id, True)
             elif event_type in ("payment_intent.payment_failed", "charge.failed"):
                 order.status = "failed"
                 order.save(update_fields=["status"])
+                #logger.info("SETTING STATUS %s", event_type)
                 send_payment_email.delay(order.id, False)
             elif event_type == "payment_intent.canceled":
                 order.status = "cancelled"
                 order.save(update_fields=["status"])
+                #logger.info("SETTING STATUS %s", event_type)
                 restock_items(order)
             elif event_type == "payment_intent.requires_action":
                 order.status = "pending"
                 order.save(update_fields=["status"])
+                #logger.info("SETTING STATUS %s", event_type)
             else:
                 logger.info("Unhandled event type inside task: %s", event_type)
 

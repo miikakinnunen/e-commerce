@@ -2,6 +2,8 @@
 from rest_framework import serializers
 from catalog.models import Book
 from .models import Cart, CartItem
+import logging
+logger = logging.getLogger(__name__)
 
 
 class BookSerializer(serializers.ModelSerializer):
@@ -35,6 +37,11 @@ class CartItemSerializer(serializers.ModelSerializer):
         book = validated_data["book"]
         quantity = validated_data.get("quantity", 1)
         unit_price = book.price
+        logger.info(f"Book stock quantity: {book.stock_quantity}")
+        if book.stock_quantity < quantity:
+            raise serializers.ValidationError(
+                f"Not enough stock for '{book.title}'. Currently {book.stock_quantity} copies in stock."
+            )
 
         # Try to get existing item
         item, created = CartItem.objects.get_or_create(
