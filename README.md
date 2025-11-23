@@ -198,8 +198,8 @@ To fully test the authentication features, reviewees are required to create thei
         * Stripe provides multiple test cards to check for different response scenarios, in payment click `Card` and use following test card numbers:
             * **Successful payment:** `4242 4242 4242 4242`
             * **Card Declined:** `4000 0000 0000 0002`
-            * **Insufficient Funds:** `4242 4242 4242 4244`
-            * **Expired Card:** `4242 4242 4242 4245`
+            * **Insufficient Funds:** `4000 0000 0000 9995`
+            * **Expired Card:** `4000 0000 0000 0069`
             * For all cards use any expiration date in the future and any random CSV number (three digits).
 
     * Order Management:
