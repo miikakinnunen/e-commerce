@@ -40,7 +40,7 @@
         </tbody>
       </table>
 
-      <div v-if="cartStore.error" class="flex justify-center rounded p-3 text-center bg-red-100 text-md font-bold mt-4 text-red-500">{{ cartStore.error }}</div>
+      <div v-if="store.error" class="flex justify-center rounded p-3 text-center bg-red-100 text-md font-bold mt-4 text-red-500">{{ store.error }}</div>
 
       <CartSummary :total="cart.total" class="mt-6" />
     </div>
@@ -62,13 +62,11 @@ function goBack() {
   router.push("/")
 }
 
-const cartStore = useCartStore();
-const cartError = computed (() => {
-  cartStore.error
-})
 
 onMounted(async () => {
+  store.error = null;
   await store.loadCart(); // Ensure cart is loaded
+
 });
 
 async function updateItem(itemId: number, qty: number) {

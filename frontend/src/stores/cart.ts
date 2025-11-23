@@ -45,6 +45,7 @@ export const useCartStore = defineStore("cart", {
 
     async addItem(book_id: number, quantity = 1) {
       this.loading = true;
+      this.error = null;
       try {
         this.cart = await addToCart(book_id, quantity);
       } catch (err: any) {
@@ -62,6 +63,7 @@ export const useCartStore = defineStore("cart", {
 
     async updateItem(item_id: number, quantity: number) {
       this.loading = true;
+      this.error = null;
       try {
         const updatedCart = await updateCartItem(item_id, quantity);
         // debug log to inspect returned value
@@ -71,10 +73,6 @@ export const useCartStore = defineStore("cart", {
         Object.assign(this.cart, updatedCart);
       } catch (err: any) {
         this.error = err.response?.data || "Failed to update item.";
-        console.error(err);
-        setTimeout(() => {
-            this.error = null;
-        }, 5000);
       } finally {
         this.loading = false;
       }

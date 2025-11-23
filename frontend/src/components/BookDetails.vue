@@ -62,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useCatalogStore } from "../stores/catalog";
 import notAvailableImage from "../assets/not-available.png";
@@ -77,6 +77,9 @@ const cartError = computed (() => {
   cartStore.error
 })
 
+onMounted(() => {
+  cartStore.error = null;
+})
 const book = computed(() =>
   catalog.books.find((b) => b.id === Number(route.params.id))
 );
@@ -86,7 +89,7 @@ const authorsText = computed(() =>
 );
 
 function goBack() {
-  cartStore.error = null;
+  cartStore.error = null
   router.back();
 }
 </script>

@@ -18,15 +18,20 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'; // 1. Import useRouter
+import { useCartStore } from "../../stores/cart";
 
 const router = useRouter();
 const props = defineProps<{ total: string }>();
+const cartStore = useCartStore();
+
 
 function formatPrice(value: string) {
   return `${parseFloat(value).toFixed(2)} €`;
 }
 
 function goToCheckout() {
-  router.push('/checkout');
+  if (!cartStore.error) {
+    router.push('/checkout');
+  }
 }
 </script>
