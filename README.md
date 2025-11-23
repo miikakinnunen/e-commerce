@@ -161,7 +161,6 @@ To fully test the authentication features, reviewees are required to create thei
     * `backend/.evn` --->
         * `STRIPE_SECRET_KEY=<your-pk-test-key>`
         * `STRIPE_PUBLIC_KEY=<your-sk-test-key>`
-        * Also create `STRIPE_WEBHOOK_SECRET=`, we will populate this later.
     * `frontend/.env` --->
         * `VITE_STRIPE_PUBLIC_KEY=<your-pk-test-key>`
 
@@ -174,6 +173,7 @@ To fully test the authentication features, reviewees are required to create thei
 
 * At the root of the procjet you will find two scripts you can use to run and stop the application:
     * `./start_all.sh` to run everything related
+        * Once you start the services, you should be able to receive `STRIPE_WEBHOOK_SECRET` as a response from Stripe in the terminal, it should look something like this `> Ready! You are using Stripe API Version [2025-10-29.clover]. Your webhook signing secret is whsec_e870efb10cff130d3`, copy the secret value into the `backend/.env` and restart services (`./stop_all.sh` --> `./start_all.sh`)
     * `./stop_all.sh` to stop processes
 
 * Navigate to `http://localhost:5173/
