@@ -83,7 +83,7 @@ class UpdateCartItemView(APIView):
         try:
             item = CartItem.objects.get(pk=pk)
         except CartItem.DoesNotExist:
-            error_message = f"Cart does not exist. Check if you have pending payment from an existin order."
+            error_message = f"Cart does not exist. Check if you have pending payment from an existing order."
             return Response(error_message, status=status.HTTP_404_NOT_FOUND)
         
         quantity = request.data.get("quantity")
