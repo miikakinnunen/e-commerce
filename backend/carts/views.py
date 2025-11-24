@@ -80,7 +80,12 @@ class UpdateCartItemView(APIView):
     permission_classes = [AllowAny]
 
     def patch(self, request, pk):
-        item = get_object_or_404(CartItem, pk=pk)
+        try:
+            item = CartItem.objects.get(pk=pk)
+        except CartItem.DoesNotExist:
+            error_message = f"Cart does not exist. Check if you have pending payment from an existin order."
+            return Response(error_message, status=status.HTTP_404_NOT_FOUND)
+        
         quantity = request.data.get("quantity")
         if quantity > item.book.stock_quantity:
             return Response(f"Only {item.book.stock_quantity} copies of {item.book.title} currently in stock.", status=status.HTTP_400_BAD_REQUEST)
