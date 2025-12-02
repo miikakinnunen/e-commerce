@@ -6,6 +6,7 @@ import {
   addToCart,
   updateCartItem,
   removeCartItem,
+  fetchCartSuggestions,
 } from "../services/cart";
 
 export const useCartStore = defineStore("cart", {
@@ -21,6 +22,7 @@ export const useCartStore = defineStore("cart", {
     loading: false,
     cartloaded: false,
     error: null as string | null,
+    suggestions: [],
   }),
 
   getters: {
@@ -91,6 +93,18 @@ export const useCartStore = defineStore("cart", {
         console.error(err);
       } finally {
         this.loading = false;
+      }
+    },
+
+    async getCartSuggestions() {
+      try {
+        const suggestions = await fetchCartSuggestions()
+        this.suggestions = suggestions
+        console.log("SUGGESTIONS: ", suggestions)
+        return suggestions
+      } catch (err: any) {
+        this.error = err.response?.data
+        console.log("SUGGESTION ERROR: ", err)
       }
     },
 

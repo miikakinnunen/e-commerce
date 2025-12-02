@@ -73,9 +73,7 @@ const route = useRoute();
 const router = useRouter();
 const catalog = useCatalogStore();
 const cartStore = useCartStore();
-const cartError = computed (() => {
-  cartStore.error
-})
+
 
 onMounted(() => {
   cartStore.error = null;

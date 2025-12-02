@@ -26,12 +26,8 @@ import { onMounted, computed, toRaw } from "vue"; // <-- Import computed
 
 
 const orderStore = useOrderStore();
-// Use a computed property to safely pull the shipping price from the store's getter.
-// Assuming your store has a getter named `selectedShippingPrice` (from the last example):
 const shippingPriceDisplay = computed(() => {
-    // 1. Get the raw string/number value from the getter
     const orderPrice = orderStore.shippingPrice;
-    // 2. Safely ensure it's a number and format it
     return Number(orderPrice || 0).toFixed(2);
 });
 

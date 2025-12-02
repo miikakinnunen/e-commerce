@@ -23,6 +23,8 @@ export interface Cart {
   item_count: number;
 }
 
+
+
 // --- API Calls ---
 
 // Fetch current cart (by cookie/guest uuid)
@@ -47,4 +49,9 @@ export async function updateCartItem(item_id: number, quantity: number): Promise
 export async function removeCartItem(item_id: number): Promise<Cart> {
   const res = await api.delete(`/cart/item/${item_id}/`);
   return res.data as Cart
+}
+
+export async function fetchCartSuggestions() {
+  const res = await api.get(`/cart/suggestions/`);
+  return res.data
 }

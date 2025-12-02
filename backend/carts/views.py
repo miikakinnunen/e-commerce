@@ -8,6 +8,12 @@ from rest_framework.permissions import AllowAny
 
 from .models import Cart, CartItem
 from .serializers import CartSerializer, CartItemSerializer
+from catalog.models import Author, Book, Category
+from catalog.serializers import BookListSerializer, BookSuggestionSerializer
+
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def get_cart(request):
@@ -99,3 +105,63 @@ class UpdateCartItemView(APIView):
         cart = item.cart
         item.delete()
         return Response(CartSerializer(cart).data, status=status.HTTP_200_OK)
+    
+class CartSuggestionsView(APIView):
+    
+    permission_classes = [AllowAny]
+    pagination_class = None
+
+    def get(self, request):
+        cart = get_cart(request)
+        if not cart:
+            return Response({"detail": "No active cart"}, status=status.HTTP_404_NOT_FOUND)
+
+        # 1. Get all books in the cart
+        cart_book_ids = cart.items.values_list("book_id", flat=True)
+
+        if not cart_book_ids:
+            return Response([])
+
+        # 2. Get authors for these books (M2M)
+        author_ids = (
+            Author.objects
+            .filter(books__id__in=cart_book_ids)
+            .values_list("id", flat=True)
+            .distinct()
+        )
+        #logger.info("AUTHOR IDS %s", author_ids)
+
+        # 3. Get other books by these authors (exclude cart books)
+        suggestions = (
+            Book.objects
+            .filter(authors__id__in=author_ids)
+            .exclude(id__in=cart_book_ids)
+            .distinct()
+        )
+
+        if not suggestions:
+
+            category_ids = (
+                Category.objects
+                .filter(books__id__in=cart_book_ids)
+                .values_list("id", flat=True)
+                .distinct()
+            )
+
+            #logger.info("CATEGORY IDS: %s", category_ids)
+
+            suggestions = (
+                Book.objects
+                .filter(category_id__in=category_ids)
+                .exclude(id__in=cart_book_ids)
+                .distinct()
+            )
+            #logger.info("SUGGESTIONS %s", suggestions)
+
+        # Optional limit
+        suggestions = suggestions[:10]
+
+        serializer = BookSuggestionSerializer(suggestions, many=True)
+        return Response(serializer.data)
+
+    

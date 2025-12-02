@@ -52,3 +52,28 @@ class BookListSerializer(serializers.ModelSerializer):
 
     def get_dimensions_in(self, obj):
         return getattr(obj, "dimensions_in", None)
+    
+
+class BookSuggestionSerializer(serializers.ModelSerializer):
+    authors = AuthorSerializer(many=True, read_only=True)
+    
+
+    image = serializers.SerializerMethodField() 
+    
+    class Meta:
+        model = Book
+        fields = (
+            "id", 
+            "title", 
+            "price", 
+            "image",
+            "authors",
+        )
+
+
+    def get_image(self, obj):
+
+        request = self.context.get("request")
+        if obj.image and hasattr(obj.image, "url"):
+            return request.build_absolute_uri(obj.image.url)
+        return None

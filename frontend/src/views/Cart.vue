@@ -20,7 +20,7 @@
     <!-- Cart table -->
     <div v-else>
       <table class="w-full border border-gray-200 rounded overflow-hidden">
-        <thead class="bg-gray-100 text-left text-gray-600">
+        <thead class="bg-gray-200 text-left text-gray-600">
           <tr>
             <th class="p-3">Product</th>
             <th class="p-3">Price</th>
@@ -43,7 +43,15 @@
       <div v-if="store.error" class="flex justify-center rounded p-3 text-center bg-red-100 text-md font-bold mt-4 text-red-500">{{ store.error }}</div>
 
       <CartSummary :total="cart.total" class="mt-6" />
+
+      
     </div>
+    
+    <div v-if="cart.items?.length">
+      <!--CartSuggestions-->
+      <CartSuggestionComponent />
+    </div>
+    
   </div>
 </template>
 
@@ -54,6 +62,7 @@ import { useCartStore } from "../stores/cart";
 import CartItemRow from "../components/cart/CartItemRow.vue";
 import CartSummary from "../components/cart/CartSummary.vue";
 import router from "../router";
+import CartSuggestionComponent from "../components/cart/CartSuggestionComponent.vue";
 
 const store = useCartStore();
 const { cart } = storeToRefs(store);
