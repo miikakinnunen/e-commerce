@@ -3,10 +3,18 @@ import { defineStore } from "pinia";
 import { 
   fetchBooks, 
   fetchFacets, 
-  fetchSuggestions, 
+  fetchSuggestions,
+  fetchReviews,
+  submitReview,
   type Book, 
   type FacetResponse,
+  fetchDetails,
+  type ReviewListResponse,
+  type Review,
+  type CreateReviewPayload,
 } from "../services/catalog";
+
+import { toRaw } from "vue";
 
 interface CatalogState {
   books: Book[];
@@ -19,6 +27,9 @@ interface CatalogState {
   filters: Record<string, any>;
   loading: boolean;
   isPaginated: boolean;
+  currentBook: Book | null;
+  reviewResponse: ReviewListResponse | null;
+  error: string;
 }
 
 export const useCatalogStore = defineStore("catalog", {
@@ -33,6 +44,9 @@ export const useCatalogStore = defineStore("catalog", {
     filters: {},
     loading: false,
     isPaginated: false,
+    currentBook: null as Book | null,
+    reviewResponse: null,
+    error: "",
   }),
 
   actions: {
@@ -45,7 +59,8 @@ export const useCatalogStore = defineStore("catalog", {
         if (Array.isArray(res.results)) {
           // --- PAGINATED DATA ---
           // res is expected to be { count: 10, next: "...", results: [...] }
-          this.books = res.results;
+          console.log("PAGINATED RESULTS: ", res.results)
+          this.books = res.results.map((b) => toRaw(b));
           this.next = res.next;
           this.previous = res.previous;
           this.total = res.count;
@@ -53,6 +68,7 @@ export const useCatalogStore = defineStore("catalog", {
         } else if (Array.isArray(res)) {
           // --- NON-PAGINATED DATA ---
           // res is expected to be just the array of books: [...]
+          console.log("NON PAGINATED RESULTS: ", res)
           this.books = res;
           this.next = null;
           this.previous = null;
@@ -70,13 +86,27 @@ export const useCatalogStore = defineStore("catalog", {
       }
     },
 
+    async loadCurrentBook(id: number) {
+      this.loading = true;
+      try {
+        const res = await fetchDetails(id)
+        this.currentBook = res;
+      } finally {
+        this.loading = false;
+      }
+    },
+
     async loadMore() {
       if (!this.next) return;
       this.loading = true;
       try {
         const page = this.extractPage(this.next);
         const res = await fetchBooks({ ...this.filters, page });
-        this.books = [...this.books, ...res.results]; // append
+        this.books = [
+          ...this.books.map((b) => toRaw(b)),
+          ...res.results.map((b) => toRaw(b)),
+        ];
+        console.log("LOADING MORE: ", this.books)
         this.next = res.next;
         this.previous = res.previous;
         this.total = res.count;
@@ -120,10 +150,36 @@ export const useCatalogStore = defineStore("catalog", {
       return Number(params.get("page")) || 1;
     },
   
+    async loadReviews(bookId: number) {
+      try {
+        console.log("CALLING REVIEWS WITH PARAMS: ", bookId)
+        this.reviewResponse = await fetchReviews(bookId);
+        console.log("REVIEW RESPONSE: ", this.reviewResponse)
+        console.log("LOGGING LENGHT: ", this.reviewResponse.results.length)
+      } catch (err: any) {
+        console.log("REVIEW ERROR: ", err)
+      }
+
+    },
+
+    async submitReview(payload: CreateReviewPayload) {
+      try {
+        console.log("LOGGING PAYLOAD ", payload)
+        const newReview = await submitReview(payload);
+        this.reviewResponse?.results.unshift(newReview);
+      } catch (err: any) {
+        this.error = err.message ?? "Could not submit review";
+      }
+    },
 
     async loadFacets(params?: Record<string, any>) {
       const data = await fetchFacets(params ?? this.filters);
       this.facets = data;
+    },
+
+    async loadDetails(id: number) {
+      const res = await fetchDetails(id);
+      return res
     },
 
     async loadSuggestions(query: string) {
@@ -147,6 +203,7 @@ export const useCatalogStore = defineStore("catalog", {
         this.filters = { ...this.filters, [key]: value };
       }
     },
+    
 
     setPriceRange(min: number, max: number) {
     this.filters = { ...this.filters, price_min: min, price_max: max };

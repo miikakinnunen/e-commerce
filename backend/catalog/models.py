@@ -1,5 +1,10 @@
 from django.db import models
 from decimal import Decimal
+from users.models import User
+
+from django.core.validators import MinValueValidator, MaxValueValidator
+from django.db.models import Avg
+
 
 
 class Author(models.Model):
@@ -48,6 +53,22 @@ class Book(models.Model):
     # Many-to-Many with explicit through table (BOOK_AUTHORS from ERD)
     authors = models.ManyToManyField('Author', through='BookAuthor', related_name="books")
 
+    @property
+    def avg_rating(self) -> Decimal:
+        # Use .aggregate() with Avg to calculate the average rating in the database
+        avg_result = self.review_set.aggregate(
+            avg_rating=Avg('rating')
+        )
+        
+        # Extract the average rating. Use Decimal(0) if no reviews exist (result is None).
+        avg = avg_result['avg_rating']
+        
+        if avg is None:
+            return Decimal(0)
+        
+        # Convert the float result from Avg to Decimal, quantizing to two decimal places
+        return Decimal(avg).quantize(Decimal("0.01"))
+
     def __str__(self):
         return self.title
 
@@ -73,3 +94,21 @@ class BookAuthor(models.Model):
 
     def __str__(self):
         return f"{self.book.title} by {self.author.name}"
+    
+class Review(models.Model):
+    book = models.ForeignKey(Book, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    text_review = models.TextField()
+    rating = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+    helpful = models.PositiveIntegerField(default=0)
+    not_helpful = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        # Prevents a user from reviewing the same book twice
+        unique_together = ('book', 'user')
+    
+    def __str__(self):
+        return f"Review for {self.book.title} by {self.user.username}"

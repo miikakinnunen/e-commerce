@@ -7,8 +7,8 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from django.core.cache import cache
 
-from .models import Book, Author, Brand, Category
-from .serializers import BookListSerializer
+from .models import Book, Author, Brand, Category, Review
+from .serializers import BookListSerializer, ReviewSerializer, ReviewCreateSerializer
 from .filters import BookFilter
 
 # catalog/views.py (FTS version)
@@ -16,9 +16,42 @@ from django.contrib.postgres.search import SearchVector, SearchQuery, SearchRank
 from django.db.models import F
 from django.db import connection
 
+# Review related
+from rest_framework.permissions import IsAuthenticated
+from .serializers import ReviewSerializer, ReviewCreateSerializer
+from rest_framework import status
+from django.shortcuts import get_object_or_404
+from rest_framework.views import APIView
+from orders.models import Order, OrderItem
+from users.models import User
+
+from rest_framework.pagination import PageNumberPagination
+
+import logging
+logger = logging.getLogger(__name__)
+
+
+
+class ReviewVoteView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        vote = request.data.get("vote")
+        review = get_object_or_404(Review, pk=pk)
+
+        if vote == "helpful":
+            review.helpful += 1
+        elif vote == "not_helpful":
+            review.not_helpful += 1
+        else:
+            return Response({"detail": "Invalid vote"}, status=400)
+
+        review.save()
+        return Response({"detail": "Vote recorded"})
+
 
 class BookViewSet(viewsets.ReadOnlyModelViewSet):
-    pagination_class = None
+    pagination_class = PageNumberPagination
     queryset = Book.objects.all().select_related("brand", "category").prefetch_related("authors")
     serializer_class = BookListSerializer
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter, filters.SearchFilter]
@@ -117,6 +150,19 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
                 return Response(cached)
 
         queryset = self.get_queryset()
+
+        #### Pagination
+        page = self.paginate_queryset(queryset)
+        
+        # 3. Handle the paginated result
+        if page is not None:
+            # Serialize only the objects on the current page
+            serializer = self.get_serializer(page, many=True)
+            # Return the response object, including count, next, and previous links
+            return self.get_paginated_response(serializer.data)
+        ####
+    
+
         serializer = self.get_serializer(queryset, many=True)
         data = serializer.data
 
@@ -188,3 +234,59 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
 
         cache.set(cache_key, suggestions, timeout=120)
         return Response({"suggestions": suggestions})
+    
+    # ---------------------------------------
+    # List reviews for a book
+    # GET /books/<id>/reviews/
+    # ---------------------------------------
+    @action(detail=True, methods=["get"])
+    def reviews(self, request, pk=None):
+        paginated_response = None
+        book = self.get_object()
+        
+        reviews_queryset = Review.objects.filter(book=book).select_related("user").order_by('-created_at')
+        page = self.paginate_queryset(reviews_queryset)
+
+        if page is not None:
+            reviews_data = ReviewSerializer(page, many=True).data
+            paginated_response = self.get_paginated_response(reviews_data)
+            data = paginated_response.data
+        else:
+            reviews_data = ReviewSerializer(reviews_queryset, many=True).data
+            data = {"results": reviews_data}
+
+        user = request.user
+
+        if user.is_authenticated:
+            review_exists = reviews_queryset.filter(
+                user=user
+            ).exists()
+
+        if user.is_authenticated and not review_exists:
+            is_eligible = OrderItem.objects.filter(
+                order__user=user,         # Traverse OrderItem -> Order -> User
+                book=book,                # Link to the current Book
+                order__status="shipped"   # Filter Order status
+            ).exists()
+        else:
+            is_eligible = False
+
+        data['is_eligible_to_review'] = is_eligible
+        
+        return Response(data, status=status.HTTP_200_OK)
+
+    # ---------------------------------------
+    # Create a new review
+    # POST /books/<id>/review/
+    # ---------------------------------------
+    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated])
+    def submit_review(self, request, pk=None):
+        book = self.get_object()
+        serializer = ReviewCreateSerializer(
+            data=request.data, context={"request": request}
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save(book=book)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+    
+

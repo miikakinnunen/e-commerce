@@ -19,9 +19,13 @@
     <div class="flex-1 flex flex-col justify-between">
       <div>
         <h3 class="text-lg font-semibold mb-1">{{ book.title }}</h3>
+        
         <p class="text-gray-600 mb-1">{{ authorsText }}</p>
         <p class="text-blue-600 font-medium mb-1">{{ book.price }}€</p>
         <p class="text-gray-500 text-sm">In stock: {{ book.stock_quantity }}</p>
+        <p class="m-0">
+          <StarRatingComponent :avg_rating="book.avg_rating"/>
+        </p> 
       </div>
     </div>
   </article>
@@ -32,6 +36,8 @@ import { computed } from "vue";
 import { useRouter } from "vue-router";
 import type { Book } from "../services/catalog";
 import notAvailableImage from "../assets/not-available.png";
+import StarRatingComponent from "./StarRatingComponent.vue";
+
 
 const props = defineProps<{ book: Book }>();
 const router = useRouter();
@@ -42,5 +48,6 @@ const authorsText = computed(() =>
 
 function goToDetails() {
   router.push(`/book/${props.book.id}`);
+  console.log("PROPS DETAIL: ", props.book.id)
 }
 </script>

@@ -1,4 +1,5 @@
 // services/catalog.ts
+import BookCard from "../components/BookCard.vue";
 import api from "./api";
 
 export interface Book {
@@ -19,6 +20,7 @@ export interface Book {
   category: { id: number; name: string };
   authors: { id: number; name: string }[];
   image?: string;
+  avg_rating: number;
 }
 
 export interface FacetResponse {
@@ -39,6 +41,30 @@ export interface PaginatedResponse<T> {
   results: T[];
 }
 
+export interface Review {
+  id: number;
+  rating: number;
+  text_review: string;
+  created_at: string;
+  helpful: number;
+  not_helpful: number;
+  user: string;
+}
+
+export interface ReviewListResponse {
+  count: number;
+  is_eligible_to_review: boolean;
+  next: string | null;
+  previous: string | null;
+  results: Review[];
+}
+
+export interface CreateReviewPayload {
+  book: number;
+  rating: number;
+  text_review: string;
+}
+
 export async function fetchBooks(params?: Record<string, any>): Promise<PaginatedResponse<Book>> {
   const res = await api.get("/books/", { params });
   return res.data as PaginatedResponse<Book>;
@@ -53,3 +79,32 @@ export async function fetchSuggestions(q: string): Promise<string[]> {
   const res = await api.get<SuggestionResponse>("/books/suggest/", { params: { q } });
   return res.data.suggestions;
 }
+
+export async function fetchReviews(bookId: number): Promise<ReviewListResponse> {
+  const res = await api.get(`/books/${bookId}/reviews/`);
+  return res.data;
+}
+
+export async function fetchDetails(id: number) {
+  const res = await  api.get(`/books/${id}`)
+  return res.data;
+}
+
+export async function submitReview(payload: CreateReviewPayload): Promise<Review> {
+  console.log("API ID: ", payload.book)
+  const res = await api.post(`books/${payload.book}/submit_review/`,  payload )
+  return res.data
+}
+
+
+//   static async submitReview(payload: CreateReviewPayload): Promise<Review> {
+//     const res = await fetch(`/api/reviews`, {
+//       method: "POST",
+//       headers: { "Content-Type": "application/json" },
+//       body: JSON.stringify(payload),
+//     });
+//     if (!res.ok) throw new Error("Failed to submit review");
+
+//     return await res.json();
+//   }
+// }

@@ -1,5 +1,6 @@
 <template>
-  <div v-if="book" class="max-w-4xl mx-auto mt-8 p-6 bg-white rounded-xl shadow-md">
+  
+  <div v-if="book" class="max-w-4xl mx-auto mt-8 p-6 bg-white rounded-xl shadow-md relative">
     <button
       @click="goBack"
       class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition"
@@ -7,8 +8,13 @@
       ← Back
     </button>
 
+
+
     <div class="grid md:grid-cols-[280px_1fr] gap-6 md:gap-8">
       <!-- Image Section -->
+      <div class="login-bar absolute top-0 right-0">
+        <LoginBar />
+      </div>
       <div class="flex justify-center items-start">
         <img
           v-if="book.image"
@@ -28,9 +34,39 @@
       <div class="flex flex-col gap-2">
         <div v-if="book.stock_quantity > 0" class="mb-3">
           <AddToCartButton :book-id="book.id" :quantity="1" />
-        </div>
 
-        <h2 class="text-2xl font-semibold text-gray-800 mb-1">{{ book.title }}</h2>
+        </div>
+        
+        <div class="flex items-center mb-1">
+          <h2 class="text-2xl font-semibold text-gray-800 mr-3">
+              {{ book.title }}
+          </h2>
+
+          <!-- SWITCHED TO STAR COMPONENT
+              <div class="ml-3 flex items-center" style="width: 80px">
+                <div class="relative" style="width: 80px; height: 30px;"> 
+                    <div class="absolute inset-0 text-gray-300 overflow-hidden text-xl" 
+                        style="letter-spacing: -1px; width: 80px">
+                        ★★★★★
+                    </div>
+                    
+                    <div class="absolute inset-0 text-yellow-300 overflow-hidden text-xl" 
+                        :style="{ width: starRatings(book.avg_rating), letterSpacing: '-1px' }">
+                        ★★★★★
+                    </div>
+                </div>
+                
+              
+            <span class="ml-2 font-medium text-gray-700 text-base">
+                  ({{ book.avg_rating  }})
+              </span>
+          </div>-->
+          
+
+    <StarRatingComponent :avg_rating="book.avg_rating"/>
+      </div>
+
+      
         <p class="text-gray-600"><strong>Authors:</strong> {{ authorsText }}</p>
         <p class="text-gray-700"><strong>Publisher:</strong> {{ book.brand.name }}</p>
         <p class="text-gray-700 my-2"><strong>Description:</strong> {{ book.description }}</p>
@@ -51,11 +87,14 @@
       </div>
     </div>
     <div v-if="cartStore.error" class="flex justify-center rounded p-3 text-center bg-red-100 text-md font-bold mt-4 text-red-500">{{ cartStore.error }}</div>
+  <ReviewComponent :book-id="book.id"/>
   </div>
 
   <div v-else class="text-center mt-10 text-gray-500 text-lg">
     <p>Book not found.</p>
   </div>
+
+  
 
   
 
@@ -68,6 +107,9 @@ import { useCatalogStore } from "../stores/catalog";
 import notAvailableImage from "../assets/not-available.png";
 import AddToCartButton from "./cart/AddToCartButton.vue";
 import { useCartStore } from "../stores/cart";
+import LoginBar from "./LoginBar.vue";
+import ReviewComponent from "./ReviewComponent.vue";
+import StarRatingComponent from "./StarRatingComponent.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -75,12 +117,27 @@ const catalog = useCatalogStore();
 const cartStore = useCartStore();
 
 
-onMounted(() => {
-  cartStore.error = null;
+onMounted(async () => {
+  catalog.currentBook = null
+  console.log("LOGGING BOOKS: ", catalog.books)
+  await catalog.loadCurrentBook(Number(route.params.id));
+  console.log(catalog.currentBook)
 })
-const book = computed(() =>
-  catalog.books.find((b) => b.id === Number(route.params.id))
-);
+
+function starRatings(rating: number) {
+  if (typeof rating === 'number') {
+        // Return the percentage as a string with '%;' appended
+        const avg = (rating/5 * 100)
+        console.log("AVG RATING %: ", avg)
+        return `${avg}%`;
+    }
+    return '0%'; // Default to 0% width if rating is missing
+}
+
+// const book = computed(() =>
+//   catalog.books.find((b) => b.id === Number(route.params.id))
+// );
+const book = computed(() => catalog.currentBook);
 
 const authorsText = computed(() =>
   book.value ? book.value.authors.map((a) => a.name).join(", ") : ""
