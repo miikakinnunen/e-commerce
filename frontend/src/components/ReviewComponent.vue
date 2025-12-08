@@ -11,18 +11,46 @@
     <!-- Review list -->
     <div v-if="catalogStore.reviewResponse?.results.length" class="space-y-4 mb-6">
       <div
-        v-for="review in catalogStore.reviewResponse.results"
-        :key="review.id"
-        class="p-4 border rounded-lg bg-gray-50"
-      >
-        <p class="font-medium text-gray-800">
-          ⭐ {{ review.rating }} / 5
-        </p>
-        <p class="text-gray-600 mt-1">{{ review.text_review }}</p>
-        <p class="text-xs text-gray-400 mt-2">
-          — {{ review.user }} at {{ new Date(review.created_at).toLocaleString() }}
-        </p>
-      </div>
+  v-for="review in catalogStore.reviewResponse.results"
+  :key="review.id"
+  class="p-4 border rounded-lg bg-gray-50"
+>
+  <p class="font-medium text-gray-800">
+    ⭐ {{ review.rating }} / 5
+  </p>
+
+  <p class="text-gray-600 mt-1">{{ review.text_review }}</p>
+
+  <p class="text-xs text-gray-400 mt-2">
+    — {{ review.user }} at {{ new Date(review.created_at).toLocaleString() }}
+  </p>
+
+  <!-- 💬 Voting controls -->
+  <div class="flex items-center gap-4 mt-3">
+
+    <!-- 👍 Helpful -->
+    <button
+      @click="vote(review.id, true)"
+      class="flex items-center gap-1 px-2 py-1 rounded-lg border transition"
+
+    >
+      👍
+      <span>{{ review.helpful_count }}</span>
+    </button>
+
+    <!-- 👎 Not helpful -->
+    <button
+      @click="vote(review.id, false)"
+      class="flex items-center gap-1 px-2 py-1 rounded-lg border transition"
+
+    >
+      👎
+      <span>{{ review.not_helpful_count }}</span>
+    </button>
+
+  </div>
+</div>
+
     </div>
 
     <!-- Submit form -->
@@ -58,6 +86,7 @@
 <script setup lang="ts">
 import { reactive, onMounted, computed } from "vue";
 import { useCatalogStore } from "../stores/catalog";
+import { submitReview } from "../services/catalog";
 
 const props = defineProps<{
   bookId: number;
@@ -70,6 +99,15 @@ const form = reactive({
   rating: null as number | null,
   text_review: "",
 });
+
+function vote(review_id: number, vote: boolean) {
+  if (catalogStore.currentBook) {
+    
+    catalogStore.submitRateReview(vote, review_id)
+  } else {
+    catalogStore.error = "Cannot find book t"
+  }
+}
 
 function send() {
   if (!form.rating) return;
@@ -85,6 +123,7 @@ function send() {
 }
 
 onMounted(async() => {
+  catalogStore.error = ""
   await catalogStore.loadReviews(props.bookId);
 });
 </script>

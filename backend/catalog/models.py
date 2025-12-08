@@ -102,8 +102,8 @@ class Review(models.Model):
     rating = models.PositiveSmallIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(5)]
     )
-    helpful = models.PositiveIntegerField(default=0)
-    not_helpful = models.PositiveIntegerField(default=0)
+    helpful_count = models.PositiveIntegerField(default=0)
+    not_helpful_count = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -112,3 +112,25 @@ class Review(models.Model):
     
     def __str__(self):
         return f"Review for {self.book.title} by {self.user.username}"
+    
+
+class ReviewVote(models.Model):
+    review = models.ForeignKey(
+        'Review', 
+        on_delete=models.CASCADE, 
+        related_name='votes' # Access votes from a review: review.votes.all()
+    )
+    user = models.ForeignKey(
+        User, 
+        on_delete=models.CASCADE
+    )
+    
+    is_helpful = models.BooleanField(default=True) 
+    
+
+    class Meta:
+        unique_together = ('review', 'user')
+
+    def __str__(self):
+        vote_type = "Helpful" if self.is_helpful else "Not Helpful"
+        return f"{self.user.username} voted '{vote_type}' on Review ID {self.review.id}"

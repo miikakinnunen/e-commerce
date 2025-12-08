@@ -2,6 +2,7 @@
 import BookCard from "../components/BookCard.vue";
 import api from "./api";
 
+
 export interface Book {
   id: number;
   title: string;
@@ -46,8 +47,8 @@ export interface Review {
   rating: number;
   text_review: string;
   created_at: string;
-  helpful: number;
-  not_helpful: number;
+  helpful_count: number;
+  not_helpful_count: number;
   user: string;
 }
 
@@ -63,6 +64,13 @@ export interface CreateReviewPayload {
   book: number;
   rating: number;
   text_review: string;
+}
+
+export interface ReviewVote {
+  id: number;
+  review: number;
+  user: number;
+  is_helpful: boolean;
 }
 
 export async function fetchBooks(params?: Record<string, any>): Promise<PaginatedResponse<Book>> {
@@ -93,6 +101,15 @@ export async function fetchDetails(id: number) {
 export async function submitReview(payload: CreateReviewPayload): Promise<Review> {
   console.log("API ID: ", payload.book)
   const res = await api.post(`books/${payload.book}/submit_review/`,  payload )
+  return res.data
+}
+
+export async function rateReview(is_helpful: boolean, review_id: number): Promise<Review>{
+  const payload = {
+    "is_helpful": is_helpful
+  }
+  const res = await api.post(`/catalog/reviews/${review_id}/vote/`, payload)
+  console.log("sending payload: ", payload)
   return res.data
 }
 

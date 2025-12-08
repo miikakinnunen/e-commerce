@@ -12,6 +12,8 @@ import {
   type ReviewListResponse,
   type Review,
   type CreateReviewPayload,
+  type ReviewVote,
+  rateReview,
 } from "../services/catalog";
 
 import { toRaw } from "vue";
@@ -169,6 +171,27 @@ export const useCatalogStore = defineStore("catalog", {
         this.reviewResponse?.results.unshift(newReview);
       } catch (err: any) {
         this.error = err.message ?? "Could not submit review";
+      }
+    },
+
+    async submitRateReview(is_helpful: boolean, review_id: number) {
+      this.error = ""
+      try {
+        const updatedReview = await rateReview(is_helpful, review_id)
+
+        let index = -1; 
+
+        if (this.reviewResponse) { 
+            index = this.reviewResponse.results.findIndex(
+                (review) => review.id === review_id
+            );
+        }
+
+        if (index !== -1 && this.reviewResponse) { 
+            this.reviewResponse.results[index] = updatedReview; 
+        }
+      } catch (err: any) {
+        this.error =  err.response?.data[0] || err.message || err || "Error submitting the vote"
       }
     },
 

@@ -18,14 +18,15 @@ from django.db import connection
 
 # Review related
 from rest_framework.permissions import IsAuthenticated
-from .serializers import ReviewSerializer, ReviewCreateSerializer
-from rest_framework import status
+from .serializers import ReviewSerializer, ReviewCreateSerializer, ReviewVoteSerializer
+from rest_framework import status, permissions
 from django.shortcuts import get_object_or_404
 from rest_framework.views import APIView
 from orders.models import Order, OrderItem
 from users.models import User
 
 from rest_framework.pagination import PageNumberPagination
+from django.db import transaction
 
 import logging
 logger = logging.getLogger(__name__)
@@ -33,21 +34,24 @@ logger = logging.getLogger(__name__)
 
 
 class ReviewVoteView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, pk):
-        vote = request.data.get("vote")
-        review = get_object_or_404(Review, pk=pk)
+        review_instance = get_object_or_404(Review, pk=pk)
+        
+        data = {
+            "review": pk,
+            "is_helpful": request.data.get("is_helpful")
+        }
 
-        if vote == "helpful":
-            review.helpful += 1
-        elif vote == "not_helpful":
-            review.not_helpful += 1
-        else:
-            return Response({"detail": "Invalid vote"}, status=400)
+        serializer = ReviewVoteSerializer(data=data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
 
-        review.save()
-        return Response({"detail": "Vote recorded"})
+        vote = serializer.save()
+
+        review_instance.refresh_from_db()
+        #return Response(ReviewVoteSerializer(vote).data, status=status.HTTP_200_OK)
+        return Response(ReviewSerializer(review_instance).data, status=status.HTTP_200_OK)
 
 
 class BookViewSet(viewsets.ReadOnlyModelViewSet):

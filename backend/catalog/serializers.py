@@ -1,6 +1,8 @@
 from rest_framework import serializers
-from .models import Book, Author, Brand, Category, Review
+from .models import Book, Author, Brand, Category, Review, ReviewVote
 from users.models import User
+from django.db import transaction
+from django.db.models import F
 
 # Small defensive helper: use title if present else name
 def _get_title(obj):
@@ -98,8 +100,8 @@ class ReviewSerializer(serializers.ModelSerializer):
             "user",
             "text_review",
             "rating",
-            "helpful",
-            "not_helpful",
+            "helpful_count",
+            "not_helpful_count",
             "created_at",
         ]
 
@@ -115,4 +117,70 @@ class ReviewCreateSerializer(serializers.ModelSerializer):
         request = self.context["request"]
         validated_data["user"] = request.user
         return super().create(validated_data)
+    
+
+class ReviewVoteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ReviewVote
+        fields = ["id", "review", "user", "is_helpful"]
+        read_only_fields = ["user"]
+
+    def create(self, validated_data):
+        request_user = self.context["request"].user
+        validated_data["user"] = request_user
+
+        review = validated_data["review"]
+        is_helpful = validated_data["is_helpful"]
+
+        if request_user.id is review.user_id:
+            raise serializers.ValidationError("Cannot rate own review.")
+        
+        # if previous vote already exists
+        existing_vote = ReviewVote.objects.filter(
+            review=review, user=request_user
+        ).first()
+
+        with transaction.atomic():
+            if existing_vote:
+                # 1. Update/Toggle Existing Vote
+                if existing_vote.is_helpful != is_helpful:
+                    # Update counters using F() expressions for atomicity
+                    if is_helpful:
+                        # Toggle: Old was Not Helpful, New is Helpful
+                        review.helpful_count = F('helpful_count') + 1
+                        review.not_helpful_count = F('not_helpful_count') - 1
+                    else:
+                        # Toggle: Old was Helpful, New is Not Helpful
+                        review.helpful_count = F('helpful_count') - 1
+                        review.not_helpful_count = F('not_helpful_count') + 1
+                        
+                    # Save the atomic counter changes to the Review
+                    review.save(update_fields=['helpful_count', 'not_helpful_count'])
+
+                    # Update the vote record regardless of counter changes
+                    existing_vote.is_helpful = is_helpful
+                    existing_vote.save(update_fields=['is_helpful'])
+                    
+                    return existing_vote
+                
+                else: 
+                    if is_helpful:
+                        raise serializers.ValidationError("Already voted review as helpful")
+                    else:
+                        raise serializers.ValidationError("Already voted as not helpful")
+
+            else:
+                # 2. New Vote
+                
+                # Update counters using F() expressions for atomicity
+                if is_helpful:
+                    review.helpful_count = F('helpful_count') + 1
+                else:
+                    review.not_helpful_count = F('not_helpful_count') + 1
+                
+                # Save the atomic counter changes to the Review
+                review.save(update_fields=['helpful_count', 'not_helpful_count'])
+                
+                # Create the new ReviewVote record
+                return super().create(validated_data)
 
