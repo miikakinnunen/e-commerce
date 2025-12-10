@@ -43,7 +43,8 @@
                         hover:bg-indigo-200 
                         hover:text-indigo-700 
                         transition duration-150
-                    ">
+                    "
+                @click="books">
                         Books
                     </button>
 
@@ -89,6 +90,10 @@ import router from "../../router";
 
 function categories() {
   router.push("/admin/categories")
+}
+
+function books() {
+  router.push("/admin/books")
 }
 
 function mainPage() {

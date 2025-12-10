@@ -1,10 +1,21 @@
 from django.urls import path
 from .views import (
-    AdminCategoryListCreateView,
-    AdminCategoryDetailView
+    AdminCategoryListCreateView, AdminCategoryDetailView,
+    AdminAuthorListCreateView, AdminAuthorDetailView,
+    AdminBrandListCreateView, AdminBrandDetailView,
+    AdminBookListCreateView, AdminBookDetailView,
 )
 
 urlpatterns = [
-    path("categories/", AdminCategoryListCreateView.as_view(), name="admin-category-list"),
-    path("categories/<int:pk>/", AdminCategoryDetailView.as_view(), name="admin-category-detail"),
+    path("categories/", AdminCategoryListCreateView.as_view()),
+    path("categories/<int:pk>/", AdminCategoryDetailView.as_view()),
+
+    path("authors/", AdminAuthorListCreateView.as_view()),
+    path("authors/<int:pk>/", AdminAuthorDetailView.as_view()),
+
+    path("brands/", AdminBrandListCreateView.as_view()),
+    path("brands/<int:pk>/", AdminBrandDetailView.as_view()),
+
+    path("books/", AdminBookListCreateView.as_view()),
+    path("books/<int:pk>/", AdminBookDetailView.as_view()),
 ]

@@ -1,7 +1,8 @@
 // src/stores/admin.ts
 import { defineStore } from "pinia";
-import { adminCategoryService } from "../services/admin";
-import type { AdminCategory, AdminCategoryPayload } from "../services/admin";
+import { adminCategoryService, adminBookService } from "../services/admin";
+import type { AdminCategory, AdminCategoryPayload, AdminBook, AdminBookPayload } from "../services/admin";
+import api from "../services/api"
 
 export const useAdminStore = defineStore("admin", {
   state: () => ({
@@ -9,6 +10,16 @@ export const useAdminStore = defineStore("admin", {
     loading: false,
     error: null as string | null,
     message: null as string | null,
+    brands: [] as { id: number; name: string }[],
+    authors: [] as { id: number; name: string }[],
+
+    books: [] as AdminBook[],
+    booksLoading: false,
+    booksError: null as string | null,
+
+    booksPage: 1,
+    booksTotalPages: 1,
+    searchQuery: "",
   }),
 
   actions: {
@@ -70,6 +81,56 @@ export const useAdminStore = defineStore("admin", {
       } finally {
         this.loading = false;
       }
+    },
+
+    /* SUPPORTING DATA */
+    async fetchAuthors() {
+      const res = await api.get("/admin/authors/");
+      this.authors = res.data;
+    },
+
+    async fetchBrands() {
+      const res = await api.get("/admin/brands/");
+      this.brands = res.data;
+    },
+
+      async fetchBooks() {
+      this.booksLoading = true;
+
+      try {
+        const data = await adminBookService.fetchAll({
+          q: this.searchQuery,
+          //page: this.booksPage,
+        });
+        this.books = data;
+        this.booksTotalPages = data.total_pages;
+        console.log("fetch resulst: ", data)
+      } finally {
+        this.booksLoading = false;
+      }
+    },
+
+    async createBook(payload: any) {
+        this.loading = true;
+        try {
+            const book = await adminBookService.create(payload);
+            this.books.push(book);
+            return book;
+        } finally {
+            this.loading = false;
+        }
+        },
+
+
+    async updateBook(id: number, payload: AdminBookPayload) {
+      const updated = await adminBookService.update(id, payload);
+      const idx = this.books.findIndex(b => b.id === id);
+      if (idx !== -1) this.books[idx] = updated;
+    },
+
+    async deleteBook(id: number) {
+      await adminBookService.delete(id);
+      this.books = this.books.filter(b => b.id !== id);
     },
 
     // Generic message helpers like in your Order Store
