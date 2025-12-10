@@ -9,6 +9,11 @@ import CheckoutPage from "../views/CheckoutPage.vue";
 import OrderConfirmationPage from "../views/OrderConfirmationPage.vue";
 import MyOrders from "../views/MyOrders.vue";
 import BookDetails from "../components/BookDetails.vue";
+import AdminView from "../views/admin/AdminView.vue";
+import AdminCategories from "../views/admin/AdminCategories.vue";
+import AdminBooks from "../views/admin/AdminBooks.vue";
+import AdminOrders from "../views/admin/AdminOrders.vue";
+import AdminUsers from "../views/admin/AdminUsers.vue";
 
 
 const routes = [
@@ -23,6 +28,11 @@ const routes = [
   { path: "/checkout", name: "checkout", component: CheckoutPage },
   { path: "/order-confirmation", name: "OrderConfirmation", component: OrderConfirmationPage },
   { path: "/my-orders", name: "MyOrders", component: MyOrders },
+  { path: "/admin", name: "AdminView", component: AdminView },
+  { path: "/admin/categories", name: "AdminCategories", component: AdminCategories },
+  { path: "/admin/books", name: "AdminBooks", component: AdminBooks },
+  { path: "/admin/orders", name: "AdminOrders", component: AdminOrders },
+  { path: "/admin/users", name: "AdminUsers", component: AdminUsers },
 
 ];
 

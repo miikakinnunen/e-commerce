@@ -1,0 +1,97 @@
+<template>
+    
+    <div class="grid justify-center">
+        <button
+      @click="mainPage"
+      class="mt-8 max-w-xs justify-center px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition"
+    >
+      ← Main Page
+    </button>
+    </div>
+    <h1 class="text-3xl font-bold text-gray-800 mb-8 flex justify-center mt-4 font-sans">
+    Admin Management
+  </h1>
+
+  <div class="main-container flex justify-center">
+
+        <div class="w-full max-w-xs p-2 bg-white rounded-xl shadow-lg border border-gray-200">
+
+            <div class="flex flex-col space-y-2">
+        
+        <button class="
+                        bg-gray-100 
+                        py-2 px-4 
+                        rounded-lg 
+                        text-gray-700 
+                        font-medium 
+                        text-center 
+                        hover:bg-indigo-200 
+                        hover:text-indigo-700 
+                        transition duration-150
+                    "
+                @click="categories">
+                        Categories
+                    </button>
+        
+        <button class="
+                        bg-gray-100 
+                        py-2 px-4 
+                        rounded-lg 
+                        text-gray-700 
+                        font-medium 
+                        text-center 
+                        hover:bg-indigo-200 
+                        hover:text-indigo-700 
+                        transition duration-150
+                    ">
+                        Books
+                    </button>
+
+        <button class="
+                        bg-gray-100 
+                        py-2 px-4 
+                        rounded-lg 
+                        text-gray-700 
+                        font-medium 
+                        text-center 
+                        hover:bg-indigo-200 
+                        hover:text-indigo-700 
+                        transition duration-150
+                    ">
+                        Users
+                    </button>
+        
+        <button class="
+                        bg-gray-100 
+                        py-2 px-4 
+                        rounded-lg 
+                        text-gray-700 
+                        font-medium 
+                        text-center 
+                        hover:bg-indigo-200
+                        hover:text-indigo-700 
+                        transition duration-150
+                    ">
+                        Orders
+                    </button>
+
+      </div>
+    </div>
+
+  </div>
+</template>
+
+<script setup lang="ts">
+import router from "../../router";
+
+
+
+
+function categories() {
+  router.push("/admin/categories")
+}
+
+function mainPage() {
+  router.push("/")
+}
+</script>
