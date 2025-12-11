@@ -49,6 +49,48 @@ export interface AdminBookPayload {
   author_ids: number[];
 }
 
+export interface OrderedItem {
+  // book: {
+  //   id: number;
+  //   title: string;
+  //   price: string;
+  //   image_url: string;
+  //   authors: string;
+    
+  // };
+  id: number // orderitem id
+  book: number; //book id
+  book_title: string;
+  quantity: number;
+  unit_price: string;
+  book_image: string | null;
+  subtotal: number;
+}
+
+export interface ShippingOption {
+  id: number;
+  name: string;
+  description: string;
+  price: string;
+  estimated_days: number;
+}
+
+export interface AdminOrder {
+  id: number;
+  status: string; 
+  created_at: string;
+  total: string;
+  shipping_option: ShippingOption;
+  items: OrderedItem[];
+  tracking_number: string | null;
+  shipping_address: {
+    address_line1: string;
+    address_line2: string | null;
+    city: string;
+    country: string;
+    postal_code: string;
+  }
+}
 
 export const adminCategoryService = {
   async fetchAll(): Promise<AdminCategory[]> {
@@ -96,4 +138,11 @@ export const adminBookService = {
     await api.delete(`/admin/books/${id}/`);
   },
 };
+
+export const adminOrderService = {
+  async fetchOrder(id: number): Promise<AdminOrder> {
+    const res = await api.get(`/admin/orders/${id}/`);
+    return res.data
+  }
+}
 

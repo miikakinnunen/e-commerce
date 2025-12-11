@@ -33,6 +33,7 @@ const routes = [
   { path: "/admin/books", name: "AdminBooks", component: AdminBooks },
   { path: "/admin/orders", name: "AdminOrders", component: AdminOrders },
   { path: "/admin/users", name: "AdminUsers", component: AdminUsers },
+  { path: "/admin/orders", name: "AdminOrders", component: AdminOrders },
 
 ];
 

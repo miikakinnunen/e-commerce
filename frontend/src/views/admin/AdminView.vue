@@ -72,7 +72,8 @@
                         hover:bg-indigo-200
                         hover:text-indigo-700 
                         transition duration-150
-                    ">
+                    "
+                    @click="orders">
                         Orders
                     </button>
 
@@ -98,5 +99,9 @@ function books() {
 
 function mainPage() {
   router.push("/")
+}
+
+function orders() {
+  router.push("/admin/orders")
 }
 </script>

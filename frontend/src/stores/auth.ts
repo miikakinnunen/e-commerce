@@ -20,6 +20,7 @@ interface User {
   first_name?: string;
   last_name?: string;
   is_2fa_enabled?: boolean;
+  is_superuser?: boolean;
 }
 
 interface AuthState {

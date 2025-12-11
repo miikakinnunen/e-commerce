@@ -26,6 +26,7 @@ export interface LoginResponse {
     first_name?: string;
     last_name?: string;
     is_2fa_enabled?: boolean;
+    is_superuser?: boolean;
   };
   twofa_required?: boolean;
   user_id?: number;

@@ -1,5 +1,6 @@
 from rest_framework import generics, permissions, filters
 from catalog.models import Category, Author, Brand, Book
+from orders.models import Order
 from django.db.models import Q
 from .serializers import (
     AdminCategorySerializer,
@@ -7,6 +8,7 @@ from .serializers import (
     AdminBrandSerializer,
     AdminBookSerializer,
     AdminBookCreateUpdateSerializer,
+    AdminOrderSerializer,
 )
 
 
@@ -93,7 +95,8 @@ class AdminBookListCreateView(generics.ListCreateAPIView):
         if q:
             qs = qs.filter(
                 Q(title__icontains=q) |
-                Q(isbn__contains=q) 
+                Q(isbn__iexact=q) |
+                Q(id__iexact=q)
             )
 
         return qs
@@ -113,3 +116,9 @@ class AdminBookDetailView(generics.RetrieveUpdateDestroyAPIView, generics.Update
         if self.request.method in ["PUT", "PATCH"]:
             return AdminBookCreateUpdateSerializer
         return AdminBookSerializer
+
+
+class AdminOrderView(generics.RetrieveAPIView):
+    queryset = Order.objects.all()
+    permission_classes = [AdminBasePermission]
+    serializer_class = AdminOrderSerializer

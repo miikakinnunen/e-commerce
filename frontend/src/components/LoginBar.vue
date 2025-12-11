@@ -24,8 +24,9 @@
     <!-- Dropdown Menu -->
     <div
       v-if="isOpen"
-      class="absolute right-0 top-full mt-2 w-48 bg-white border border-gray-200 shadow-md rounded-md flex flex-col z-50"
+      class="absolute right-0 top-full mt-2 w-auto bg-white border border-gray-200 shadow-md rounded-md flex flex-col z-50"
     >
+      <div v-if="auth.user?.is_superuser">asdfa</div>
       <div v-if="!auth.user" class="flex flex-col">
         <router-link
           to="/login"
@@ -53,6 +54,14 @@
           @click="closeDropdown"
           class="px-4 py-2 hover:bg-gray-100"
         >My Orders</router-link>
+        <div v-if="auth.user.is_superuser" class="py-2 hover:bg-gray-100">
+          <router-link
+            to="/admin"
+            @click="closeDropdown"
+            class="px-4 py-2 hover:bg-gray-100"
+            >Admin Panel</router-link>
+
+        </div>
         <button
           @click="handleLogout"
           class="px-4 py-2 text-left hover:bg-gray-100"

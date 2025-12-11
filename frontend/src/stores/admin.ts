@@ -1,7 +1,7 @@
 // src/stores/admin.ts
 import { defineStore } from "pinia";
-import { adminCategoryService, adminBookService } from "../services/admin";
-import type { AdminCategory, AdminCategoryPayload, AdminBook, AdminBookPayload } from "../services/admin";
+import { adminCategoryService, adminBookService, adminOrderService } from "../services/admin";
+import type { AdminCategory, AdminCategoryPayload, AdminBook, AdminBookPayload, AdminOrder } from "../services/admin";
 import api from "../services/api"
 
 export const useAdminStore = defineStore("admin", {
@@ -20,6 +20,8 @@ export const useAdminStore = defineStore("admin", {
     booksPage: 1,
     booksTotalPages: 1,
     searchQuery: "",
+
+    order: null as AdminOrder | null,
   }),
 
   actions: {
@@ -110,6 +112,18 @@ export const useAdminStore = defineStore("admin", {
       }
     },
 
+    async fetchOrder(id: number) {
+      this.error = ""
+      try {
+        const data = await adminOrderService.fetchOrder(id);
+        this.order = data
+        console.log("admin order data: ", data)
+      } catch (err: any) {
+        console.log("fetch order result: ", err)
+        this.error = err
+      }
+    },
+
     async createBook(payload: any) {
         this.loading = true;
         try {
@@ -131,6 +145,14 @@ export const useAdminStore = defineStore("admin", {
     async deleteBook(id: number) {
       await adminBookService.delete(id);
       this.books = this.books.filter(b => b.id !== id);
+    },
+
+    async updateOrderStatus(id: number, status: string) {
+      console.log(id, status)
+    },
+
+    async updateTracking(id: number, status: string | null) {
+      console.log(id, status)
     },
 
     // Generic message helpers like in your Order Store

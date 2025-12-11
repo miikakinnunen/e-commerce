@@ -5,7 +5,7 @@
 
     <!-- Add New Book Button -->
 <div class="flex justify-end mb-4">
-  <button @click="addNew" class="btn-primary">+ New Book</button>
+  <button @click="addNew" class="mt-8 max-w-xs justify-center px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition">+ New Book</button>
 </div>
 
 <!-- New Book Form -->
@@ -112,7 +112,7 @@
     <input
       v-model="search"
       @input="onSearch"
-      placeholder="Search title, author, ID…"
+      placeholder="Search by title, author, ISBN or ID…"
       class="w-full p-2 border rounded mb-4"
     />
 
@@ -259,12 +259,14 @@ const selectedAuthors = ref<number[]>([]);
 
 onMounted(async () => {
   await Promise.all([
+    admin.books = [],
+    admin.searchQuery = "",
     admin.fetchCategories(),
     admin.fetchAuthors(),
     admin.fetchBrands(),
     //admin.fetchBooks(),
   ]);
-    admin.books = [];
+    
 });
 
 // open editor
@@ -299,10 +301,24 @@ function cancel() {
 }
 
 async function save() {
+
   const payload = {
     ...form.value,
     author_ids: selectedAuthors.value, // many-to-many
   };
+
+  if (
+    !payload.title ||
+    !payload.price || 
+    !payload.stock_quantity ||
+    !payload.weight_g ||
+    !payload.height_cm ||
+    !payload.width_cm ||
+    !payload.category
+  ) {
+    admin.error = "Fill out all required fields"
+    return
+  }
 
   try {
     if (expanded.value === -1) {

@@ -403,6 +403,7 @@ class CookieTokenRefreshView(TokenRefreshView):
                     "first_name": user.first_name,
                     "last_name": user.last_name,
                     "is_2fa_enabled": user.is_2fa_enabled,
+                    "is_superuser": user.is_superuser,
                 }
             except Exception as e:
                 print("Error attaching user:", e)
@@ -448,6 +449,7 @@ class Verify2FAView(APIView):
                 "first_name": user.first_name,
                 "last_name": user.last_name,
                 "is_2fa_enabled": user.is_2fa_enabled,
+                "is_superuser": user.is_superuser,
                 },
             },  # 👈 only return access token in JSON
             status=status.HTTP_200_OK
@@ -538,6 +540,7 @@ class GoogleOAuthView(APIView):
                     "first_name": user.first_name,
                     "last_name": user.last_name,
                     "is_2fa_enabled": user.is_2fa_enabled,
+                    "is_superuser": user.is_superuser,
                 },
             },
             status=status.HTTP_200_OK,

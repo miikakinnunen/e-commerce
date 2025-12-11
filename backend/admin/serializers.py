@@ -1,5 +1,9 @@
 from rest_framework import serializers
 from catalog.models import Category, Author, Brand, Book, BookAuthor
+from orders.models import Order, OrderItem, ShippingOption
+from users.models import UserAddress
+from users.serializers import UserAddressSerializer
+
 
 
 class AdminCategorySerializer(serializers.ModelSerializer):
@@ -101,3 +105,51 @@ class AdminBookCreateUpdateSerializer(serializers.ModelSerializer):
                 BookAuthor.objects.create(book=instance, author_id=aid)
 
         return instance
+    
+
+class ShippingOptionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ShippingOption
+        fields = ["id", "name", "description", "price", "estimated_days"]
+
+class OrderItemSerializer(serializers.ModelSerializer):
+    book_title = serializers.CharField(source="book.title", read_only=True)
+    book_image = serializers.ImageField(source="book.image", read_only=True)
+
+    class Meta:
+        model = OrderItem
+        fields = ["id", "book", "book_title", "book_image", "quantity", "unit_price", "subtotal"]
+        read_only_fields = ["unit_price", "subtotal"]
+
+class AdminOrderSerializer(serializers.ModelSerializer):
+    items = OrderItemSerializer(many=True, read_only=True)
+    shipping_address = UserAddressSerializer(required=False)
+    shipping_option = ShippingOptionSerializer(read_only=True)
+    shipping_option_id = serializers.PrimaryKeyRelatedField(
+        source="shipping_option",
+        queryset=ShippingOption.objects.all(),
+        write_only=True,
+        required=True,
+    )
+
+
+    class Meta:
+        model = Order
+        fields = [
+            "id",
+            "user",
+            "email",
+            "first_name",
+            "last_name",
+            "shipping_address",
+            "status",
+            "total",
+            "items",
+            "created_at",
+            "shipping_option",
+            "shipping_option_id",
+            "tracking_number",
+            "guest_uuid",
+
+        ]
+        read_only_fields = ["total", "created_at", "user"]
