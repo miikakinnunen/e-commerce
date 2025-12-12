@@ -1,110 +1,121 @@
 <template>
   <div class="p-6 max-w-4xl mx-auto">
 
+    
+
     <h1 class="text-2xl font-bold mb-6">Manage Books</h1>
 
+    <button
+      @click="goBack"
+      class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition"
+    >
+      ← Back
+    </button>
+
     <!-- Add New Book Button -->
-<div class="flex justify-end mb-4">
-  <button @click="addNew" class="mt-8 max-w-xs justify-center px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition">+ New Book</button>
-</div>
-
-<!-- New Book Form -->
-<div v-if="expanded === -1" class="border rounded bg-white shadow mb-4 p-4">
-  <h2 class="font-semibold mb-2">New Book</h2>
-
-  <!-- TITLE -->
-  <div>
-    <label class="block mb-1 font-medium text-sm">Title</label>
-    <input v-model="form.title" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
-  </div>
-
-  <!-- DESCRIPTION -->
-  <div>
-    <label class="block mb-1 font-medium text-sm">Description</label>
-    <textarea v-model="form.description" rows="3" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input"></textarea>
-  </div>
-
-  <!-- PRICE / STOCK -->
-  <div class="grid md:grid-cols-2 gap-4">
-    <div>
-      <label class="block mb-1 font-medium text-sm">Price (€)</label>
-      <input type="number" v-model.number="form.price" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
+    <div class="flex justify-end mb-4">
+      <button @click="addNew" class="mt-8 max-w-xs justify-center px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition">+ New Book</button>
     </div>
 
-    <div>
-      <label class="block mb-1 font-medium text-sm">Stock</label>
-      <input type="number" v-model.number="form.stock_quantity" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
+    <!-- New Book Form -->
+    <div v-if="expanded === -1" class="border rounded bg-white shadow mb-4 p-4">
+      <h2 class="font-semibold mb-2">New Book</h2>
+
+      <!-- TITLE -->
+      <div>
+        <label class="block mb-1 font-medium text-sm">Title</label>
+        <input v-model="form.title" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
+      </div>
+
+      <!-- DESCRIPTION -->
+      <div>
+        <label class="block mb-1 font-medium text-sm">Description</label>
+        <textarea v-model="form.description" rows="3" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input"></textarea>
+      </div>
+
+      <!-- PRICE / STOCK -->
+      <div class="grid md:grid-cols-2 gap-4">
+        <div>
+          <label class="block mb-1 font-medium text-sm">Price (€)</label>
+          <input type="number" v-model.number="form.price" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
+        </div>
+
+        <div>
+          <label class="block mb-1 font-medium text-sm">Stock</label>
+          <input type="number" v-model.number="form.stock_quantity" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
+        </div>
+      </div>
+
+      <!-- IMAGE -->
+      <div>
+        <label class="block mb-1 font-medium text-sm">Image URL</label>
+        <input v-model="form.image_url" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
+      </div>
+
+      <!-- ISBN -->
+      <div>
+        <label class="block mb-1 font-medium text-sm">ISBN</label>
+        <input v-model="form.isbn" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
+      </div>
+
+      <!-- DIMENSIONS -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div>
+          <label class="block mb-1 font-medium text-sm">Weight (g)</label>
+          <input v-model.number="form.weight_g" type="number" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
+        </div>
+        <div>
+          <label class="block mb-1 font-medium text-sm">Height (cm)</label>
+          <input v-model.number="form.height_cm" type="number" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
+        </div>
+        <div>
+          <label class="block mb-1 font-medium text-sm">Width (cm)</label>
+          <input v-model.number="form.width_cm" type="number" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
+        </div>
+        <div>
+          <label class="block mb-1 font-medium text-sm">Depth (cm)</label>
+          <input v-model.number="form.depth_cm" type="number" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
+        </div>
+      </div>
+
+      <!-- CATEGORY -->
+      <div>
+        <label class="block mb-1 font-medium text-sm">Category</label>
+        <select v-model="form.category" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input">
+          <option v-for="c in admin.categories" :value="c.id">
+            {{ c.name }}
+          </option>
+        </select>
+      </div>
+
+      <!-- BRAND -->
+      <div>
+        <label class="block mb-1 font-medium text-sm">Brand / Publisher</label>
+        <select v-model="form.brand" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input">
+          <option value="">No Brand</option>
+          <option v-for="b in admin.brands" :value="b.id">
+            {{ b.name }}
+          </option>
+        </select>
+      </div>
+
+      <!-- AUTHORS (multiple) -->
+      <div>
+        <label class="block mb-1 font-medium text-sm">Authors</label>
+        <select v-model="selectedAuthors" multiple class="input h-32">
+          <option v-for="a in admin.authors" :value="a.id">
+            {{ a.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="flex gap-2 mt-4">
+        <button @click="save" class="mt-8 max-w-xs justify-center px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition">Create</button>
+        <button @click="cancel" class="mt-8 max-w-xs justify-center px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition">Cancel</button>
+      </div>
+        <p v-if="admin.error" class="text-red-600 mb-4">{{ admin.error }}</p>
+        <p v-if="admin.message" class="text-green-600 mb-4">{{ admin.message }}</p>
     </div>
-  </div>
-
-  <!-- IMAGE -->
-  <div>
-    <label class="block mb-1 font-medium text-sm">Image URL</label>
-    <input v-model="form.image_url" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
-  </div>
-
-  <!-- ISBN -->
-  <div>
-    <label class="block mb-1 font-medium text-sm">ISBN</label>
-    <input v-model="form.isbn" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
-  </div>
-
-  <!-- DIMENSIONS -->
-  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-    <div>
-      <label class="block mb-1 font-medium text-sm">Weight (g)</label>
-      <input v-model.number="form.weight_g" type="number" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
-    </div>
-    <div>
-      <label class="block mb-1 font-medium text-sm">Height (cm)</label>
-      <input v-model.number="form.height_cm" type="number" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
-    </div>
-    <div>
-      <label class="block mb-1 font-medium text-sm">Width (cm)</label>
-      <input v-model.number="form.width_cm" type="number" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
-    </div>
-    <div>
-      <label class="block mb-1 font-medium text-sm">Depth (cm)</label>
-      <input v-model.number="form.depth_cm" type="number" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
-    </div>
-  </div>
-
-  <!-- CATEGORY -->
-  <div>
-    <label class="block mb-1 font-medium text-sm">Category</label>
-    <select v-model="form.category" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input">
-      <option v-for="c in admin.categories" :value="c.id">
-        {{ c.name }}
-      </option>
-    </select>
-  </div>
-
-  <!-- BRAND -->
-  <div>
-    <label class="block mb-1 font-medium text-sm">Brand / Publisher</label>
-    <select v-model="form.brand" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input">
-      <option value="">No Brand</option>
-      <option v-for="b in admin.brands" :value="b.id">
-        {{ b.name }}
-      </option>
-    </select>
-  </div>
-
-  <!-- AUTHORS (multiple) -->
-  <div>
-    <label class="block mb-1 font-medium text-sm">Authors</label>
-    <select v-model="selectedAuthors" multiple class="input h-32">
-      <option v-for="a in admin.authors" :value="a.id">
-        {{ a.name }}
-      </option>
-    </select>
-  </div>
-
-  <div class="flex gap-2 mt-4">
-    <button @click="save" class="mt-8 max-w-xs justify-center px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition">Create</button>
-    <button @click="cancel" class="mt-8 max-w-xs justify-center px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition">Cancel</button>
-  </div>
-</div>
 
 
 
@@ -112,7 +123,7 @@
     <input
       v-model="search"
       @input="onSearch"
-      placeholder="Search by title, author, ISBN or ID…"
+      placeholder="Search by title, ISBN or ID…"
       class="w-full p-2 border rounded mb-4"
     />
 
@@ -248,6 +259,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { useAdminStore } from "../../stores/admin";
+import router from "../../router"
 
 const admin = useAdminStore();
 
@@ -361,7 +373,9 @@ function addNew() {
 }
 
 
-
+function goBack() {
+  router.push("/admin")
+}
 
 let timer: any;
 function onSearch() {

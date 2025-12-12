@@ -19,6 +19,7 @@ import stripe
 from django.conf import settings
 from payments.models import Payment
 from rest_framework import status
+from django.db import transaction
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
 logger = logging.getLogger(__name__)
@@ -137,65 +138,66 @@ class OrderCancelView(APIView):
         except Order.DoesNotExist:
             return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
         
-        ALLOWED_STATUSES = ["pending", "paid"]
+        with transaction.atomic():
+            ALLOWED_STATUSES = ["pending", "paid"]
         
-        if not request.user.is_authenticated and order.status == "paid":
-             return Response(
-                {"detail": "Paid orders can only be cancelled by logged-in users."}, 
-                status=status.HTTP_403_FORBIDDEN
-            )
-        
-        if order.status not in ALLOWED_STATUSES:
-             return Response(
-                {"detail": f"Order cannot be cancelled at status '{order.status}'."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        payment = getattr(order, "payment", None)
-
-        if order.status == "paid" and payment and payment.stripe_payment_intent:
-            try:
-                refund = stripe.Refund.create(
-                    payment_intent=payment.stripe_payment_intent,
-                    reason="requested_by_customer"
-                )
-
-                order.status = "refunded"
-                payment.status = "refunded"
-                payment.set_raw_response = refund
-                payment.save(update_fields=["status", "raw_response", "updated_at"])
-                order.save(update_fields=["status", "updated_at"])
-
-                for item in order.items.select_related("book"):
-                    item.book.stock_quantity += item.quantity
-                    item.book.save(update_fields=["stock_quantity"])
-
-                #COMMENTED DURING DEV
-                send_order_cancellation_email(order)
-
+            if not request.user.is_authenticated and order.status == "paid":
                 return Response(
-                        {"detail": "Order refunded successfully."},
-                        status=status.HTTP_200_OK,
-                    )
-            except stripe.errors.StripeError as e:
-                return Response(
-                    {"detail": f"Stripe refund failed: {str(e)}"},
-                    status=status.HTTP_400_BAD_REQUEST,
+                    {"detail": "Paid orders can only be cancelled by logged-in users."}, 
+                    status=status.HTTP_403_FORBIDDEN
                 )
             
-        order.status = "cancelled"
-        order.save(update_fields=["status", "updated_at"])
+            if order.status not in ALLOWED_STATUSES:
+                return Response(
+                    {"detail": f"Order cannot be cancelled at status '{order.status}'."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
-        if payment:
-            payment.status = "canceled"
-            payment.save(update_fields=["status", "updated_at"])
+            payment = getattr(order, "payment", None)
 
-        # Restock items
-        for item in order.items.select_related("book"):
-            item.book.stock_quantity += item.quantity
-            item.book.save(update_fields=["stock_quantity"])
+            if order.status == "paid" and payment and payment.stripe_payment_intent:
+                try:
+                    refund = stripe.Refund.create(
+                        payment_intent=payment.stripe_payment_intent,
+                        reason="requested_by_customer"
+                    )
 
-        #COMMENTED DURING DEV
-        send_order_cancellation_email(order)
+                    order.status = "refunded"
+                    payment.status = "refunded"
+                    payment.set_raw_response = refund
+                    payment.save(update_fields=["status", "raw_response", "updated_at"])
+                    order.save(update_fields=["status", "updated_at"])
 
-        return Response({"detail": "Order cancelled successfully."}, status=status.HTTP_200_OK)
+                    for item in order.items.select_related("book"):
+                        item.book.stock_quantity += item.quantity
+                        item.book.save(update_fields=["stock_quantity"])
+
+                    #COMMENTED DURING DEV
+                    send_order_cancellation_email(order)
+
+                    return Response(
+                            {"detail": "Order refunded successfully."},
+                            status=status.HTTP_200_OK,
+                        )
+                except stripe.errors.StripeError as e:
+                    return Response(
+                        {"detail": f"Stripe refund failed: {str(e)}"},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                
+            order.status = "cancelled"
+            order.save(update_fields=["status", "updated_at"])
+
+            if payment:
+                payment.status = "canceled"
+                payment.save(update_fields=["status", "updated_at"])
+
+            # Restock items
+            for item in order.items.select_related("book"):
+                item.book.stock_quantity += item.quantity
+                item.book.save(update_fields=["stock_quantity"])
+
+            #COMMENTED DURING DEV
+            send_order_cancellation_email(order)
+
+            return Response({"detail": "Order cancelled successfully."}, status=status.HTTP_200_OK)

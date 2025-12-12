@@ -9,6 +9,7 @@ from .serializers import (
     AdminBookSerializer,
     AdminBookCreateUpdateSerializer,
     AdminOrderSerializer,
+    AdminOrderUpdateSerializer,
 )
 
 
@@ -118,7 +119,14 @@ class AdminBookDetailView(generics.RetrieveUpdateDestroyAPIView, generics.Update
         return AdminBookSerializer
 
 
-class AdminOrderView(generics.RetrieveAPIView):
+class AdminOrderView(generics.RetrieveUpdateAPIView):
     queryset = Order.objects.all()
     permission_classes = [AdminBasePermission]
-    serializer_class = AdminOrderSerializer
+    #serializer_class = AdminOrderSerializer
+
+    def get_serializer_class(self):
+        if self.request.method in ["PUT", "PATCH"]:
+            return AdminOrderUpdateSerializer
+        return AdminOrderSerializer
+
+

@@ -3,6 +3,13 @@
 
     <h1 class="text-2xl font-bold mb-6">Order Management</h1>
 
+    <button
+      @click="goBack"
+      class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition"
+    >
+      ← Back
+    </button>
+
     <!-- SEARCH -->
     <input
       v-model.number="id"
@@ -17,7 +24,7 @@
       <!-- Order Header -->
       <div>
         <h2 class="text-xl font-semibold mb-2">Order #{{ admin.order.id }}</h2>
-        <p class="text-gray-600 text-sm">Created: {{ admin.order.created_at }}</p>
+        <p class="text-gray-600 text-sm">Created: {{ admin.order.created_at ? new Date(admin.order.created_at).toLocaleDateString() : 'N/A' }}</p>
       </div>
 
       <!-- STATUS + TRACKING -->
@@ -27,14 +34,15 @@
           <label class="block font-semibold text-sm mb-1">Status</label>
           <select
             v-model="status"
-            @change="updateStatus"
             class="w-full p-2 border rounded border-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500"
           >
             <option value="pending">Pending</option>
-            <option value="processing">Processing</option>
+            <option value="paid">Payment Received</option>"
+            <option value="processed">Processed</option>
             <option value="shipped">Shipped</option>
             <option value="delivered">Delivered</option>
             <option value="cancelled">Cancelled</option>
+            <option value="refunded">Refunded</option>
           </select>
         </div>
 
@@ -43,12 +51,21 @@
           <label class="block font-semibold text-sm mb-1">Tracking Number</label>
           <input
             v-model="tracking"
-            @blur="updateTracking"
             class="w-full p-2 border rounded border-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500"
             placeholder="Optional"
           />
         </div>
       </div>
+
+      <button
+      @click="updateOrder"
+      class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition"
+    >
+      Update Status & Tracking
+    </button>
+
+    <p v-if="admin.error" class="text-red-600 mb-4">{{ admin.error }}</p>
+    <p v-if="admin.message" class="text-green-600 mb-4">{{ admin.message }}</p>
 
 
 
@@ -119,6 +136,7 @@
 <script setup lang="ts">
 import { ref, watch, onMounted } from "vue";
 import { useAdminStore } from "../../stores/admin";
+import router from "../../router";
 
 const admin = useAdminStore();
 
@@ -150,15 +168,23 @@ function onSearch() {
   }, 500);
 }
 
-// UPDATE STATUS
-async function updateStatus() {
-  if (!admin.order) return;
-  await admin.updateOrderStatus(admin.order.id, status.value);
+
+function goBack() {
+  router.push("/admin")
 }
 
-// UPDATE TRACKING NUMBER
-async function updateTracking() {
+async function updateOrder() {
   if (!admin.order) return;
-  await admin.updateTracking(admin.order.id, tracking.value);
+  if (admin.order.status == "refunded") {
+    admin.displayError("Cannot change status for orders that are already fully refunded")
+    status.value = "refunded"
+  } else {
+    const payload = {
+      status: status.value,
+      tracking_number: tracking.value
+    }
+    await admin.updateOrder(admin.order.id, payload)
+  }
 }
+
 </script>

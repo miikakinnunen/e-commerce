@@ -1,7 +1,7 @@
 // src/stores/admin.ts
 import { defineStore } from "pinia";
 import { adminCategoryService, adminBookService, adminOrderService } from "../services/admin";
-import type { AdminCategory, AdminCategoryPayload, AdminBook, AdminBookPayload, AdminOrder } from "../services/admin";
+import type { AdminCategory, AdminCategoryPayload, AdminBook, AdminBookPayload, AdminOrderUpdatePayload, AdminOrder } from "../services/admin";
 import api from "../services/api"
 
 export const useAdminStore = defineStore("admin", {
@@ -147,12 +147,15 @@ export const useAdminStore = defineStore("admin", {
       this.books = this.books.filter(b => b.id !== id);
     },
 
-    async updateOrderStatus(id: number, status: string) {
-      console.log(id, status)
-    },
-
-    async updateTracking(id: number, status: string | null) {
-      console.log(id, status)
+    async updateOrder(order_id: number, payload: AdminOrderUpdatePayload) {
+      try {
+        const data = await adminOrderService.updateOrder(order_id, payload)
+        console.log("UPDATE ORDER DATA: ", data)
+        this.displayMessage("Order updated successfully!")
+      } catch(err: any) {
+        console.log("UPDATE ERROR: ", err)
+        this.displayError(err.response?.data[0] || "Error occured")
+      }
     },
 
     // Generic message helpers like in your Order Store

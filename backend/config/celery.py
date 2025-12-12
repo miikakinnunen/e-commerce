@@ -18,11 +18,11 @@ def debug_task(self):
 app.conf.beat_schedule = {
     "cleanup-expired-orders-every-15-minutes": {
         "task": "orders.tasks.cleanup_expired_orders",
-        "schedule": crontab(minute="*/3"),
+        "schedule": crontab(minute="*/15"),
     },
     "simulate-processing-and-shipping": {
         "task": "orders.tasks.simulate_shipment",
-        "schedule": crontab(minute="*/3")
+        "schedule": crontab(minute="*/15")
     },
 }
 

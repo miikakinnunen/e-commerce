@@ -77,6 +77,9 @@ export interface ShippingOption {
 
 export interface AdminOrder {
   id: number;
+  first_name: string;
+  last_name: string;
+  user?: number;
   status: string; 
   created_at: string;
   total: string;
@@ -90,6 +93,11 @@ export interface AdminOrder {
     country: string;
     postal_code: string;
   }
+}
+
+export interface AdminOrderUpdatePayload {
+  status: string;
+  tracking_number: string | null;
 }
 
 export const adminCategoryService = {
@@ -142,6 +150,11 @@ export const adminBookService = {
 export const adminOrderService = {
   async fetchOrder(id: number): Promise<AdminOrder> {
     const res = await api.get(`/admin/orders/${id}/`);
+    return res.data
+  },
+
+  async updateOrder(id: number, payload: AdminOrderUpdatePayload): Promise<AdminOrder> {
+    const res = await api.put(`/admin/orders/${id}/`, payload);
     return res.data
   }
 }

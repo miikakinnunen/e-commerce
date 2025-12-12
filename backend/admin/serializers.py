@@ -3,6 +3,7 @@ from catalog.models import Category, Author, Brand, Book, BookAuthor
 from orders.models import Order, OrderItem, ShippingOption
 from users.models import UserAddress
 from users.serializers import UserAddressSerializer
+from django.db import transaction
 
 
 
@@ -153,3 +154,30 @@ class AdminOrderSerializer(serializers.ModelSerializer):
 
         ]
         read_only_fields = ["total", "created_at", "user"]
+
+class AdminOrderUpdateSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Order
+        fields = ["status", "tracking_number"]
+
+    def update(self, instance, validated_data):
+        new_status = validated_data.pop("status", None)
+        new_tracking_number = validated_data.pop("tracking_number", None)
+
+        if instance.status == "refunded":
+            raise serializers.ValidationError("Cannot change order that is already fully refunded.")
+
+        with transaction.atomic():
+            if new_status is not None and instance.status != "refunded":
+                instance.status = new_status
+
+            if new_tracking_number is not None:
+                instance.tracking_number = new_tracking_number
+
+            instance.save()
+
+            return instance
+                    
+
+
