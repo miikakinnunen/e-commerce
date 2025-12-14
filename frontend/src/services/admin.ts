@@ -156,6 +156,11 @@ export const adminOrderService = {
   async updateOrder(id: number, payload: AdminOrderUpdatePayload): Promise<AdminOrder> {
     const res = await api.put(`/admin/orders/${id}/`, payload);
     return res.data
-  }
+  },
+
+  async cancelOrder(id: number) {
+    const res = await api.post(`/admin/orders/${id}/cancel/`);
+    return res.data
+  },
 }
 

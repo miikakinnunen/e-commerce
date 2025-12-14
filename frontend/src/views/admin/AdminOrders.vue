@@ -64,8 +64,8 @@
       Update Status & Tracking
     </button>
 
-    <p v-if="admin.error" class="text-red-600 mb-4">{{ admin.error }}</p>
-    <p v-if="admin.message" class="text-green-600 mb-4">{{ admin.message }}</p>
+    <p v-if="admin.error" class="text-red-600 mb-4 font-extrabold">{{ admin.error }}</p>
+    <p v-if="admin.message" class="text-green-600 mb-4 font-extrabold">{{ admin.message }}</p>
 
 
 
@@ -123,6 +123,25 @@
         Total: €{{ admin.order.total }}
       </div>
 
+      <p class="text-md font-semibold text-gray-700 mt-2">Order Cancellation:</p>
+        <div class="flex text-sm justify-between text-gray-600 border-l-2 border-indigo-200 pl-3 mt-1">
+          <span v-if="admin.order.status === 'pending' || admin.order.status === 'paid'">
+            Order that has not been processed yet, can be canceled and refunded.
+          </span>
+          
+          <span v-else>
+            Order that is already processed, but not returned cannot be canceled.
+          </span>
+          <span v-if="admin.order.status === 'shipped'">
+            Shipped order that has been returned can be fully canceled and refunded.
+          </span>
+          <button v-if="(admin.order.status === 'pending' || admin.order.status === 'paid' || admin.order.status === 'shipped')"
+            @click="cancelOrder(admin.order.id)"
+            class="bg-red-500 hover:bg-red-600 text-white font-semibold py-1 px-3 rounded-lg text-xs transition duration-150">
+            Cancel Order
+          </button>          
+        </div>
+
     </div>
 
     <!-- NOT FOUND -->
@@ -171,6 +190,24 @@ function onSearch() {
 
 function goBack() {
   router.push("/admin")
+}
+
+async function cancelOrder(id: number) {
+  let proceed = true;
+  let confirmMessage = "Are you sure you want to fully cancel and refund this order?"
+  if (admin.order?.status === 'shipped') {
+    confirmMessage = "To cancel already shipped order, are you sure the items are returned?"
+  } 
+
+  proceed = window.confirm(confirmMessage);
+
+  if (proceed) {
+     status.value = await admin.cancelOrder(id)
+      
+  } else {
+    admin.displayError("Cancelation aborted.")
+  }
+
 }
 
 async function updateOrder() {

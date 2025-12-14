@@ -114,13 +114,14 @@ export const useAdminStore = defineStore("admin", {
 
     async fetchOrder(id: number) {
       this.error = ""
+      this.order = null
       try {
         const data = await adminOrderService.fetchOrder(id);
         this.order = data
         console.log("admin order data: ", data)
       } catch (err: any) {
         console.log("fetch order result: ", err)
-        this.error = err
+        this.displayError(err.response?.data?.detail || err.response?.data || "Error while fetching order.")
       }
     },
 
@@ -158,7 +159,22 @@ export const useAdminStore = defineStore("admin", {
       }
     },
 
-    // Generic message helpers like in your Order Store
+    async cancelOrder(id: number) {
+      try {
+        const data = await adminOrderService.cancelOrder(id)
+        console.log("cancel data: ", data)
+        //this.displayMessage("Order canceled and refunded successfully!")
+        if (this.order) {
+          this.order.status = data.status;
+          this.displayMessage(data.detail)
+        }       
+        return this.order?.status
+      } catch (err: any) {
+        console.log("cancel err: ", err)
+        this.displayError(err.response?.data?.detail)
+      }
+    },
+
     displayMessage(msg: string) {
       this.message = msg;
       setTimeout(() => (this.message = null), 4000);
