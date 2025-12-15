@@ -119,7 +119,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = OrderItem
-        fields = ["id", "book", "book_title", "book_image", "quantity", "unit_price", "subtotal"]
+        fields = ["id", "book", "book_title", "book_image", "quantity", "unit_price", "subtotal", "refunded_qty"]
         read_only_fields = ["unit_price", "subtotal"]
 
 class AdminOrderSerializer(serializers.ModelSerializer):
@@ -151,6 +151,7 @@ class AdminOrderSerializer(serializers.ModelSerializer):
             "shipping_option_id",
             "tracking_number",
             "guest_uuid",
+            "total_refunded",
 
         ]
         read_only_fields = ["total", "created_at", "user"]

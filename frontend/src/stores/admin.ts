@@ -3,6 +3,7 @@ import { defineStore } from "pinia";
 import { adminCategoryService, adminBookService, adminOrderService } from "../services/admin";
 import type { AdminCategory, AdminCategoryPayload, AdminBook, AdminBookPayload, AdminOrderUpdatePayload, AdminOrder } from "../services/admin";
 import api from "../services/api"
+import { ref } from "vue";
 
 export const useAdminStore = defineStore("admin", {
   state: () => ({
@@ -10,6 +11,8 @@ export const useAdminStore = defineStore("admin", {
     loading: false,
     error: null as string | null,
     message: null as string | null,
+    refundError: null as string | null,
+    refundMessage: null as string | null,
     brands: [] as { id: number; name: string }[],
     authors: [] as { id: number; name: string }[],
 
@@ -164,15 +167,44 @@ export const useAdminStore = defineStore("admin", {
         const data = await adminOrderService.cancelOrder(id)
         console.log("cancel data: ", data)
         //this.displayMessage("Order canceled and refunded successfully!")
-        if (this.order) {
-          this.order.status = data.status;
+        if (this.order && data.order) {
+          this.order = data.order
           this.displayMessage(data.detail)
         }       
-        return this.order?.status
+        return data.status
       } catch (err: any) {
         console.log("cancel err: ", err)
         this.displayError(err.response?.data?.detail)
       }
+    },
+
+    async refundSelected(order_id: number, payload: any) {
+      console.log("LOGGING PAYLOAD: ", payload)
+      try {
+        const data = await adminOrderService.cancelItems(order_id, payload)
+        if (this.order && data.order) {
+          this.order = data.order
+          this.displayMessage(data.detail)
+        }
+        console.log("refund items data: ", data)
+        return data.status
+      } catch (err: any) {
+        console.log("refund items error: ", err)
+        this.displayError(err.response?.data?.detail || err)
+      }
+      
+    },
+
+    async cancelItem(item_id: number, refund_qty: number) {
+      console.log("cancel item: ", item_id, refund_qty)
+      // try {
+      //   const data = await adminOrderService.cancelItem(item_id, refund_qty);
+      //   console.log("CANCEL ITEM DATA: ", data)
+      //   this.displayMessage = data.message
+      // }  catch (err:any) {
+      //   console.log("CANCEL ITEM ERR ", err)
+      //   this.displayError(err.response?.data?.detail)
+      // }
     },
 
     displayMessage(msg: string) {
@@ -183,6 +215,16 @@ export const useAdminStore = defineStore("admin", {
     displayError(msg: string) {
       this.error = msg;
       setTimeout(() => (this.error = null), 6000);
+    },
+
+    displayRefundMessage(msg: string) {
+      this.refundMessage = msg;
+      setTimeout(() => (this.refundMessage = null), 4000);
+    },
+
+    displayRefundError(msg: string) {
+      this.refundError = msg;
+      setTimeout(() => (this.refundError = null), 6000);
     },
   },
 });

@@ -28,6 +28,7 @@ class Order(models.Model):
         ("shipped", "Shipped"),
         ("cancelled", "Cancelled"),
         ("refunded", "Refunded"),
+        ("partially_refunded", "Partially Refunded"),
     ]
     shipping_option = models.ForeignKey(
         ShippingOption,
@@ -62,6 +63,7 @@ class Order(models.Model):
 
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
     total = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
+    total_refunded = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
 
     created_at = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(auto_now=True)
@@ -86,6 +88,7 @@ class OrderItem(models.Model):
     book = models.ForeignKey(Book, on_delete=models.PROTECT)
     quantity = models.PositiveIntegerField(default=1)
     unit_price = models.DecimalField(max_digits=12, decimal_places=2)
+    refunded_qty = models.PositiveIntegerField(default=0)
 
     @property
     def subtotal(self):

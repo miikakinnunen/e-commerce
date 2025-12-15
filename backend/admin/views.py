@@ -1,6 +1,6 @@
 from rest_framework import generics, permissions, filters
 from catalog.models import Category, Author, Brand, Book
-from orders.models import Order
+from orders.models import Order, OrderItem
 from django.db.models import Q
 from .serializers import (
     AdminCategorySerializer,
@@ -20,6 +20,10 @@ from django.db import transaction
 from orders.utils import send_order_cancellation_email
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from decimal import Decimal
+
+import logging
+logger = logging.getLogger(__name__)
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
 
@@ -139,33 +143,33 @@ class AdminOrderView(generics.RetrieveUpdateAPIView):
         if self.request.method in ["PUT", "PATCH"]:
             return AdminOrderUpdateSerializer
         return AdminOrderSerializer
-    
+
 
 class AdminOrderCancelView(APIView):
     permission_classes = [AdminBasePermission]
 
     def post(self, request, pk):
         order = None
-        
+
         try:
             order = Order.objects.get(pk=pk)
-                
+
         except Order.DoesNotExist:
             return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
-        
+
         with transaction.atomic():
             ALLOWED_STATUSES = ["pending", "paid", "shipped"]
-        
-            
+
+
             if order.status not in ALLOWED_STATUSES:
                 return Response(
-                    {"detail": f"Order cannot be cancelled at status '{order.status}'."},
+                    {"detail": f"Full Order cancellation and refund cannot be performed at status '{order.status}'."},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
             payment = getattr(order, "payment", None)
 
-            if order.status == "paid" and payment and payment.stripe_payment_intent:
+            if (order.status == "paid" or order.status == "shipped") and payment and payment.stripe_payment_intent:
                 try:
                     refund = stripe.Refund.create(
                         payment_intent=payment.stripe_payment_intent,
@@ -174,28 +178,34 @@ class AdminOrderCancelView(APIView):
 
                     order.status = "refunded"
                     payment.status = "refunded"
+                    order.total_refunded = order.total
                     payment.set_raw_response = refund
                     payment.save(update_fields=["status", "raw_response", "updated_at"])
-                    order.save(update_fields=["status", "updated_at"])
+                    order.save(update_fields=["status", "updated_at", "total_refunded"])
 
                     for item in order.items.select_related("book"):
-                        item.book.stock_quantity += item.quantity
-                        item.book.save(update_fields=["stock_quantity"])
+                        items_not_yet_refunded = item.quantity - item.refunded_qty
+
+                        if items_not_yet_refunded > 0:
+                            item.book.stock_quantity += items_not_yet_refunded
+                            item.refunded_qty = items_not_yet_refunded
+                            item.save(update_fields=["refunded_qty"])
+                            item.book.save(update_fields=["stock_quantity"])
 
                     #COMMENTED DURING DEV
                     send_order_cancellation_email(order)
-
+                    serializer = AdminOrderSerializer(order)
                     return Response(
                             {"detail": "Order refunded successfully.",
-                             "status": f"{order.status}"},
-                            status=status.HTTP_200_OK,
+                             "status": f"{order.status}",
+                            "order": serializer.data}, status=status.HTTP_200_OK
                         )
                 except stripe.errors.StripeError as e:
                     return Response(
                         {"detail": f"Stripe refund failed: {str(e)}"},
                         status=status.HTTP_400_BAD_REQUEST,
                     )
-                
+
             order.status = "cancelled"
             order.save(update_fields=["status", "updated_at"])
 
@@ -211,7 +221,109 @@ class AdminOrderCancelView(APIView):
             #COMMENTED DURING DEV
             send_order_cancellation_email(order)
 
+            serializer = AdminOrderSerializer(order)
             return Response({"detail": "Order cancelled successfully.",
-                             "status": f"{order.status}"}, status=status.HTTP_200_OK)
+                             "status": f"{order.status}",
+                             "order": serializer.data}, status=status.HTTP_200_OK)
+
+
+class AdminOrderCancelItemsView(APIView):
+    permission_classes = [AdminBasePermission]
+
+    def post(self, request, pk):
+        # 1. Fetch the order object
+        try:
+            order = Order.objects.get(pk=pk)
+        except Order.DoesNotExist:
+            return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        # 2. Access the payload (the list of dictionaries)
+        # The 'payload' is the second argument you passed, but on the backend,
+        # the *entire* request body is the payload. Assuming your service method
+        # sends the array as the top-level body:
+        refund_items = request.data  # This is the list of items to refund
+
+        if not isinstance(refund_items, list):
+            return Response({"detail": "Invalid data format. Expected a list."},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        with transaction.atomic():
+            ALLOWED_STATUSES = ["shipped", "partially_refunded"]
+
+
+            if order.status not in ALLOWED_STATUSES:
+                return Response(
+                    {"detail": f"Partial order refund cannot be performed at status '{order.status}'."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            total_refund_amount = 0
+
+            for item in refund_items:
+
+                item_id = item.get('id')
+                refund_qty = item.get('refund_qty')
+
+                if not item_id or not isinstance(refund_qty, int) or refund_qty <= 0:
+                    continue
+
+                try:
+                    order_item = order.items.select_related('book').get(id=item_id)
+                except OrderItem.DoesNotExist:
+                    continue
+
+                if (refund_qty + order_item.refunded_qty) > order_item.quantity:
+                    return Response({
+                        "detail": f"For item {item_id} attempt to refund {refund_qty} + existing {order_item.refunded_qty} already exceeds the ammount of total order ({order_item.quantity})."
+                    }, status=status.HTTP_400_BAD_REQUEST)
+
+                order_item.refunded_qty += refund_qty
+                order_item.save(update_fields=["refunded_qty"])
+
+                order_item.book.stock_quantity += refund_qty
+                order_item.book.save(update_fields=["stock_quantity"])
+
+                total_refund_amount += order_item.unit_price * refund_qty
+
+            payment = getattr(order, "payment", None)
+
+            if payment and payment.stripe_payment_intent and ((total_refund_amount + order.shipping_option.price) <= order.total):
+
+                amount_cents = int((total_refund_amount * Decimal("100")).quantize(Decimal("1")))
+
+                try:
+                    refund = stripe.Refund.create(
+                        payment_intent=payment.stripe_payment_intent,
+                        reason="requested_by_customer",
+                        amount=amount_cents
+                    )
+
+                    # if (total_refund_amount < order.total):
+                    #     order.status = "partially_refunded"
+                    #     payment.status = "partially_refunded"
+                    # elif (total_refund_amount == order.total):
+                    #     order.status = "refunded"
+                    #     payment.status = "refunded"
+
+                    order.status = "partially_refunded"
+                    payment.status = "partially_refunded"
+                    order.total_refunded += total_refund_amount
+                    payment.set_raw_response = refund
+                    payment.save(update_fields=["status", "raw_response", "updated_at"])
+                    order.save(update_fields=["status", "total_refunded", "updated_at"])
+                    serializer = AdminOrderSerializer(order)
+                    return Response(
+                        {"detail": "Items refunded successfully.",
+                         "status": f"{order.status}",
+                         "order": serializer.data}, status=status.HTTP_200_OK
+                    )
+                except stripe.errors.StripeError as e:
+                    return Response(
+                        {"detail": f"Stripe refund failed: {str(e)}"},
+                        status=status.HTTP_400_BAD_REQUEST
+                    )
+
+
+
 
 

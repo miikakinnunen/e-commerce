@@ -65,6 +65,7 @@ export interface OrderedItem {
   unit_price: string;
   book_image: string | null;
   subtotal: number;
+  refunded_qty: number;
 }
 
 export interface ShippingOption {
@@ -83,6 +84,7 @@ export interface AdminOrder {
   status: string; 
   created_at: string;
   total: string;
+  total_refunded: string;
   shipping_option: ShippingOption;
   items: OrderedItem[];
   tracking_number: string | null;
@@ -98,6 +100,15 @@ export interface AdminOrder {
 export interface AdminOrderUpdatePayload {
   status: string;
   tracking_number: string | null;
+}
+
+export interface ItemsToRefund {
+  id: number;
+  refund_qty: number;
+}
+
+export interface RefundItemsPayload {
+  refund_items: ItemsToRefund[];
 }
 
 export const adminCategoryService = {
@@ -162,5 +173,11 @@ export const adminOrderService = {
     const res = await api.post(`/admin/orders/${id}/cancel/`);
     return res.data
   },
+
+  async cancelItems(id: number, payload: any) {
+    const res = await api.post(`/admin/orders/${id}/cancel-items/`, payload);
+    return res.data
+    
+  }
 }
 
