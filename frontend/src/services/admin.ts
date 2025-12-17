@@ -97,6 +97,7 @@ export interface AdminOrder {
   }
 }
 
+
 export interface AdminOrderUpdatePayload {
   status: string;
   tracking_number: string | null;
@@ -110,6 +111,41 @@ export interface ItemsToRefund {
 export interface RefundItemsPayload {
   refund_items: ItemsToRefund[];
 }
+
+export interface UserAddress {
+  id: number;
+  address_line1?: string;
+  address_line2?: string;
+  city?: string;
+  postal_code?: string;
+  country?: string;
+  phone_number?: string;
+  is_default: boolean;
+}
+
+export interface AdminUserDetails {
+  id: number;
+  email: string;
+  first_name?: string;
+  last_name?: string;
+  is_2fa_enabled: boolean;
+  is_staff: boolean;
+  date_joined: string;
+  addresses?: UserAddress[];
+}
+
+export const adminUserService = {
+  async fetchUser(params?: { q?: string} ): Promise<AdminUserDetails[]> {
+    const res = await api.get(`/admin/users/`, { params });
+    console.log("res ", res)
+    return res.data
+  },
+
+  async updateUserRole(user_id: number, payload: { is_staff: boolean }) {
+  await api.patch(`/admin/users/${user_id}/`, payload);
+},
+
+ }
 
 export const adminCategoryService = {
   async fetchAll(): Promise<AdminCategory[]> {

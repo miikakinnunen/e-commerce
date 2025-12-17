@@ -5,6 +5,7 @@ from .views import (
     AdminBrandListCreateView, AdminBrandDetailView,
     AdminBookListCreateView, AdminBookDetailView,
     AdminOrderView, AdminOrderCancelView, AdminOrderCancelItemsView,
+    AdminUserListView, AdminUserDetailView
 )
 
 urlpatterns = [
@@ -23,4 +24,8 @@ urlpatterns = [
     path("orders/<int:pk>/", AdminOrderView.as_view()),
     path("orders/<int:pk>/cancel/", AdminOrderCancelView.as_view()),
     path("orders/<int:pk>/cancel-items/", AdminOrderCancelItemsView.as_view()),
+
+    path("users/", AdminUserListView.as_view()),
+    path("users/<int:pk>/", AdminUserDetailView.as_view()),
+    
 ]

@@ -1,6 +1,7 @@
 from rest_framework import generics, permissions, filters
 from catalog.models import Category, Author, Brand, Book
 from orders.models import Order, OrderItem
+from users.models import User, UserAddress
 from django.db.models import Q
 from .serializers import (
     AdminCategorySerializer,
@@ -10,6 +11,8 @@ from .serializers import (
     AdminBookCreateUpdateSerializer,
     AdminOrderSerializer,
     AdminOrderUpdateSerializer,
+    AdminUserSerializer,
+    AdminUserAddressSerializer,
 )
 
 import stripe
@@ -90,7 +93,7 @@ class AdminBrandDetailView(generics.RetrieveUpdateDestroyAPIView):
 class AdminBookListCreateView(generics.ListCreateAPIView):
     pagination_class = None
     permission_classes = [AdminBasePermission]
-    queryset = Book.objects.all().order_by("title")
+    #queryset = Book.objects.all().order_by("title")
 
     filter_backends = [filters.SearchFilter]
 
@@ -322,8 +325,68 @@ class AdminOrderCancelItemsView(APIView):
                         {"detail": f"Stripe refund failed: {str(e)}"},
                         status=status.HTTP_400_BAD_REQUEST
                     )
+                
 
+class AdminUserListView(generics.ListAPIView):
+    pagination_class = None
+    permission_classes = [AdminBasePermission]
+    serializer_class = AdminUserSerializer
+    #queryset = User.objects.all().order_by("is_staff")
 
+    filter_backends = [filters.SearchFilter]
+
+    search_fields = [
+        "email",
+        "is_staff"
+    ]
+    
+    def get_queryset(self):
+        qs = User.objects.all()
+        q = self.request.query_params.get("q")
+
+        if q and q.lower() == "admins":
+            qs = qs.prefetch_related('addresses').filter(is_staff=True)
+
+        elif q:
+            qs = qs.prefetch_related('addresses').filter(email=q)
+
+      
+        return qs
+    
+
+class AdminUserDetailView(generics.RetrieveUpdateAPIView):
+    queryset = User.objects.all()
+    serializer_class = AdminUserSerializer
+    permission_classes = [AdminBasePermission]
+
+    def update(self, request, *args, **kwargs):
+        target_user = self.get_object()
+        acting_user = request.user
+
+        new_is_staff = request.data.get("is_staff")
+
+        # Prevent admin from changing their own role
+        if (
+            target_user.id == acting_user.id
+            and "is_staff" in request.data
+            and request.data["is_staff"] != target_user.is_staff
+        ):
+            return Response(
+                {"detail": "You cannot change your own admin role."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        
+        if new_is_staff is True and not target_user.is_staff:
+            if not target_user.is_2fa_enabled:
+                return Response(
+                    {"detail": "User must enable 2FA before being assigned an admin role."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+        return super().update(request, *args, **kwargs)
+
+        
+    
 
 
 

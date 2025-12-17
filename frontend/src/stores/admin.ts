@@ -1,7 +1,7 @@
 // src/stores/admin.ts
 import { defineStore } from "pinia";
-import { adminCategoryService, adminBookService, adminOrderService } from "../services/admin";
-import type { AdminCategory, AdminCategoryPayload, AdminBook, AdminBookPayload, AdminOrderUpdatePayload, AdminOrder } from "../services/admin";
+import { adminCategoryService, adminBookService, adminOrderService, adminUserService } from "../services/admin";
+import type { AdminCategory, AdminCategoryPayload, AdminBook, AdminBookPayload, AdminOrderUpdatePayload, AdminOrder, AdminUserDetails } from "../services/admin";
 import api from "../services/api"
 import { ref } from "vue";
 
@@ -19,6 +19,8 @@ export const useAdminStore = defineStore("admin", {
     books: [] as AdminBook[],
     booksLoading: false,
     booksError: null as string | null,
+
+    users: [] as AdminUserDetails[],
 
     booksPage: 1,
     booksTotalPages: 1,
@@ -99,7 +101,7 @@ export const useAdminStore = defineStore("admin", {
       this.brands = res.data;
     },
 
-      async fetchBooks() {
+    async fetchBooks() {
       this.booksLoading = true;
 
       try {
@@ -109,10 +111,41 @@ export const useAdminStore = defineStore("admin", {
         });
         this.books = data;
         this.booksTotalPages = data.total_pages;
-        console.log("fetch resulst: ", data)
+        console.log("fetch  BOOK results: ", data)
       } finally {
         this.booksLoading = false;
       }
+    },
+
+    async fetchUsers() {
+      console.log("trying")
+      try {
+        const data = await adminUserService.fetchUser({
+          q: this.searchQuery,
+        });
+        this.users = data;
+        console.log("user fetch results: ", data)
+      } catch (err: any) {
+        console.log("user fetch error: ", err)
+        this.displayError(err.response?.data?.detail || err.response?.data || "Error while fetching user")
+      }
+    },
+
+    async updateUserRole(user_id: number, payload: { is_staff: boolean }) {
+      try {
+        const data = await adminUserService.updateUserRole(user_id, payload)
+        console.log("user update data: ", data)
+        this.displayMessage("Role updated successfully!");
+        return data
+      } catch (err: any) {
+        console.log("user update err: ", err)
+        this.displayError(err.response?.data?.detail)
+        throw err
+      }
+    },
+
+    async deleteUser(id: number) {
+      console.log("delete user id: ", id)
     },
 
     async fetchOrder(id: number) {

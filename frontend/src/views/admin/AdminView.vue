@@ -58,7 +58,8 @@
                         hover:bg-indigo-200 
                         hover:text-indigo-700 
                         transition duration-150
-                    ">
+                    "
+                    @click="users">
                         Users
                     </button>
         
@@ -103,5 +104,9 @@ function mainPage() {
 
 function orders() {
   router.push("/admin/orders")
+}
+
+function users() {
+  router.push("/admin/users")
 }
 </script>

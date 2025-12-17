@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from catalog.models import Category, Author, Brand, Book, BookAuthor
 from orders.models import Order, OrderItem, ShippingOption
-from users.models import UserAddress
+from users.models import UserAddress, User
 from users.serializers import UserAddressSerializer
 from django.db import transaction
 
@@ -179,6 +179,35 @@ class AdminOrderUpdateSerializer(serializers.ModelSerializer):
             instance.save()
 
             return instance
-                    
+        
+
+class AdminUserAddressSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = UserAddress
+        fields = "__all__"
+        read_only_fields = ["user"]
+
+class AdminUserSerializer(serializers.ModelSerializer):
+    # This links the 'addresses' related_name from your model to this serializer
+    addresses = AdminUserAddressSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = User
+        fields = (
+            "id", 
+            "email", 
+            "first_name", 
+            "last_name", 
+            "is_staff", 
+            "is_2fa_enabled", 
+            "date_joined",
+            "addresses"  # Include the nested field here
+        )
+    
+    def get_addresses(self, instance):
+        # Sorts by is_default (True first), then by ID
+        queryset = instance.addresses.all().order_by('-is_default', 'id')
+        return AdminUserAddressSerializer(queryset, many=True).data
 
 

@@ -259,6 +259,12 @@ class Disable2FAView(APIView):
     def post(self, request):
         user = request.user
 
+        if user.is_staff:
+            return Response({
+                "message": "Admins cannot turn off 2FA",
+                "twofaenabled": True,
+            }, status=status.HTTP_400_BAD_REQUEST)
+
         if not user.is_2fa_enabled and not user.otp_secret:
             return Response({
                 "message": "2FA is already disabled",
