@@ -14,6 +14,8 @@ import AdminCategories from "../views/admin/AdminCategories.vue";
 import AdminBooks from "../views/admin/AdminBooks.vue";
 import AdminOrders from "../views/admin/AdminOrders.vue";
 import AdminUsers from "../views/admin/AdminUsers.vue";
+import AdminShippingOptions from "../views/admin/AdminShippingOptions.vue";
+
 
 
 const routes = [
@@ -34,6 +36,7 @@ const routes = [
   { path: "/admin/orders", name: "AdminOrders", component: AdminOrders },
   { path: "/admin/users", name: "AdminUsers", component: AdminUsers },
   { path: "/admin/orders", name: "AdminOrders", component: AdminOrders },
+  { path: "/admin/shipping-options", name: "AdminShippingOptions", component: AdminShippingOptions },
 
 ];
 

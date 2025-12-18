@@ -78,6 +78,21 @@
                         Orders
                     </button>
 
+        <button class="
+                        bg-gray-100 
+                        py-2 px-4 
+                        rounded-lg 
+                        text-gray-700 
+                        font-medium 
+                        text-center 
+                        hover:bg-indigo-200
+                        hover:text-indigo-700 
+                        transition duration-150
+                    "
+                    @click="shippingOptions">
+                        Shipping Options
+                    </button>
+
       </div>
     </div>
 
@@ -108,5 +123,9 @@ function orders() {
 
 function users() {
   router.push("/admin/users")
+}
+
+function shippingOptions() {
+  router.push("/admin/shipping-options")
 }
 </script>

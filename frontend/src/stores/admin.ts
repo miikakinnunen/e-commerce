@@ -1,9 +1,10 @@
 // src/stores/admin.ts
 import { defineStore } from "pinia";
-import { adminCategoryService, adminBookService, adminOrderService, adminUserService } from "../services/admin";
-import type { AdminCategory, AdminCategoryPayload, AdminBook, AdminBookPayload, AdminOrderUpdatePayload, AdminOrder, AdminUserDetails } from "../services/admin";
+import { adminCategoryService, adminBookService, adminOrderService, adminUserService, adminShippingService } from "../services/admin";
+import type { AdminCategory, AdminCategoryPayload, AdminBook, AdminBookPayload, AdminOrderUpdatePayload, AdminOrder, AdminUserDetails, ShippingOption, AdminShippingOptionPayload } from "../services/admin";
 import api from "../services/api"
 import { ref } from "vue";
+
 
 export const useAdminStore = defineStore("admin", {
   state: () => ({
@@ -21,6 +22,8 @@ export const useAdminStore = defineStore("admin", {
     booksError: null as string | null,
 
     users: [] as AdminUserDetails[],
+
+    shippingOptions: [] as ShippingOption[],
 
     booksPage: 1,
     booksTotalPages: 1,
@@ -238,6 +241,51 @@ export const useAdminStore = defineStore("admin", {
       //   console.log("CANCEL ITEM ERR ", err)
       //   this.displayError(err.response?.data?.detail)
       // }
+    },
+
+    async fetchShippingOptions() {
+      this.error = ""
+      try {
+        this.shippingOptions = await adminShippingService.fetchShippingOptions();
+        console.log("Shipping data: ", this.shippingOptions)
+      } catch (err: any) {
+        console.log("Shipping err: ", err)
+        this.displayError(err.response?.data?.details || err.response?.data)
+      }
+    },
+
+    async deleteShippingOption(id: number) {
+      try {
+        await adminShippingService.deleteShippingOption(id);
+        this.displayMessage("Shipping option removed successfully!")
+      } catch (err:any) {
+        this.displayError(err.response?.data?.detail || err.response?.data)
+      }
+    },
+
+    async createShippingOption(payload: { name:string, description:string, price:number, estimated_days:number }) {
+      this.error = ""
+      this.message = ""
+      try {
+        adminShippingService.createShippingOption(payload as AdminShippingOptionPayload);
+        this.displayMessage("Shipping option added successfully!")
+      } catch (err:any) {
+        this.displayError(err.response?.data?.details || err.response?.data)
+      }
+    },
+
+    async updateShippingOption(id:number, payload: { name:string, description:string, price:number, estimated_days:number }) {
+      this.error = ""
+      this.message = ""
+      try {
+        await adminShippingService.updateShippingOption(id, payload as AdminShippingOptionPayload);
+        this.displayMessage("Shipping option updated successfully!")
+        
+        return payload
+      } catch (err:any) {
+        console.log(err)
+        this.displayError(err.response?.data?.details || err.response?.data)
+      }
     },
 
     displayMessage(msg: string) {

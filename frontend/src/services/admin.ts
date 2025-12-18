@@ -71,8 +71,15 @@ export interface OrderedItem {
 export interface ShippingOption {
   id: number;
   name: string;
-  description: string;
+  description?: string;
   price: string;
+  estimated_days: number;
+}
+
+export interface AdminShippingOptionPayload {
+  name: string;
+  description?: string;
+  price: number;
   estimated_days: number;
 }
 
@@ -217,3 +224,23 @@ export const adminOrderService = {
   }
 }
 
+export const adminShippingService = {
+  async fetchShippingOptions(): Promise<ShippingOption[]> {
+    const res = await api.get(`/admin/shipping-options/`);
+    return res.data
+  },
+
+  async createShippingOption(payload: AdminShippingOptionPayload) {
+    const res = await api.post(`/admin/shipping-options/`, payload);
+    return res.data
+  },
+
+  async updateShippingOption(id:number, payload: AdminShippingOptionPayload) {
+    const res = await api.put(`/admin/shipping-options/${id}/`, payload)
+    return res.data
+  },
+
+  async deleteShippingOption(id:number) {
+    await api.delete(`/admin/shipping-options/${id}/`);
+  }
+}

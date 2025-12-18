@@ -1,6 +1,6 @@
 from rest_framework import generics, permissions, filters
 from catalog.models import Category, Author, Brand, Book
-from orders.models import Order, OrderItem
+from orders.models import Order, OrderItem, ShippingOption
 from users.models import User, UserAddress
 from django.db.models import Q
 from .serializers import (
@@ -13,6 +13,7 @@ from .serializers import (
     AdminOrderUpdateSerializer,
     AdminUserSerializer,
     AdminUserAddressSerializer,
+    AdminShippingOptionSerializer,
 )
 
 import stripe
@@ -36,9 +37,7 @@ class AdminBasePermission(permissions.IsAdminUser):
     pass
 
 
-# -----------------------------
 # CATEGORY CRUD
-# -----------------------------
 class AdminCategoryListCreateView(generics.ListCreateAPIView):
     pagination_class = None
     queryset = Category.objects.all().order_by("name")
@@ -53,9 +52,21 @@ class AdminCategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [AdminBasePermission]
 
 
-# -----------------------------
+# SHIPPING OPTIONS CRUD
+class AdminShippingListCreateView(generics.ListCreateAPIView):
+    pagination_class = None
+    queryset = ShippingOption.objects.all().order_by("price")
+    serializer_class = AdminShippingOptionSerializer
+    permission_classes = [AdminBasePermission]
+
+class AdminShippingOptionDetailView(generics.RetrieveUpdateDestroyAPIView):
+    pagination_class = None
+    queryset = ShippingOption.objects.all()
+    serializer_class = AdminShippingOptionSerializer
+    permission_classes = [AdminBasePermission]
+
+
 # AUTHOR CRUD
-# -----------------------------
 class AdminAuthorListCreateView(generics.ListCreateAPIView):
     pagination_class = None
     queryset = Author.objects.all().order_by("name")
@@ -70,9 +81,7 @@ class AdminAuthorDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [AdminBasePermission]
 
 
-# -----------------------------
 # BRAND CRUD
-# -----------------------------
 class AdminBrandListCreateView(generics.ListCreateAPIView):
     pagination_class = None
     queryset = Brand.objects.all().order_by("name")
@@ -87,9 +96,7 @@ class AdminBrandDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [AdminBasePermission]
 
 
-# -----------------------------
 # BOOK CRUD
-# -----------------------------
 class AdminBookListCreateView(generics.ListCreateAPIView):
     pagination_class = None
     permission_classes = [AdminBasePermission]

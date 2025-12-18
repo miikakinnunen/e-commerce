@@ -14,7 +14,7 @@
 
     <!-- Add Category Form -->
     <div class="mb-6 p-4 border rounded-lg bg-gray-50">
-      <h3 class="text-lg font-medium mb-2">Add New Category</h3>
+      <h3 class="text-lg font-semibold mb-2">Add New Category</h3>
 
       <div class="space-y-3">
         <input
@@ -45,7 +45,7 @@
 
     <!-- Category List -->
     <div v-else>
-      <h3 class="text-lg font-medium mb-4">Existing Categories</h3>
+      <h3 class="text-lg font-semibold mb-4">Existing Categories</h3>
 
       <div
         v-for="cat in store.categories"

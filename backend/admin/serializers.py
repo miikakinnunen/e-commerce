@@ -12,6 +12,10 @@ class AdminCategorySerializer(serializers.ModelSerializer):
         model = Category
         fields = ["id", "name", "description"]
 
+class AdminShippingOptionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ShippingOption
+        fields = ["id", "name", "description", "price", "estimated_days"]
 
 class AdminAuthorSerializer(serializers.ModelSerializer):
     class Meta:
