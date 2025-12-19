@@ -273,9 +273,9 @@ onMounted(async () => {
   await Promise.all([
     admin.books = [],
     admin.searchQuery = "",
-    admin.fetchCategories(),
-    admin.fetchAuthors(),
-    admin.fetchBrands(),
+    // admin.fetchCategories(),
+    // admin.fetchAuthors(),
+    // admin.fetchBrands(),
     //admin.fetchBooks(),
   ]);
     
@@ -353,7 +353,12 @@ async function remove(id: number) {
   }
 }
 
-function addNew() {
+async function addNew() {
+  await Promise.all([
+    admin.fetchCategories(),
+    admin.fetchAuthors(),
+    admin.fetchBrands(),
+  ]);
   expanded.value = -1; // special ID for new book
   form.value = {
     title: "",
@@ -379,6 +384,14 @@ function goBack() {
 
 let timer: any;
 function onSearch() {
+  if (search.value.length === 0) {
+    admin.books = []
+    return
+  }
+  const val = search.value.trim();
+  const isNumeric = /^\d+$/.test(val);
+
+  if (!isNumeric && val.length < 4) return;
   clearTimeout(timer);
   timer = setTimeout(() => {
     admin.searchQuery = search.value;

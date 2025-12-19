@@ -199,6 +199,14 @@ function goBack() {
 
 let timer: any;
 function onSearch() {
+  if (search.value.length === 0) {
+    admin.users = []
+    return
+  }
+  const val = search.value.trim();
+  const isNumeric = /^\d+$/.test(val);
+
+  if (!isNumeric && val.length < 4) return;
   clearTimeout(timer);
   timer = setTimeout(() => {
     admin.searchQuery = search.value;

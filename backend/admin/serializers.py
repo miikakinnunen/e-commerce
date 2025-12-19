@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from catalog.models import Category, Author, Brand, Book, BookAuthor
+from catalog.models import Category, Author, Brand, Book, BookAuthor, Review, ReviewVote
 from orders.models import Order, OrderItem, ShippingOption
 from users.models import UserAddress, User
 from users.serializers import UserAddressSerializer
@@ -213,5 +213,21 @@ class AdminUserSerializer(serializers.ModelSerializer):
         # Sorts by is_default (True first), then by ID
         queryset = instance.addresses.all().order_by('-is_default', 'id')
         return AdminUserAddressSerializer(queryset, many=True).data
+    
+class AdminReviewSerializer(serializers.ModelSerializer):
+    #user = serializers.StringRelatedField(read_only=True) # returns __self__
+    user = serializers.CharField(source='user.id', read_only=True)
+
+    class Meta:
+        model = Review
+        fields = [
+            "id",
+            "user",
+            "text_review",
+            "rating",
+            "helpful_count",
+            "not_helpful_count",
+            "created_at",
+        ]
 
 

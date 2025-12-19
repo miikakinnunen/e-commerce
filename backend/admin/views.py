@@ -1,5 +1,5 @@
 from rest_framework import generics, permissions, filters
-from catalog.models import Category, Author, Brand, Book
+from catalog.models import Category, Author, Brand, Book, Review
 from orders.models import Order, OrderItem, ShippingOption
 from users.models import User, UserAddress
 from django.db.models import Q
@@ -14,6 +14,7 @@ from .serializers import (
     AdminUserSerializer,
     AdminUserAddressSerializer,
     AdminShippingOptionSerializer,
+    AdminReviewSerializer,
 )
 
 import stripe
@@ -51,6 +52,12 @@ class AdminCategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = AdminCategorySerializer
     permission_classes = [AdminBasePermission]
 
+# REVIEW CRUD
+class AdminReviewListView(generics.ListAPIView):
+    pagination_class = None
+    queryset = Review.objects.all().order_by("created_at")
+    serializer_class = AdminReviewSerializer
+    permission_classes = [AdminBasePermission]
 
 # SHIPPING OPTIONS CRUD
 class AdminShippingListCreateView(generics.ListCreateAPIView):
@@ -102,30 +109,36 @@ class AdminBookListCreateView(generics.ListCreateAPIView):
     permission_classes = [AdminBasePermission]
     #queryset = Book.objects.all().order_by("title")
 
-    filter_backends = [filters.SearchFilter]
+    # filter_backends = [filters.SearchFilter]
 
-    # fields to search through
-    search_fields = [
-        "title",
-        "isbn",
-        "authors__name",
-        "brand__name",
-        "category__name",
-        "id"
-    ]
+    # # fields to search through
+    # search_fields = [
+    #     "title",
+    #     "isbn",
+    #     "authors__name",
+    #     "brand__name",
+    #     "category__name",
+    #     "id"
+    # ]
 
     def get_queryset(self):
         qs = Book.objects.all()
-        q = self.request.query_params.get("q")
+        q = self.request.query_params.get("q", "").strip()
 
         if q:
-            qs = qs.filter(
-                Q(title__icontains=q) |
-                Q(isbn__iexact=q) |
-                Q(id__iexact=q)
-            )
+            if q.isdigit():
+                qs = qs.filter(
+                    Q(id=q) | 
+                    Q(isbn=q)
+                )
+            
+            else:
+                qs = qs.filter(
+                    Q(title__icontains=q) | 
+                    Q(isbn__iexact=q)
+                )
 
-        return qs
+        return qs.order_by("title")
 
     def get_serializer_class(self):
         if self.request.method == "POST":
@@ -335,33 +348,28 @@ class AdminOrderCancelItemsView(APIView):
                 
 
 class AdminUserListView(generics.ListAPIView):
-    pagination_class = None
-    permission_classes = [AdminBasePermission]
     serializer_class = AdminUserSerializer
-    #queryset = User.objects.all().order_by("is_staff")
+    permission_classes = [AdminBasePermission]
+    pagination_class = None # Or your specific class
 
-    filter_backends = [filters.SearchFilter]
-
-    search_fields = [
-        "email",
-        "is_staff"
-    ]
-    
     def get_queryset(self):
         qs = User.objects.all()
-        q = self.request.query_params.get("q")
+        q = self.request.query_params.get("q", "").strip()
 
-        if q and q.lower() == "admins":
-            qs = qs.prefetch_related('addresses').filter(is_staff=True)
+        if q:
+            if q.lower() == "admins":
+                qs = qs.filter(is_staff=True)
+            
+            elif q.isdigit():
+                qs = qs.filter(Q(id=q) | Q(email__iexact=q))
+            
+            else:
+                qs = qs.filter(email__icontains=q)
 
-        elif q:
-            qs = qs.prefetch_related('addresses').filter(email=q)
-
-      
-        return qs
+        return qs.prefetch_related('addresses').order_by("-date_joined")
     
 
-class AdminUserDetailView(generics.RetrieveUpdateAPIView):
+class AdminUserDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = User.objects.all()
     serializer_class = AdminUserSerializer
     permission_classes = [AdminBasePermission]
@@ -391,6 +399,20 @@ class AdminUserDetailView(generics.RetrieveUpdateAPIView):
                 )
 
         return super().update(request, *args, **kwargs)
+    
+    def destroy(self, request, *args, **kwargs):
+        target_user = self.get_object()
+        acting_user = request.user
+
+        if (target_user.id == acting_user.id) or target_user.is_staff:
+            return Response(
+                {"detail": "Cannot delete admin role users."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        return super().destroy(request, *args, **kwargs)
+    
+
 
         
     

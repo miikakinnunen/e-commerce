@@ -148,7 +148,12 @@ export const useAdminStore = defineStore("admin", {
     },
 
     async deleteUser(id: number) {
-      console.log("delete user id: ", id)
+      try {
+        await adminUserService.deleteUser(id);
+        this.displayMessage("User deleted successfully!")
+      } catch (err:any) {
+        this.displayError(err.response?.data?.details || err.response?.data)
+      }
     },
 
     async fetchOrder(id: number) {

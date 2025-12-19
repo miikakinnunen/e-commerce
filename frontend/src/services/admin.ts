@@ -152,6 +152,10 @@ export const adminUserService = {
   await api.patch(`/admin/users/${user_id}/`, payload);
 },
 
+async deleteUser(user_id: number) {
+  await api.delete(`/admin/users/${user_id}/`);
+},
+
  }
 
 export const adminCategoryService = {
