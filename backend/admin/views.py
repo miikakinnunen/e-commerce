@@ -15,6 +15,7 @@ from .serializers import (
     AdminUserAddressSerializer,
     AdminShippingOptionSerializer,
     AdminReviewSerializer,
+    AdminReviewUpdateSerializer,
 )
 
 import stripe
@@ -52,12 +53,37 @@ class AdminCategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = AdminCategorySerializer
     permission_classes = [AdminBasePermission]
 
+
 # REVIEW CRUD
 class AdminReviewListView(generics.ListAPIView):
     pagination_class = None
-    queryset = Review.objects.all().order_by("created_at")
+    queryset = Review.objects.filter(approved=False).order_by("created_at")
     serializer_class = AdminReviewSerializer
     permission_classes = [AdminBasePermission]
+
+
+class AdminReviewUpdateDestroyView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Review.objects.all()
+    serializer_class = AdminReviewUpdateSerializer
+    permission_classes = [AdminBasePermission]
+
+    def update(self, request, *args, **kwargs):
+        review = self.get_object()
+
+        if not review:
+            return Response(
+                {"detail": "Could not find review object."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        elif review.approved:
+            return Response(
+                {"detail": "Review already approved."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        
+        return super().update(request, *args, **kwargs)
+            
+
 
 # SHIPPING OPTIONS CRUD
 class AdminShippingListCreateView(generics.ListCreateAPIView):

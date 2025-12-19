@@ -217,6 +217,7 @@ class AdminUserSerializer(serializers.ModelSerializer):
 class AdminReviewSerializer(serializers.ModelSerializer):
     #user = serializers.StringRelatedField(read_only=True) # returns __self__
     user = serializers.CharField(source='user.id', read_only=True)
+    book = serializers.CharField(source='book.title', read_only=True)
 
     class Meta:
         model = Review
@@ -228,6 +229,14 @@ class AdminReviewSerializer(serializers.ModelSerializer):
             "helpful_count",
             "not_helpful_count",
             "created_at",
+            "book",
+            "approved"
         ]
+
+class AdminReviewUpdateSerializer(serializers.ModelSerializer):
+    
+    class Meta:
+        model = Review
+        fields = ["approved"]
 
 

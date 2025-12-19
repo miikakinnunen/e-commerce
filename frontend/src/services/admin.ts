@@ -141,6 +141,18 @@ export interface AdminUserDetails {
   addresses?: UserAddress[];
 }
 
+export interface AdminReview {
+  id: number;
+  book: number;
+  user: number;
+  text_review: string;
+  rating: number;
+  helpful_count: number;
+  not_helpful_count: number;
+  created_at: string;
+  approved: boolean;
+}
+
 export const adminUserService = {
   async fetchUser(params?: { q?: string} ): Promise<AdminUserDetails[]> {
     const res = await api.get(`/admin/users/`, { params });
@@ -246,5 +258,24 @@ export const adminShippingService = {
 
   async deleteShippingOption(id:number) {
     await api.delete(`/admin/shipping-options/${id}/`);
+  }
+}
+
+export const adminReviewService = {
+  async fetchReviews(): Promise<AdminReview[]> {
+    const res = await api.get(`/admin/reviews/`)
+    return res.data
+  },
+
+  async approveReview(review_id: number) {
+    const payload = {
+      approved: true
+    }
+    const res = await api.put(`/admin/reviews/${review_id}/`, payload);
+    return res.data
+  },
+
+  async removeReview(review_id: number) {
+    await api.delete(`/admin/reviews/${review_id}/`);
   }
 }

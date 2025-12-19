@@ -1,9 +1,10 @@
 // src/stores/admin.ts
 import { defineStore } from "pinia";
-import { adminCategoryService, adminBookService, adminOrderService, adminUserService, adminShippingService } from "../services/admin";
-import type { AdminCategory, AdminCategoryPayload, AdminBook, AdminBookPayload, AdminOrderUpdatePayload, AdminOrder, AdminUserDetails, ShippingOption, AdminShippingOptionPayload } from "../services/admin";
+import { adminCategoryService, adminBookService, adminOrderService, adminUserService, adminShippingService, adminReviewService } from "../services/admin";
+import type { AdminCategory, AdminCategoryPayload, AdminBook, AdminBookPayload, AdminOrderUpdatePayload, AdminOrder, AdminUserDetails, ShippingOption, AdminShippingOptionPayload, AdminReview } from "../services/admin";
 import api from "../services/api"
 import { ref } from "vue";
+
 
 
 export const useAdminStore = defineStore("admin", {
@@ -24,6 +25,9 @@ export const useAdminStore = defineStore("admin", {
     users: [] as AdminUserDetails[],
 
     shippingOptions: [] as ShippingOption[],
+
+    reviews: [] as AdminReview[],
+    processingReview: null as number | null,
 
     booksPage: 1,
     booksTotalPages: 1,
@@ -290,6 +294,45 @@ export const useAdminStore = defineStore("admin", {
       } catch (err:any) {
         console.log(err)
         this.displayError(err.response?.data?.details || err.response?.data)
+      }
+    },
+
+    async fetchReviews() {
+      this.loading = true
+      try {
+        this.reviews = await adminReviewService.fetchReviews()
+        console.log("admin review results: ", this.reviews)
+      } catch (err : any) {
+        console.log("admin review err: ", err)
+        this.displayError(err.response?.data?.detail || err.response?.data)
+      } finally {
+        this.loading = false
+      }
+    },
+
+    async approveReview(review_id: number) {
+      this.processingReview = review_id
+      try {
+
+        const data = await adminReviewService.approveReview(review_id)
+        const review = this.reviews.find(r => r.id === review_id);
+        if (review) review.approved = true;
+        console.log("approve review data: ", data)
+        this.displayMessage(`Review #${review_id} approved.`)
+      } catch (err : any) {
+        this.displayError(err.response?.data?.detail || err.response?.data)
+      } finally {
+        this.processingReview = null
+      }
+    },
+
+    async removeReview(review_id: number) {
+      try {
+        await adminReviewService.removeReview(review_id)
+        this.displayMessage(`Review #${review_id} removed.`)
+        this.reviews = this.reviews.filter(r => r.id !== review_id);
+      } catch (err : any) {
+        this.displayError(err.response?.data?.detail || err.response?.data)
       }
     },
 
