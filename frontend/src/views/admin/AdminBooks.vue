@@ -18,7 +18,7 @@
     </div>
 
     <!-- New Book Form -->
-    <div v-if="expanded === -1" class="border rounded bg-white shadow mb-4 p-4">
+    <div v-if="expanded === -1" class="border rounded bg-gray-100 shadow mb-4 px-4 py-8">
       <h2 class="font-semibold mb-2">New Book</h2>
 
       <!-- TITLE -->
@@ -44,6 +44,17 @@
           <label class="block mb-1 font-medium text-sm">Stock</label>
           <input type="number" v-model.number="form.stock_quantity" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
         </div>
+      </div>
+
+      <!-- IMAGE UPLOAD -->
+      <div>
+        <label class="block mb-1 font-medium text-sm">Book Image</label>
+        <input
+          type="file"
+          accept="image/*"
+          @change="onImageSelect"
+          class="w-full p-2 border border-gray-300 rounded bg-white text-sm"
+        />
       </div>
 
       <!-- IMAGE -->
@@ -81,7 +92,7 @@
       <!-- CATEGORY -->
       <div>
         <label class="block mb-1 font-medium text-sm">Category</label>
-        <select v-model="form.category" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input">
+        <select v-model="form.category" class="w-1/3 p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input">
           <option v-for="c in admin.categories" :value="c.id">
             {{ c.name }}
           </option>
@@ -91,23 +102,41 @@
       <!-- BRAND -->
       <div>
         <label class="block mb-1 font-medium text-sm">Brand / Publisher</label>
-        <select v-model="form.brand" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input">
-          <option value="">No Brand</option>
+
+        <select v-model="form.brand" class="input mb-2">
+          <option value="">Select existing brand</option>
           <option v-for="b in admin.brands" :value="b.id">
             {{ b.name }}
           </option>
         </select>
+
+        <input
+          v-model="form.brand_name"
+          placeholder="Or type new brand name"
+          class="input ml-3"
+        />
       </div>
+
 
       <!-- AUTHORS (multiple) -->
       <div>
-        <label class="block mb-1 font-medium text-sm">Authors</label>
-        <select v-model="selectedAuthors" multiple class="input h-32">
+        <label class="mb-1 font-medium font-semibold text-sm">Authors</label>
+
+        <div class="flex">
+          <select v-model="selectedAuthors" multiple class="input h-32 mb-2 border shadow-md">
           <option v-for="a in admin.authors" :value="a.id">
             {{ a.name }}
           </option>
         </select>
+
+        <input
+          v-model="newAuthorInput"
+          placeholder="Add new authors (comma separated)"
+          class="input ml-3 h-fit w-1/2"
+        />
+        </div>
       </div>
+
 
       <div class="flex gap-2 mt-4">
         <button @click="save" class="mt-8 max-w-xs justify-center px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition">Create</button>
@@ -214,7 +243,7 @@
             <!-- CATEGORY -->
             <div>
               <label class="block mb-1 font-medium text-sm">Category</label>
-              <select v-model="form.category" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input">
+              <select v-model="form.category" class="w-1/3 p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input">
                 <option v-for="c in admin.categories" :value="c.id">
                   {{ c.name }}
                 </option>
@@ -224,22 +253,38 @@
             <!-- BRAND -->
             <div>
               <label class="block mb-1 font-medium text-sm">Brand / Publisher</label>
-              <select v-model="form.brand" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input">
-                <option value="">No Brand</option>
+
+              <select v-model="form.brand" class="input mb-2">
+                <option value="">Select existing brand</option>
                 <option v-for="b in admin.brands" :value="b.id">
                   {{ b.name }}
                 </option>
               </select>
+
+              <input
+                v-model="form.brand_name"
+                placeholder="Or type new brand name"
+                class="input ml-3"
+              />
             </div>
 
             <!-- AUTHORS (multiple) -->
             <div>
-              <label class="block mb-1 font-medium text-sm">Authors</label>
-              <select v-model="selectedAuthors" multiple class="input h-32">
+              <label class="mb-1 font-semibold text-sm">Authors</label>
+
+              <div class="flex">
+                <select v-model="selectedAuthors" multiple class="input h-32 mb-2 border shadow-md">
                 <option v-for="a in admin.authors" :value="a.id">
                   {{ a.name }}
                 </option>
               </select>
+
+              <input
+                v-model="newAuthorInput"
+                placeholder="Add new authors (comma separated)"
+                class="input ml-3 w-1/2 h-fit"
+              />
+              </div>
             </div>
 
             <div class="flex gap-2 mt-4">
@@ -268,6 +313,8 @@ const search = ref("");
 
 const form = ref<any>({});
 const selectedAuthors = ref<number[]>([]);
+const newAuthorInput = ref("");
+
 
 onMounted(async () => {
   await Promise.all([
@@ -280,6 +327,13 @@ onMounted(async () => {
   ]);
     
 });
+
+const imageFile = ref<File | null>(null);
+
+function onImageSelect(e: Event) {
+  const files = (e.target as HTMLInputElement).files;
+  imageFile.value = files && files.length ? files[0] : null;
+}
 
 // open editor
 function toggle(book: any) {
@@ -301,10 +355,10 @@ function toggle(book: any) {
     height_cm: book.height_cm,
     width_cm: book.width_cm,
     depth_cm: book.depth_cm,
-    brand: book.brand,
-    category: book.category,
+    brand: book.brand.id,
+    category: book.category.id,
   };
-
+  
   selectedAuthors.value = book.authors.map((a: { id: any; }) => a.id);
 }
 
@@ -312,40 +366,89 @@ function cancel() {
   expanded.value = null;
 }
 
+// async function save() {
+
+//   const payload = {
+//     ...form.value,
+//     author_ids: selectedAuthors.value, // many-to-many
+//   };
+
+//   if (
+//     !payload.title ||
+//     !payload.price || 
+//     !payload.stock_quantity ||
+//     !payload.weight_g ||
+//     !payload.height_cm ||
+//     !payload.width_cm ||
+//     !payload.category
+//   ) {
+//     admin.error = "Fill out all required fields"
+//     return
+//   }
+
+//   try {
+//     if (expanded.value === -1) {
+//       // CREATE
+//       await admin.createBook(payload);
+//     } else {
+//       // UPDATE
+//       await admin.updateBook(Number(expanded.value), payload);
+//     }
+//     expanded.value = null;
+//     await admin.fetchBooks(); // refresh list
+//   } catch (err) {
+//     console.error("Failed to save book", err);
+//   }
+// }
+
 async function save() {
+  const fd = new FormData();
 
-  const payload = {
-    ...form.value,
-    author_ids: selectedAuthors.value, // many-to-many
-  };
+  Object.entries(form.value).forEach(([key, value]) => {
+    if (value !== null && value !== "") {
+      if (value instanceof File) {
+        fd.append(key, value);
+      } else {
+        fd.append(key, String(value));
+      }
+    }
+  });
 
-  if (
-    !payload.title ||
-    !payload.price || 
-    !payload.stock_quantity ||
-    !payload.weight_g ||
-    !payload.height_cm ||
-    !payload.width_cm ||
-    !payload.category
-  ) {
-    admin.error = "Fill out all required fields"
-    return
+  selectedAuthors.value.forEach(id => {
+    fd.append("author_ids", String(id));
+  });
+
+  if (newAuthorInput.value.trim()) {
+    newAuthorInput.value
+      .split(",")
+      .map(a => a.trim())
+      .forEach(a => fd.append("new_authors", a));
+  }
+
+  if (imageFile.value) {
+    fd.append("image", imageFile.value);
   }
 
   try {
     if (expanded.value === -1) {
-      // CREATE
-      await admin.createBook(payload);
+      await admin.createBook(fd);
     } else {
-      // UPDATE
-      await admin.updateBook(Number(expanded.value), payload);
+      await admin.updateBook(Number(expanded.value), fd);
     }
+
     expanded.value = null;
-    await admin.fetchBooks(); // refresh list
+    imageFile.value = null;
+    if (newAuthorInput.value.trim()) {
+      await admin.fetchAuthors();
+    }
+    newAuthorInput.value = "";
+    //await admin.fetchBooks();
+    
   } catch (err) {
-    console.error("Failed to save book", err);
+    admin.error = "Failed to save book";
   }
 }
+
 
 async function remove(id: number) {
   if (confirm("Delete book?")) {
@@ -400,4 +503,12 @@ function onSearch() {
 }
 </script>
 
+<style scoped>
+  .input {
+    @apply border shadow-md bg-white p-2
+  }
 
+  .block {
+    @apply font-semibold mt-4
+  }
+</style>

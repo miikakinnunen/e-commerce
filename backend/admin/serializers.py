@@ -44,19 +44,20 @@ class AdminBookSerializer(serializers.ModelSerializer):
         ]
 
 
+from django.db import transaction
+
 class AdminBookCreateUpdateSerializer(serializers.ModelSerializer):
-    """
-    Used when creating/updating books.
-    Authors is handled manually because it's a ManyToMany through BookAuthor.
-    """
-
-    # brand and category are selected by id, not nested objects
-    brand_id = serializers.IntegerField(required=False, allow_null=True)
-    category_id = serializers.IntegerField(required=False, allow_null=True)
-
-    # authors is a list of author IDs
-    author_ids = serializers.ListSerializer(
-        child=serializers.IntegerField(), required=False
+    # Use IntegerField for IDs to avoid complex nested lookups during validation
+    brand = serializers.IntegerField(write_only=True, required=False, allow_null=True)
+    category = serializers.IntegerField(write_only=True, required=False, allow_null=True)
+    new_brand = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    
+    # Using simple ListField is often cleaner for flat ID lists
+    author_ids = serializers.ListField(
+        child=serializers.IntegerField(), write_only=True, required=False
+    )
+    new_authors = serializers.ListField(
+        child=serializers.CharField(), write_only=True, required=False
     )
 
     class Meta:
@@ -65,51 +66,97 @@ class AdminBookCreateUpdateSerializer(serializers.ModelSerializer):
             "title", "description", "price", "stock_quantity",
             "isbn", "image_url", "image",
             "weight_g", "height_cm", "width_cm", "depth_cm",
-            "brand_id", "category_id", "author_ids",
+            "brand_id", "new_brand", "brand",  # Added 'brand'
+            "category_id", "category",        # Added 'category'
+            "author_ids", "new_authors", "authors"
         ]
+        # Make the actual model relations read_only so they don't interfere with write_only IDs
+        read_only_fields = ["brand", "category", "authors"]
 
+    def _resolve_category(self, category_id):
+        if not category_id:
+            return None
+        try:
+            return Category.objects.get(id=category_id)
+        except Category.DoesNotExist:
+            raise serializers.ValidationError({"category_id": "Category not found."})
+
+    def _resolve_brand(self, brand_id, new_brand):
+        if brand_id:
+            try:
+                return Brand.objects.get(id=brand_id)
+            except Brand.DoesNotExist:
+                raise serializers.ValidationError({"brand_id": "Brand not found."})
+        
+        if new_brand and new_brand.strip():
+            brand, _ = Brand.objects.get_or_create(name=new_brand.strip())
+            return brand
+        return None
+    
+    def _resolve_authors(self, author_ids, new_authors):
+        author_ids = set(author_ids or [])
+
+        # Create new authors if provided
+        for name in new_authors or []:
+            if not name.strip():
+                continue
+            author, _ = Author.objects.get_or_create(
+                name=name.strip()
+            )
+            author_ids.add(author.id)
+
+        return author_ids
+
+    @transaction.atomic
     def create(self, validated_data):
         author_ids = validated_data.pop("author_ids", [])
-        brand_id = validated_data.pop("brand_id", None)
-        category_id = validated_data.pop("category_id", None)
+        new_authors = validated_data.pop("new_authors", [])
+        brand_id = validated_data.pop("brand", None)
+        new_brand = validated_data.pop("new_brand", None)
+        category_id = validated_data.pop("category", None)
 
-        if brand_id:
-            validated_data["brand_id"] = brand_id
-        if category_id:
-            validated_data["category_id"] = category_id
+        # Resolve relations
+        validated_data["brand"] = self._resolve_brand(brand_id, new_brand)
+        validated_data["category"] = self._resolve_category(category_id)
 
         book = Book.objects.create(**validated_data)
 
-        # Assign authors (through table)
-        for aid in author_ids:
-            BookAuthor.objects.create(book=book, author_id=aid)
+        # Handle Authors
+        resolved_author_ids = self._resolve_authors(author_ids, new_authors)
+        book.authors.set(resolved_author_ids)
 
         return book
 
+    @transaction.atomic
     def update(self, instance, validated_data):
+        # Extract custom fields
         author_ids = validated_data.pop("author_ids", None)
-        brand_id = validated_data.pop("brand_id", None)
-        category_id = validated_data.pop("category_id", None)
+        new_authors = validated_data.pop("new_authors", None)
+        brand_id = validated_data.pop("brand", None)
+        new_brand = validated_data.pop("new_brand", None)
+        category_id = validated_data.pop("category", None)
 
-        # Standard updates
+        # Handle Brand
+        if brand_id is not None or new_brand:
+            instance.brand = self._resolve_brand(brand_id, new_brand)
+
+        # Handle Category
+        if category_id is not None:
+            instance.category = self._resolve_category(category_id)
+
+        # Update remaining fields
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
-
-        if brand_id is not None:
-            instance.brand_id = brand_id
-
-        if category_id is not None:
-            instance.category_id = category_id
-
+        
         instance.save()
 
-        # Update authors if provided
-        if author_ids is not None:
-            instance.bookauthor_set.all().delete()
-            for aid in author_ids:
-                BookAuthor.objects.create(book=instance, author_id=aid)
+        # Handle Authors
+        if author_ids is not None or new_authors is not None:
+            resolved_author_ids = self._resolve_authors(author_ids, new_authors)
+            instance.authors.set(resolved_author_ids)
 
         return instance
+
     
 
 class ShippingOptionSerializer(serializers.ModelSerializer):

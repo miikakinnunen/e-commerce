@@ -176,6 +176,7 @@ export const useAdminStore = defineStore("admin", {
     async createBook(payload: any) {
         this.loading = true;
         try {
+            console.log("SENDING PAYLOAD: ", payload)
             const book = await adminBookService.create(payload);
             this.books.push(book);
             return book;
@@ -185,10 +186,17 @@ export const useAdminStore = defineStore("admin", {
         },
 
 
-    async updateBook(id: number, payload: AdminBookPayload) {
-      const updated = await adminBookService.update(id, payload);
-      const idx = this.books.findIndex(b => b.id === id);
-      if (idx !== -1) this.books[idx] = updated;
+    async updateBook(id: number, payload: any) {
+      this.loading = true;
+      try {
+        console.log("UPDATE PAYLOAD ", payload)
+        const updated = await adminBookService.update(id, payload);
+        const idx = this.books.findIndex(b => b.id === id);
+        if (idx !== -1) this.books[idx] = updated;
+        return updated;
+      } finally {
+        this.loading = false;
+      }
     },
 
     async deleteBook(id: number) {

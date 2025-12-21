@@ -67,9 +67,9 @@
       </div>
 
       
-        <p class="text-gray-600"><strong>Authors:</strong> {{ authorsText }}</p>
-        <p class="text-gray-700"><strong>Publisher:</strong> {{ book.brand.name }}</p>
-        <p class="text-gray-700 my-2"><strong>Description:</strong> {{ book.description }}</p>
+        <p class="text-gray-600"><strong>Authors:</strong> {{ authorsText || "Unknown author"}}</p>
+        <p class="text-gray-700"><strong>Publisher:</strong> {{ book.brand?.name || "No brand"}}</p>
+        <p class="text-gray-700 my-2"><strong>Description:</strong> {{ book.description || "No description"}}</p>
 
         <div class="mt-2 flex flex-col gap-1">
           <p class="text-green-700 font-medium"><strong>Price:</strong> {{ book.price }}€</p>

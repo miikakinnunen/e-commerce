@@ -37,6 +37,8 @@ stripe.api_key = settings.STRIPE_SECRET_KEY
 import csv
 import io
 
+from rest_framework.parsers import MultiPartParser, FormParser
+
 class AdminBasePermission(permissions.IsAdminUser):
     """Can extend later for staff roles"""
     pass
@@ -167,12 +169,14 @@ class AdminBrandDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Brand.objects.all()
     serializer_class = AdminBrandSerializer
     permission_classes = [AdminBasePermission]
+    parser_classes = [MultiPartParser, FormParser]
 
 
 # BOOK CRUD
 class AdminBookListCreateView(generics.ListCreateAPIView):
     pagination_class = None
     permission_classes = [AdminBasePermission]
+    parser_classes = [MultiPartParser, FormParser]
     #queryset = Book.objects.all().order_by("title")
 
     # filter_backends = [filters.SearchFilter]

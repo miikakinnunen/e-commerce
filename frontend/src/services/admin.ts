@@ -1,4 +1,4 @@
-import api from "./api"; 
+import api from "./api";
 
 export interface AdminCategory {
   id: number;
@@ -37,7 +37,7 @@ export interface AdminBookPayload {
   stock_quantity: number;
   isbn?: string;
   image_url?: string;
-  
+
   weight_g: number;
   height_cm: number;
   width_cm: number;
@@ -56,7 +56,7 @@ export interface OrderedItem {
   //   price: string;
   //   image_url: string;
   //   authors: string;
-    
+
   // };
   id: number // orderitem id
   book: number; //book id
@@ -88,7 +88,7 @@ export interface AdminOrder {
   first_name: string;
   last_name: string;
   user?: number;
-  status: string; 
+  status: string;
   created_at: string;
   total: string;
   total_refunded: string;
@@ -153,6 +153,7 @@ export interface AdminReview {
   approved: boolean;
 }
 
+
 export const adminUserService = {
   async fetchUser(params?: { q?: string} ): Promise<AdminUserDetails[]> {
     const res = await api.get(`/admin/users/`, { params });
@@ -202,13 +203,32 @@ export const adminBookService = {
     return res.data;
   },
 
-  async create(payload: AdminBookPayload): Promise<AdminBook> {
-    const res = await api.post("/admin/books/", payload);
+  // async create(payload: AdminBookPayload): Promise<AdminBook> {
+  //   const res = await api.post("/admin/books/", payload);
+  //   return res.data;
+  // },
+
+  // async update(id: number, payload: AdminBookPayload): Promise<AdminBook> {
+  //   const res = await api.put(`/admin/books/${id}/`, payload);
+  //   return res.data;
+  // },
+
+
+  async create(payload: FormData) {
+    const res = await api.post("/admin/books/", payload, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
     return res.data;
   },
 
-  async update(id: number, payload: AdminBookPayload): Promise<AdminBook> {
-    const res = await api.put(`/admin/books/${id}/`, payload);
+  async update(id: number, payload: FormData) {
+    const res = await api.put(`/admin/books/${id}/`, payload, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
     return res.data;
   },
 
@@ -236,7 +256,7 @@ export const adminOrderService = {
   async cancelItems(id: number, payload: any) {
     const res = await api.post(`/admin/orders/${id}/cancel-items/`, payload);
     return res.data
-    
+
   }
 }
 
