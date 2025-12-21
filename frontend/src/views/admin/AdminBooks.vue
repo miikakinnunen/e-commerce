@@ -273,9 +273,9 @@ onMounted(async () => {
   await Promise.all([
     admin.books = [],
     admin.searchQuery = "",
-    // admin.fetchCategories(),
-    // admin.fetchAuthors(),
-    // admin.fetchBrands(),
+    admin.fetchCategories(),
+    admin.fetchAuthors(),
+    admin.fetchBrands(),
     //admin.fetchBooks(),
   ]);
     

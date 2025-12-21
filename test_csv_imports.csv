@@ -1,0 +1,4 @@
+title,description,price,stock_quantity,isbn,image_url,weight_g,height_cm,width_cm,depth_cm,category,brand,authors
+"The Paper City","A city that rebuilds itself every night from written plans.",16.75,9,999-2-11-111111-1,https://example.com/paper-city.jpg,390,20.5,13.8,2.9,"Urban Fantasy","Folded Sky Publishing","Iris Monroe"
+"The Last Signal Tower","Humanity's final communication relay at the edge of the solar system.",24.50,6,999-2-22-222222-2,https://example.com/signal-tower.jpg,560,22.0,15.2,3.6,"Hard Sci-Fi","Red Dwarf House","Caleb Orion"
+"Gardens Grown from Glass","Poetry and prose about artificial ecosystems.",14.99,15,999-2-33-333333-3,https://example.com/glass-gardens.jpg,310,19.0,12.5,2.1,"Literary Fiction","Sunvault Editions","Lena Hart, Rowan Pike"

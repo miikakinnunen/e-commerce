@@ -16,6 +16,7 @@ import AdminOrders from "../views/admin/AdminOrders.vue";
 import AdminUsers from "../views/admin/AdminUsers.vue";
 import AdminShippingOptions from "../views/admin/AdminShippingOptions.vue";
 import AdminReviews from "../views/admin/AdminReviews.vue";
+import AdminBookBulkUpload from "../views/admin/AdminBookBulkUpload.vue";
 
 
 
@@ -39,6 +40,7 @@ const routes = [
   { path: "/admin/orders", name: "AdminOrders", component: AdminOrders },
   { path: "/admin/shipping-options", name: "AdminShippingOptions", component: AdminShippingOptions },
   { path: "/admin/reviews", name: "AdminReviews", component: AdminReviews},
+  { path: "/admin/bulk-upload", name: "AdminBookBulkUpload", component: AdminBookBulkUpload},
 
 ];
 

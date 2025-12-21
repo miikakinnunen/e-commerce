@@ -108,6 +108,21 @@
                         Reviews
                     </button>
 
+        <button class="
+                        bg-gray-100 
+                        py-2 px-4 
+                        rounded-lg 
+                        text-gray-700 
+                        font-medium 
+                        text-center 
+                        hover:bg-indigo-200
+                        hover:text-indigo-700 
+                        transition duration-150
+                    "
+                    @click="bulk">
+                        Import books
+                    </button>
+
       </div>
     </div>
 
@@ -154,5 +169,9 @@ function shippingOptions() {
 
 function reviews() {
   router.push("/admin/reviews")
+}
+
+function bulk() {
+  router.push("/admin/bulk-upload")
 }
 </script>

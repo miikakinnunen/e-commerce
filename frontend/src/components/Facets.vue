@@ -67,7 +67,22 @@ import OrderButton from "./OrderButton.vue";
 
 const catalog = useCatalogStore();
 
-const facets = computed(() => catalog.facets);
+const facets = computed(() => {
+  if (!catalog.facets) return null;
+
+  return {
+    ...catalog.facets,
+    categories: catalog.facets.categories.map(cat => ({
+      ...cat,
+      category__name: cat.category__name || 'Uncategorized'
+    })),
+    brands: catalog.facets.brands.map(brand => ({
+      ...brand,
+      brand__name: brand.brand__name || 'No Brand'
+    }))
+  };
+});
+
 const selectedCategory = computed(() => catalog.filters?.category ?? null);
 const selectedBrand = computed(() => catalog.filters?.brand ?? null);
 const hasAnyFilter = computed(() => Object.keys(catalog.filters || {}).length > 0);

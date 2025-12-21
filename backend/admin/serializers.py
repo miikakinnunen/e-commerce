@@ -240,3 +240,49 @@ class AdminReviewUpdateSerializer(serializers.ModelSerializer):
         fields = ["approved"]
 
 
+class AdminBookBulkUploadSerializer(serializers.Serializer):
+    title = serializers.CharField()
+    description = serializers.CharField(required=False, allow_blank=True)
+    price = serializers.DecimalField(max_digits=10, decimal_places=2)
+    stock_quantity = serializers.IntegerField()
+    isbn = serializers.CharField(required=False, allow_blank=True)
+
+    image_url = serializers.URLField(required=False, allow_blank=True)
+
+    weight_g = serializers.DecimalField(max_digits=10, decimal_places=2)
+    height_cm = serializers.DecimalField(max_digits=10, decimal_places=2)
+    width_cm = serializers.DecimalField(max_digits=10, decimal_places=2)
+    depth_cm = serializers.DecimalField(max_digits=10, decimal_places=2)
+
+    category = serializers.CharField()
+    brand = serializers.CharField()
+    authors = serializers.ListField(
+        child=serializers.CharField(),
+        allow_empty=False
+    )
+
+    def create(self, validated_data):
+        category_name = validated_data.pop("category")
+        brand_name = validated_data.pop("brand")
+        author_names = validated_data.pop("authors")
+
+        category, _ = Category.objects.get_or_create(name=category_name)
+        brand, _ = Brand.objects.get_or_create(name=brand_name)
+
+        book, _ = Book.objects.update_or_create(
+            isbn=validated_data.get("isbn"),
+            defaults={
+                **validated_data,
+                "category": category,
+                "brand": brand,
+            }
+        )
+
+        # reset authors to avoid duplicates
+        BookAuthor.objects.filter(book=book).delete()
+
+        for name in author_names:
+            author, _ = Author.objects.get_or_create(name=name)
+            BookAuthor.objects.create(book=book, author=author)
+
+        return book

@@ -16,6 +16,7 @@ from .serializers import (
     AdminShippingOptionSerializer,
     AdminReviewSerializer,
     AdminReviewUpdateSerializer,
+    AdminBookBulkUploadSerializer,
 )
 
 import stripe
@@ -33,10 +34,49 @@ logger = logging.getLogger(__name__)
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
 
+import csv
+import io
 
 class AdminBasePermission(permissions.IsAdminUser):
     """Can extend later for staff roles"""
     pass
+
+
+class AdminBookBulkUploadView(APIView):
+    permission_classes = [AdminBasePermission]
+
+    def post(self, request):
+        # ---- CSV upload ----
+        if "file" in request.FILES:
+            file = request.FILES["file"]
+            decoded = file.read().decode("utf-8")
+            reader = csv.DictReader(io.StringIO(decoded))
+
+            rows = []
+            for row in reader:
+                row["authors"] = [a.strip() for a in row["authors"].split(",")]
+                rows.append(row)
+
+        # ---- JSON upload ----
+        else:
+            rows = request.data
+
+            if not isinstance(rows, list):
+                return Response(
+                    {"detail": "Expected a list of books"},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+        serializer = AdminBookBulkUploadSerializer(data=rows, many=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(
+            {"message": f"{len(rows)} books imported successfully"},
+            status=status.HTTP_201_CREATED
+        )
+
+
 
 
 # CATEGORY CRUD
