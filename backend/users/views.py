@@ -1,7 +1,7 @@
 # users/views.py
 from rest_framework import generics, status, permissions
 from rest_framework.response import Response
-from users.serializers import RegisterSerializer, PasswordResetConfirmSerializer, PasswordResetRequestSerializer
+from users.serializers import RegisterSerializer, ChangePasswordSerializer, PasswordResetConfirmSerializer, PasswordResetRequestSerializer
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 from rest_framework.views import APIView
 
@@ -38,6 +38,8 @@ from .serializers import UserSerializer
 # For user addresses
 from .models import UserAddress
 from .serializers import UserAddressSerializer
+
+from rest_framework.permissions import IsAuthenticated
 
 
 
@@ -155,6 +157,23 @@ class LogoutView(APIView):
 
 
 #######
+
+class ChangePasswordView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = ChangePasswordSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(
+            {"message": "Password changed successfully."},
+            status=status.HTTP_200_OK,
+        )
 
 class PasswordResetRequestView(APIView):
     """
@@ -299,18 +318,32 @@ class CustomLoginView(TokenObtainPairView):
         access = refresh.access_token
 
 
+        default_address = (
+            UserAddress.objects
+            .filter(user=user, is_default=True)
+            .first()
+        )
+
+        default_address_data = (
+            UserAddressSerializer(default_address).data
+            if default_address
+            else None
+        )
+        
         response = Response(
             {
                 "access": str(access),
                 "user": {
-                "id": user.id,
-                "email": user.email,
-                "first_name": user.first_name,
-                "last_name": user.last_name,
-                "is_2fa_enabled": user.is_2fa_enabled,
+                    "id": user.id,
+                    "email": user.email,
+                    "first_name": user.first_name,
+                    "last_name": user.last_name,
+                    "is_2fa_enabled": user.is_2fa_enabled,
+                    "is_superuser": user.is_superuser,
+                    "default_address": default_address_data,
                 },
-            },  
-            status=status.HTTP_200_OK
+            },
+            status=status.HTTP_200_OK,
         )
 
         guest_uuid = request.COOKIES.get("guest_uuid")
@@ -403,6 +436,17 @@ class CookieTokenRefreshView(TokenRefreshView):
                 token = RefreshToken(new_refresh) if new_refresh else RefreshToken(cookie_refresh)
                 user_id = token["user_id"]
                 user = User.objects.get(id=user_id)
+                default_address = (
+                    UserAddress.objects
+                    .filter(user=user, is_default=True)
+                    .first()
+                )
+
+                default_address_data = (
+                    UserAddressSerializer(default_address).data
+                    if default_address
+                    else None
+                )
                 response.data["user"] = {
                     "id": user.id,
                     "email": user.email,
@@ -410,6 +454,7 @@ class CookieTokenRefreshView(TokenRefreshView):
                     "last_name": user.last_name,
                     "is_2fa_enabled": user.is_2fa_enabled,
                     "is_superuser": user.is_superuser,
+                    "default_address": default_address_data,
                 }
             except Exception as e:
                 print("Error attaching user:", e)
@@ -446,19 +491,32 @@ class Verify2FAView(APIView):
         refresh = RefreshToken.for_user(user)
         access = refresh.access_token
 
+        default_address = (
+            UserAddress.objects
+            .filter(user=user, is_default=True)
+            .first()
+        )
+
+        default_address_data = (
+            UserAddressSerializer(default_address).data
+            if default_address
+            else None
+        )
+        
         response = Response(
             {
                 "access": str(access),
                 "user": {
-                "id": user.id,
-                "email": user.email,
-                "first_name": user.first_name,
-                "last_name": user.last_name,
-                "is_2fa_enabled": user.is_2fa_enabled,
-                "is_superuser": user.is_superuser,
+                    "id": user.id,
+                    "email": user.email,
+                    "first_name": user.first_name,
+                    "last_name": user.last_name,
+                    "is_2fa_enabled": user.is_2fa_enabled,
+                    "is_superuser": user.is_superuser,
+                    "default_address": default_address_data,
                 },
-            },  # 👈 only return access token in JSON
-            status=status.HTTP_200_OK
+            },
+            status=status.HTTP_200_OK,
         )
 
         # 👇 Set refresh token in HttpOnly cookie
@@ -536,7 +594,18 @@ class GoogleOAuthView(APIView):
         # 5) Issue JWTs and set refresh token as HttpOnly cookie
         refresh = RefreshToken.for_user(user)
         access = refresh.access_token
+        default_address = (
+            UserAddress.objects
+            .filter(user=user, is_default=True)
+            .first()
+        )
 
+        default_address_data = (
+            UserAddressSerializer(default_address).data
+            if default_address
+            else None
+        )
+        
         resp = Response(
             {
                 "access": str(access),
@@ -547,6 +616,7 @@ class GoogleOAuthView(APIView):
                     "last_name": user.last_name,
                     "is_2fa_enabled": user.is_2fa_enabled,
                     "is_superuser": user.is_superuser,
+                    "default_address": default_address_data,
                 },
             },
             status=status.HTTP_200_OK,
@@ -599,9 +669,6 @@ class GoogleOAuthView(APIView):
         return resp
     
 
-from rest_framework import generics, permissions
-from .models import UserAddress
-from .serializers import UserAddressSerializer
 
 
 class UserAddressListCreateView(generics.ListCreateAPIView):

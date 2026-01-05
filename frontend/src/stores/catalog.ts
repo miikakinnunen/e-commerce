@@ -198,7 +198,7 @@ export const useCatalogStore = defineStore("catalog", {
     async loadFacets(params?: Record<string, any>) {
       const data = await fetchFacets(params ?? this.filters);
       this.facets = data;
-      console.log("facet data: ", data)
+      //console.log("facet data: ", data)
     },
 
     async loadDetails(id: number) {

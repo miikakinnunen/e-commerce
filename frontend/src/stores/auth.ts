@@ -21,6 +21,17 @@ interface User {
   last_name?: string;
   is_2fa_enabled?: boolean;
   is_superuser?: boolean;
+  default_address?: {
+    address_line1?: string;
+    address_line2?: string;
+    city?: string;
+    country?: string;
+    id?: number;
+    is_default?: boolean;
+    phone_number?: string;
+    postal_code?: string;
+    user?: number;
+  }
 }
 
 interface AuthState {
@@ -87,6 +98,7 @@ export const useAuthStore = defineStore("auth", {
 
     async loginWithGoogle(idToken: string): Promise<{ twoFARequired: boolean }> {
       const data: LoginResponse = await googleLoginUser(idToken);
+      console.log("AUTH DATA: ", data)
 
       if (data.twofa_required && data.user_id) {
         this.twoFAUserId = data.user_id;

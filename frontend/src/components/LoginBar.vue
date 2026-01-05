@@ -45,7 +45,7 @@
           User <strong>{{ auth.user.email }}</strong> logged in.
         </p>
         <router-link
-          to="/login"
+          to="/profile"
           @click="closeDropdown"
           class="px-4 py-2 hover:bg-gray-100 text-left"
         >Profile</router-link>

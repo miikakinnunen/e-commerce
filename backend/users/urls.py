@@ -13,6 +13,7 @@ from .views import (
     Disable2FAView,
     UserAddressListCreateView,
     UserAddressDetailView,
+    ChangePasswordView,
     )
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,   # login → access+refresh
@@ -62,4 +63,7 @@ urlpatterns = [
 
     # GET retrieve a single address, PUT/PATCH = update single address, DELETE = delete a single address
     path("addresses/<int:pk>/", UserAddressDetailView.as_view(), name="address-detail"),
+
+
+    path("change-password/", ChangePasswordView.as_view()),
 ]
