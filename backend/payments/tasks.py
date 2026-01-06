@@ -133,8 +133,9 @@ def restock_items(order):
     for item in order.items.all():
         book = item.book
         book.stock_quantity += item.quantity
+        book.sold_count -= item.quantity
         logger.info("Restocking %s with quantity of %s", book.title, item.quantity)
-        book.save(update_fields=["stock_quantity"])
+        book.save(update_fields=["stock_quantity", "sold_count"])
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)

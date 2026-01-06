@@ -113,6 +113,14 @@ export async function rateReview(is_helpful: boolean, review_id: number): Promis
   return res.data
 }
 
+export const getNewArrivals = () =>
+  api.get("/books/new_arrivals/");
+
+export const getBestSellers = () =>
+  api.get("/books/best_sellers/");
+
+export const getTopRated = () =>
+  api.get("/books/top_rated/");
 
 //   static async submitReview(payload: CreateReviewPayload): Promise<Review> {
 //     const res = await fetch(`/api/reviews`, {

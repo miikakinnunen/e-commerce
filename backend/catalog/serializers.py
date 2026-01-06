@@ -79,15 +79,25 @@ class BookSuggestionSerializer(serializers.ModelSerializer):
             "image",
             "authors",
             "avg_rating",
+            "sold_count",
+            
         )
 
 
     def get_image(self, obj):
-
         request = self.context.get("request")
         if obj.image and hasattr(obj.image, "url"):
             return request.build_absolute_uri(obj.image.url)
         return None
+
+    def get_avg_rating(self, obj):
+        """
+        Prefer DB-annotated value if present, fallback to model property
+        """
+        value = getattr(obj, "avg_rating_db", None)
+        if value is None:
+            return obj.avg_rating
+        return round(value or 0, 2)
     
 class ReviewSerializer(serializers.ModelSerializer):
     #user = serializers.StringRelatedField(read_only=True) # returns __self__

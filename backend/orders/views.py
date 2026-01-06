@@ -170,7 +170,8 @@ class OrderCancelView(APIView):
 
                     for item in order.items.select_related("book"):
                         item.book.stock_quantity += item.quantity
-                        item.book.save(update_fields=["stock_quantity"])
+                        item.book.sold_count -= item.quantity
+                        item.book.save(update_fields=["stock_quantity", "sold_count"])
 
                     #COMMENTED DURING DEV
                     send_order_cancellation_email(order)
@@ -195,7 +196,8 @@ class OrderCancelView(APIView):
             # Restock items
             for item in order.items.select_related("book"):
                 item.book.stock_quantity += item.quantity
-                item.book.save(update_fields=["stock_quantity"])
+                item.book.sold_count -= item.quantity
+                item.book.save(update_fields=["stock_quantity", "sold_count"])
 
             #COMMENTED DURING DEV
             send_order_cancellation_email(order)

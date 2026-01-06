@@ -145,7 +145,8 @@ class OrderSerializer(serializers.ModelSerializer):
 
                     # Deduct stock immediately (reservation)
                     book.stock_quantity -= item.quantity
-                    book.save(update_fields=["stock_quantity"])
+                    book.sold_count += item.quantity
+                    book.save(update_fields=["stock_quantity", "sold_count"])
 
                     OrderItem.objects.create(
                     order=order,

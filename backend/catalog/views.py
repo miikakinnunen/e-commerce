@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from django.core.cache import cache
 
 from .models import Book, Author, Brand, Category, Review
-from .serializers import BookListSerializer, ReviewSerializer, ReviewCreateSerializer
+from .serializers import BookListSerializer, ReviewSerializer, ReviewCreateSerializer, BookSuggestionSerializer
 from .filters import BookFilter
 
 # catalog/views.py (FTS version)
@@ -27,6 +27,8 @@ from users.models import User
 
 from rest_framework.pagination import PageNumberPagination
 from django.db import transaction
+from django.db.models import Avg
+from django.db.models.functions import Coalesce
 
 import logging
 logger = logging.getLogger(__name__)
@@ -248,7 +250,7 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
         paginated_response = None
         book = self.get_object()
         
-        reviews_queryset = Review.objects.filter(book=book).select_related("user").order_by('-created_at')
+        reviews_queryset = Review.objects.filter(book=book, approved=True).select_related("user").order_by('-created_at')
         page = self.paginate_queryset(reviews_queryset)
 
         if page is not None:
@@ -292,5 +294,72 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save(book=book)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
+    
+
+    # endpoint for new arrivals
+    @action(detail=False, methods=["get"])
+    def new_arrivals(self, request):
+        cache_key = "books:new_arrivals"
+        cached = cache.get(cache_key)
+        # if cached:
+        #     return Response(cached)
+        
+        qs = (
+            Book.objects
+            .order_by("-created_at")
+            .select_related("brand", "category")
+            .prefetch_related("authors")[:8]
+        )
+
+        serializer = BookSuggestionSerializer(
+            qs, many=True, context={"request": request}
+        )
+        cache.set(cache_key, serializer.data, timeout=300)
+        return Response(serializer.data)
+    
+    # endpoint for best sellers
+    @action(detail=False, methods=["get"])
+    def best_sellers(self, request):
+        cache_key = "books:best_sellers"
+        cached = cache.get(cache_key)
+        # if cached:
+        #     return Response(cached)
+        qs = (
+            Book.objects
+            .order_by("-sold_count")
+            .select_related("brand", "category")
+            .prefetch_related("authors")[:8]
+        )
+
+        serializer = BookSuggestionSerializer(
+            qs, many=True, context={"request": request}
+        )
+        cache.set(cache_key, serializer.data, timeout=300)
+        return Response(serializer.data)
+    
+
+    # endpoint for top rated
+    @action(detail=False, methods=["get"])
+    def top_rated(self, request):
+        cache_key = "books:top_rated"
+        cached = cache.get(cache_key)
+        # if cached:
+        #     return Response(cached)
+        qs = (
+            Book.objects
+            .annotate(avg_rating_db=Coalesce(Avg("review__rating"), Value(0.0)))
+            .order_by("-avg_rating_db")
+            .select_related("brand", "category")
+            .prefetch_related("authors")[:8]
+        )
+
+        serializer = BookSuggestionSerializer(
+            qs, many=True, context={"request": request}
+        )
+        cache.set(cache_key, serializer.data, timeout=300)
+        return Response(serializer.data)
+
+
+
     
 

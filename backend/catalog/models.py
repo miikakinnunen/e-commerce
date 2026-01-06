@@ -39,6 +39,9 @@ class Book(models.Model):
     image_url = models.URLField(blank=True)
     # added later
     image = models.ImageField(upload_to="book_images/", blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    sold_count = models.PositiveIntegerField(default=0)
 
     # Structured weight/dimensions (better for calculations/shipping)
     weight_g = models.DecimalField(max_digits=10, decimal_places=2, help_text="Weight in grams")
@@ -105,7 +108,7 @@ class Review(models.Model):
     helpful_count = models.PositiveIntegerField(default=0)
     not_helpful_count = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
-    approved = models.BooleanField(default=False)
+    approved = models.BooleanField(default=True)
 
     class Meta:
         # Prevents a user from reviewing the same book twice

@@ -18,11 +18,13 @@ import AdminShippingOptions from "../views/admin/AdminShippingOptions.vue";
 import AdminReviews from "../views/admin/AdminReviews.vue";
 import AdminBookBulkUpload from "../views/admin/AdminBookBulkUpload.vue";
 import ProfileView from "../views/ProfileView.vue";
-
-
+import ContactView from "../views/ContactView.vue";
+import AboutView from "../views/AboutView.vue";
+import NotFoundView from "../views/NotFoundView.vue";
+import EntryHome from "../views/EntryHome.vue";
 
 const routes = [
-  { path: "/", name: "Home", component: Home },
+  { path: "/book", name: "Home", component: Home },
   { path: "/register", component: RegisterView },
   { path: "/login", name: "Login", component: Login },
   { path: "/reset-request", name: "RequestReset", component: RequestReset },
@@ -43,6 +45,10 @@ const routes = [
   { path: "/admin/reviews", name: "AdminReviews", component: AdminReviews},
   { path: "/admin/bulk-upload", name: "AdminBookBulkUpload", component: AdminBookBulkUpload},
   { path: "/profile", name: "ProfileView", component: ProfileView },
+  { path: "/contact", component: ContactView },
+  { path: "/about", component: AboutView },
+  { path: "/:pathMatch(.*)*", component: NotFoundView },
+  { path: "/", name: "EntryHome", component: EntryHome}
 
 ];
 

@@ -9,15 +9,15 @@
         <div class="controls flex justify-end mb-3" v-if="!route.params.id">
           <!-- sorting / pagination controls -->
         </div>
-
+        <EntryHome v-if="!route.params.id && !isFilterActive"/>
         <CatalogGrid
-          v-if="!route.params.id"
+          v-if="!route.params.id && isFilterActive"
           :items="books"
           :loading="loading"
           :total="total"
         />
-
-        <BookDetails v-else />
+        
+        <BookDetails v-if="route.params.id" />
       </div>
 
       <div class="login-bar">
@@ -37,12 +37,19 @@ import LoginBar from "../components/LoginBar.vue";
 import BookDetails from "../components/BookDetails.vue";
 import { useCartStore } from "../stores/cart";
 import { useRoute, useRouter } from "vue-router";
+import EntryHome from "./EntryHome.vue";
 
 const route = useRoute();
 const router = useRouter();
 
 const catalog = useCatalogStore();
 const store = useCartStore();
+const isFilterActive = computed(() => {
+  // Checks if there are any keys with actual values
+  return Object.values(catalog.filters).some(value => 
+    value !== null && value !== undefined && value !== ''
+  );
+});
 
 const DEBOUNCE_MS = 300;
 let booksTimer: number | null = null;
