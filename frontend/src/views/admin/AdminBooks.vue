@@ -208,6 +208,15 @@
               </div>
             </div>
 
+            <div>
+              <label class="block mb-1 font-medium text-sm">Book Image</label>
+              <input
+                type="file"
+                accept="image/*"
+                @change="onImageSelect"
+                class="w-full p-2 border border-gray-300 rounded bg-white text-sm"
+              />
+            </div>
             <!-- IMAGE -->
             <div>
               <label class="block mb-1 font-medium text-sm">Image URL</label>

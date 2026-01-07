@@ -22,33 +22,40 @@ import ContactView from "../views/ContactView.vue";
 import AboutView from "../views/AboutView.vue";
 import NotFoundView from "../views/NotFoundView.vue";
 import EntryHome from "../views/EntryHome.vue";
+import MainLayout from "../views/MainLayout.vue";
 
 const routes = [
-  { path: "/book", name: "Home", component: Home },
-  { path: "/register", component: RegisterView },
-  { path: "/login", name: "Login", component: Login },
-  { path: "/reset-request", name: "RequestReset", component: RequestReset },
-  { path: "/reset-confirm", name: "ResetConfirm", component: ResetPassword },
-  { path: "/book/:id", name: "BookDetails", component: BookDetails },
-  // router/index.ts
-  { path: "/cart", name: "cart", component: Cart },
-  { path: "/checkout", name: "checkout", component: CheckoutPage },
-  { path: "/order-confirmation", name: "OrderConfirmation", component: OrderConfirmationPage },
-  { path: "/my-orders", name: "MyOrders", component: MyOrders },
-  { path: "/admin", name: "AdminView", component: AdminView },
-  { path: "/admin/categories", name: "AdminCategories", component: AdminCategories },
-  { path: "/admin/books", name: "AdminBooks", component: AdminBooks },
-  { path: "/admin/orders", name: "AdminOrders", component: AdminOrders },
-  { path: "/admin/users", name: "AdminUsers", component: AdminUsers },
-  { path: "/admin/orders", name: "AdminOrders", component: AdminOrders },
-  { path: "/admin/shipping-options", name: "AdminShippingOptions", component: AdminShippingOptions },
-  { path: "/admin/reviews", name: "AdminReviews", component: AdminReviews},
-  { path: "/admin/bulk-upload", name: "AdminBookBulkUpload", component: AdminBookBulkUpload},
-  { path: "/profile", name: "ProfileView", component: ProfileView },
-  { path: "/contact", component: ContactView },
-  { path: "/about", component: AboutView },
-  { path: "/:pathMatch(.*)*", component: NotFoundView },
-  { path: "/", name: "EntryHome", component: EntryHome}
+  { 
+    path: "/",
+    component: MainLayout,
+    children: [
+      { path: "/", name: "Home", component: Home },
+      { path: "/register", component: RegisterView },
+      { path: "/login", name: "Login", component: Login },
+      { path: "/reset-request", name: "RequestReset", component: RequestReset },
+      { path: "/reset-confirm", name: "ResetConfirm", component: ResetPassword },
+      { path: "/book/:id", name: "BookDetails", component: BookDetails },
+      // router/index.ts
+      { path: "/cart", name: "cart", component: Cart },
+      { path: "/checkout", name: "checkout", component: CheckoutPage },
+      { path: "/order-confirmation", name: "OrderConfirmation", component: OrderConfirmationPage },
+      { path: "/my-orders", name: "MyOrders", component: MyOrders },
+      { path: "/admin", name: "AdminView", component: AdminView },
+      { path: "/admin/categories", name: "AdminCategories", component: AdminCategories },
+      { path: "/admin/books", name: "AdminBooks", component: AdminBooks },
+      { path: "/admin/orders", name: "AdminOrders", component: AdminOrders },
+      { path: "/admin/users", name: "AdminUsers", component: AdminUsers },
+      { path: "/admin/orders", name: "AdminOrders", component: AdminOrders },
+      { path: "/admin/shipping-options", name: "AdminShippingOptions", component: AdminShippingOptions },
+      { path: "/admin/reviews", name: "AdminReviews", component: AdminReviews},
+      { path: "/admin/bulk-upload", name: "AdminBookBulkUpload", component: AdminBookBulkUpload},
+      { path: "/profile", name: "ProfileView", component: ProfileView },
+      { path: "/contact", component: ContactView },
+      { path: "/about", component: AboutView },
+      { path: "/:pathMatch(.*)*", component: NotFoundView },
+      //{ path: "/", name: "EntryHome", component: EntryHome}
+    ]
+  }
 
 ];
 

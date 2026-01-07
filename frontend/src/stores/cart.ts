@@ -69,6 +69,11 @@ export const useCartStore = defineStore("cart", {
       try {
         const updatedCart = await updateCartItem(item_id, quantity);
         // debug log to inspect returned value
+        if (updatedCart.items) {
+        updatedCart.items.sort((a: any, b: any) => 
+          a.book.title.localeCompare(b.book.title)
+        );
+      }
         console.debug("updateItem response:", updatedCart);
 
         // mutate existing reactive cart object

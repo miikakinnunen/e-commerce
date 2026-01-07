@@ -21,12 +21,12 @@
         class="group border rounded-lg bg-white shadow-sm hover:shadow-md transition"
       >
         <RouterLink :to="`/book/${book.id}`">
-          <div class=" bg-gray-100 overflow-hidden rounded-t-lg">
+          <div class="bg-gray-100 overflow-hidden rounded-t-lg h-60 flex items-center justify-center">
             <img
               v-if="book.image"
               :src="book.image"
               :alt="book.title"
-              class="w-full h-full object-cover group-hover:scale-105 transition"
+              class="max-h-full max-w-full object-contain rounded-lg border border-gray-200 shadow-sm"
             />
             <img
                 v-else

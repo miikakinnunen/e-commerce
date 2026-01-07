@@ -12,9 +12,9 @@
 
     <div class="grid md:grid-cols-[280px_1fr] gap-6 md:gap-8">
       <!-- Image Section -->
-      <div class="login-bar absolute top-0 right-0">
+      <!-- <div class="login-bar absolute top-0 right-0">
         <LoginBar />
-      </div>
+      </div> -->
       <div class="flex justify-center items-start">
         <img
           v-if="book.image"

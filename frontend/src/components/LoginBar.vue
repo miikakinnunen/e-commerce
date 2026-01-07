@@ -4,14 +4,14 @@
 
     <!-- Profile Button -->
     <button
-      class="p-2 rounded-full hover:bg-gray-100 transition-colors"
+      class="p-2 rounded-full hover:bg-gray-100 transition-colors bg-white"
       @click="toggleDropdown"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 24 24"
         fill="currentColor"
-        class="w-7 h-7 text-gray-700"
+        class="w-7 h-7 text-gray-700 hover:text-blue-700"
       >
         <path
           fill-rule="evenodd"

@@ -1,6 +1,6 @@
 <template>
   <div class="home">
-    <SearchBar @search="onSearch" v-if="!route.params.id" />
+    <!-- <SearchBar @search="onSearch" v-if="!route.params.id" /> -->
 
     <div class="main flex gap-4 mt-3">
       <Facets v-if="!route.params.id" />
@@ -20,9 +20,9 @@
         <BookDetails v-if="route.params.id" />
       </div>
 
-      <div class="login-bar">
+      <!-- <div class="login-bar">
         <LoginBar />
-      </div>
+      </div> -->
     </div>
   </div>
 </template>
@@ -83,20 +83,20 @@ onMounted(async () => {
 });
 
 watch(
-  () => catalog.filters,
-  (filters) => {
-    router.push({ query: { ...filters } });
-  },
-  { deep: true }
+  () => route.query,
+  async (q) => {
+    catalog.filters = { ...q };
+    await catalog.loadBooks();
+    await catalog.loadFacets();
+  }
 );
 
 watch(
-  () => route.query,
-  (q) => {
-    catalog.filters = { ...q };
-    catalog.loadBooks();
-    catalog.loadFacets();
-  }
+  () => catalog.filters,
+  (filters) => {
+    router.replace({ query: { ...filters } });
+  },
+  { deep: true }
 );
 
 const books = computed(() => catalog.books);
