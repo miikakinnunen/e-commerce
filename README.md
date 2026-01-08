@@ -130,9 +130,11 @@ To fully test the authentication features, reviewees are required to create thei
         * http://localhost:5173 
         * http://127.0.0.1:5173
         * http://localhost
+        * https://localhost:5173
     * **`Authorized redirect URIs`**
         * http://localhost:5173
         * http://127.0.0.1:5173
+        * https://localhost:5173
 
 4. Create
 5. `Client ID` & `Client Secret` --->

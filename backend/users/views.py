@@ -41,6 +41,12 @@ from .serializers import UserAddressSerializer
 
 from rest_framework.permissions import IsAuthenticated
 
+from rest_framework.throttling import AnonRateThrottle
+
+class LoginThrottle(AnonRateThrottle):
+    rate = "5/minute"
+
+
 
 
 User = get_user_model()
@@ -133,6 +139,7 @@ class RegisterView(generics.CreateAPIView):
 
 class LogoutView(APIView):
     permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [LoginThrottle]
 
     def post(self, request):
         try:
@@ -300,6 +307,7 @@ class Disable2FAView(APIView):
         }, status=status.HTTP_200_OK)    
 
 class CustomLoginView(TokenObtainPairView):
+    throttle_classes = [LoginThrottle]
     def post(self, request, *args, **kwargs):
         # Run the parent validation (auth + tokens)
         # These are basically validations TokenObtainPairView would run
@@ -536,6 +544,7 @@ class Verify2FAView(APIView):
 ####
 
 class GoogleOAuthView(APIView):
+    throttle_classes = [LoginThrottle]
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):

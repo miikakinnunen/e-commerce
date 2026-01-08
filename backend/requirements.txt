@@ -38,3 +38,6 @@ urllib3==2.5.0
 stripe==13.1.0
 django-cryptography-5
 celery
+django-extensions
+werkzeug
+pyOpenSSL

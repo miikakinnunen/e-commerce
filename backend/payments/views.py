@@ -23,6 +23,14 @@ logger = logging.getLogger(__name__)
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
 
+from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
+class PaymentUserThrottle(UserRateThrottle):
+    rate = "3/minute"
+
+class PaymentAnonThrottle(AnonRateThrottle):
+    rate = "3/minute"
+
+
 def send_order_confirmation(order, success):
         
 
@@ -53,7 +61,10 @@ class CreatePaymentIntentView(APIView):
     Returns: { client_secret, payment_intent_id }
     """
     permission_classes = [permissions.AllowAny]  # allow guests if your workflow supports guest orders
-
+    throttle_classes = [
+        PaymentAnonThrottle,
+        PaymentUserThrottle,
+    ]
     
 
     def post(self, request):

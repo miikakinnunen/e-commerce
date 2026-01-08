@@ -11,7 +11,7 @@ pkill -f "npm run dev" 2> /dev/null || true
 
 # 2. Stop Django backend
 echo "Attempting to stop Django backend (runserver)..."
-pkill -f "manage.py runserver" 2> /dev/null || true
+pkill -f "manage.py runserver_plus" 2> /dev/null || true
 
 # 3. Stop Celery worker
 echo "Attempting to stop Celery worker..."

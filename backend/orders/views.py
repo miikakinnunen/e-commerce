@@ -23,6 +23,20 @@ from django.db import transaction
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
 logger = logging.getLogger(__name__)
+from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
+
+class OrderCreateAnonThrottle(AnonRateThrottle):
+    rate = "3/minute"
+
+class OrderCreateUserThrottle(UserRateThrottle):
+    rate = "10/minute"
+
+class OrderCancelAnonThrottle(AnonRateThrottle):
+    rate = "2/minute"
+
+class OrderCancelUserThrottle(UserRateThrottle):
+    rate = "5/minute"
+
 
 class PendingOrderView(APIView):
     permission_classes = [permissions.AllowAny]
@@ -49,7 +63,10 @@ class OrderListCreateView(generics.ListCreateAPIView):
     pagination_class = None
     permission_classes = [permissions.AllowAny]
     serializer_class = OrderSerializer
-
+    throttle_classes = [
+        OrderCreateAnonThrottle,
+        OrderCreateUserThrottle,
+    ]
 
     def get_queryset(self):
         user = self.request.user
@@ -117,6 +134,10 @@ class ShippingOptionListView(generics.ListAPIView):
 
 class OrderCancelView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [
+        OrderCancelAnonThrottle,
+        OrderCancelUserThrottle,
+    ]
 
     def post(self, request, pk):
         order = None

@@ -33,6 +33,22 @@ from django.db.models.functions import Coalesce
 import logging
 logger = logging.getLogger(__name__)
 
+# Throttling related
+from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
+
+class SearchAnonThrottle(AnonRateThrottle):
+    rate = "15/minute"
+
+class SearchUserThrottle(UserRateThrottle):
+    rate = "60/minute"
+
+
+class SuggestAnonThrottle(AnonRateThrottle):
+    rate = "10/minute"
+
+class SuggestUserThrottle(UserRateThrottle):
+    rate = "30/minute"
+
 
 
 class ReviewVoteView(APIView):
@@ -65,6 +81,14 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
     search_fields = ["title", "description", "authors__name", "brand__name", "category__name"]
     ordering_fields = ["price", "title"]  # ✅ add "relevance"
     ordering = ["price"]
+
+    def get_throttles(self):
+        if self.action == "list":
+            return [
+                SearchAnonThrottle(),
+                SearchUserThrottle(),
+            ]
+        return super().get_throttles()
 
     # ------------------------------------------------------
     # Utility: cache key builder
@@ -180,7 +204,7 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
     # ------------------------------------------------------
     # facets() for filters
     # ------------------------------------------------------
-    @action(detail=False, methods=["get"])
+    @action(detail=False, methods=["get"], throttle_classes=[SearchAnonThrottle, SearchUserThrottle],)
     def facets(self, request):
         cache_key = self.make_cache_key("facets", request.query_params)
         cached = cache.get(cache_key)
@@ -215,7 +239,7 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
     # ------------------------------------------------------
     # suggest() endpoint
     # ------------------------------------------------------
-    @action(detail=False, methods=["get"])
+    @action(detail=False, methods=["get"], throttle_classes=[SuggestAnonThrottle, SuggestUserThrottle])
     def suggest(self, request):
         q = request.query_params.get("q", "").strip()
         if not q:
@@ -245,7 +269,7 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
     # List reviews for a book
     # GET /books/<id>/reviews/
     # ---------------------------------------
-    @action(detail=True, methods=["get"])
+    @action(detail=True, methods=["get"], throttle_classes=[SearchAnonThrottle, SearchUserThrottle],)
     def reviews(self, request, pk=None):
         paginated_response = None
         book = self.get_object()
@@ -285,7 +309,7 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
     # Create a new review
     # POST /books/<id>/review/
     # ---------------------------------------
-    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated])
+    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated], throttle_classes=[SearchAnonThrottle, SearchUserThrottle],)
     def submit_review(self, request, pk=None):
         book = self.get_object()
         serializer = ReviewCreateSerializer(
@@ -297,7 +321,7 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
     
 
     # endpoint for new arrivals
-    @action(detail=False, methods=["get"])
+    @action(detail=False, methods=["get"], throttle_classes=[SearchAnonThrottle, SearchUserThrottle],)
     def new_arrivals(self, request):
         cache_key = "books:new_arrivals"
         cached = cache.get(cache_key)
@@ -318,7 +342,7 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
         return Response(serializer.data)
     
     # endpoint for best sellers
-    @action(detail=False, methods=["get"])
+    @action(detail=False, methods=["get"], throttle_classes=[SearchAnonThrottle, SearchUserThrottle],)
     def best_sellers(self, request):
         cache_key = "books:best_sellers"
         cached = cache.get(cache_key)
@@ -339,7 +363,7 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
     
 
     # endpoint for top rated
-    @action(detail=False, methods=["get"])
+    @action(detail=False, methods=["get"], throttle_classes=[SearchAnonThrottle, SearchUserThrottle],)
     def top_rated(self, request):
         cache_key = "books:top_rated"
         cached = cache.get(cache_key)

@@ -10,7 +10,7 @@ docker run -d --rm --name rabbitmq \
 echo "Starting Django backend..."
 cd backend
 source venv/bin/activate 
-python manage.py runserver &
+python manage.py runserver_plus   --cert-file certs/cert.pem   --key-file certs/key.pem &
 
 echo "Starting Celery worker..."
 #export CELERY_BROKER_URL=amqp://guest:guest@localhost:5672//
