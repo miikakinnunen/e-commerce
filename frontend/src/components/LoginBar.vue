@@ -26,7 +26,7 @@
       v-if="isOpen"
       class="absolute right-0 top-full mt-2 w-auto bg-white border border-gray-200 shadow-md rounded-md flex flex-col z-50"
     >
-      <div v-if="auth.user?.is_superuser">asdfa</div>
+      
       <div v-if="!auth.user" class="flex flex-col">
         <router-link
           to="/login"

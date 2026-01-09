@@ -391,7 +391,8 @@ class CustomLoginView(TokenObtainPairView):
             key="refresh_token",
             value=str(refresh),
             httponly=True,
-            secure=False,       # only over HTTPS
+            #secure=not settings.DEBUG,  #http value
+            secure=True,
             samesite="Lax", 
             #partitioned=True,
             max_age=7*24*60*60, # 7 days
@@ -432,7 +433,8 @@ class CookieTokenRefreshView(TokenRefreshView):
                 key="refresh_token",
                 value=new_refresh,
                 httponly=True,
-                secure=False,     # ⚠️ change to True in production (HTTPS)
+                #secure=not settings.DEBUG,  #http value
+                secure=True,
                 samesite="Lax",
                 max_age=7*24*60*60,
             )
@@ -532,7 +534,8 @@ class Verify2FAView(APIView):
             key="refresh_token",
             value=str(refresh),
             httponly=True,
-            secure=False,       # only over HTTPS
+            #secure=not settings.DEBUG,  #http value
+            secure=True,       # only over HTTPS
             samesite="Lax", # protect CSRF
             #partitioned=True,
             max_age=7*24*60*60, # 7 days
@@ -669,7 +672,8 @@ class GoogleOAuthView(APIView):
             key="refresh_token",
             value=str(refresh),
             httponly=True,
-            secure=not settings.DEBUG,  # True in prod
+            #secure=not settings.DEBUG,  #http value
+            secure=True,
             samesite="None" if not settings.DEBUG else "Lax",
             max_age=int(getattr(settings, "SIMPLE_JWT", {}).get("REFRESH_TOKEN_LIFETIME", 7*24*60*60).total_seconds())
             if hasattr(settings, "SIMPLE_JWT") else 7*24*60*60,

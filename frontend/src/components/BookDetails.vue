@@ -38,9 +38,9 @@
         </div>
         
         <div class="flex items-center mb-1">
-          <h2 class="text-2xl font-semibold text-gray-800 mr-3">
+          <h1 class="text-2xl font-semibold text-gray-800 mr-3">
               {{ book.title }}
-          </h2>
+          </h1>
 
           <!-- SWITCHED TO STAR COMPONENT
               <div class="ml-3 flex items-center" style="width: 80px">
@@ -101,7 +101,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from "vue";
+import { useHead } from "@vueuse/head";
+import { computed, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useCatalogStore } from "../stores/catalog";
 import notAvailableImage from "../assets/not-available.png";
@@ -115,6 +116,12 @@ const route = useRoute();
 const router = useRouter();
 const catalog = useCatalogStore();
 const cartStore = useCartStore();
+const book = computed(() => catalog.currentBook);
+
+const authorsText = computed(() =>
+  book.value ? book.value.authors.map((a) => a.name).join(", ") : ""
+);
+
 
 
 onMounted(async () => {
@@ -137,11 +144,32 @@ function starRatings(rating: number) {
 // const book = computed(() =>
 //   catalog.books.find((b) => b.id === Number(route.params.id))
 // );
-const book = computed(() => catalog.currentBook);
 
-const authorsText = computed(() =>
-  book.value ? book.value.authors.map((a) => a.name).join(", ") : ""
-);
+useHead(() => {
+  if (!book.value) {
+    return {
+      title: `Loading book… | Niinuli's book shop`
+    }
+  }
+
+  return {
+    title: `${book.value.title} | Niinuli's book shop`,
+    meta: [
+      {
+        name: 'description',
+        content:
+          book.value.description?.slice(0, 155) ||
+          `Buy ${book.value.title} online.`
+      }
+    ],
+    link: [
+      {
+        rel: 'canonical',
+        href: `https://localhost:5173/book/${route.params.id}`
+      }
+    ]
+  }
+})
 
 function goBack() {
   cartStore.error = null

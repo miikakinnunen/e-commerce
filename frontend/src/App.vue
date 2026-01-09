@@ -5,12 +5,15 @@
     
     <!-- Once loaded, show router -->
     <router-view v-else />
+    <site-footer />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { useAuthStore } from "./stores/auth";
+import SiteFooter from "./components/SiteFooter.vue";
+
 
 const auth = useAuthStore();
 const loading = ref(true);

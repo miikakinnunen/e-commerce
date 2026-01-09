@@ -42,6 +42,9 @@
 
 <script setup lang="ts">
 import { ref, reactive } from "vue";
+import { adminContactService } from "../services/admin";
+import { useHead } from '@vueuse/head'
+
 
 const form = reactive({
   name: "",
@@ -53,21 +56,37 @@ const loading = ref(false);
 const success = ref("");
 const error = ref("");
 
+useHead(() => {
+  return {
+    title: `Contact Support | Niinuli's Book Shop`,
+    meta: [
+      {
+        name: 'description',
+        content: `Need help from our support team? Contact Niinuli's Book Shop for assistance with books, shipping or techincal issues`
+      },
+      {
+      rel: 'canonical',
+      href: 'https://localhost:5173/contact'
+    }
+    ]
+  }
+})
+
 async function submit() {
   success.value = "";
   error.value = "";
   loading.value = true;
 
   try {
-    // Placeholder: wire to backend later
-    await new Promise(r => setTimeout(r, 800));
+    const res = await adminContactService.submitContactForm(form)
+    console.log("RES ", res)
 
     success.value = "Your message has been sent. We'll get back to you shortly.";
     form.name = "";
     form.email = "";
     form.message = "";
-  } catch {
-    error.value = "Failed to send message.";
+  } catch (err:any) {
+    error.value = err.response?.data?.detail ||  "Failed to send message.";
   } finally {
     loading.value = false;
   }

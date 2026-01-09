@@ -38,6 +38,12 @@ import BookDetails from "../components/BookDetails.vue";
 import { useCartStore } from "../stores/cart";
 import { useRoute, useRouter } from "vue-router";
 import EntryHome from "./EntryHome.vue";
+import { useHead } from '@vueuse/head'
+
+//const isBookPage = computed(() => route.params.id)
+//const isHomePage = computed(() => !route.params.id && !isFilterActive.value)
+//const isListingPage = computed(() => !route.params.id && isFilterActive.value)
+const selectedCategory = computed(() => catalog.filters?.category ?? null);
 
 const route = useRoute();
 const router = useRouter();
@@ -54,6 +60,37 @@ const isFilterActive = computed(() => {
 const DEBOUNCE_MS = 300;
 let booksTimer: number | null = null;
 let facetsTimer: number | null = null;
+
+useHead(() => {
+
+  if (selectedCategory.value) {
+    return {
+      title: `${catalog.filters.category} | Niinuli's Book Shop`,
+      meta: [
+        {
+          name: 'description',
+          content: `Books listed as ${catalog.filters.category}`
+        },
+        {
+          name: 'robots',
+          content: 'noindex,follow'
+        }
+      ]
+    }
+  }
+
+  // Home page (default)
+  return {
+    title: 'Online Bookstore | Buy Books Online',
+    meta: [
+      {
+        name: 'description',
+        content: 'Discover bestselling and new books. Fast delivery and great prices.'
+      }
+    ]
+  }
+})
+
 
 function scheduleLoad() {
   if (booksTimer) clearTimeout(booksTimer);

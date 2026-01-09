@@ -5,16 +5,14 @@
     <section>
       <h2 class="text-2xl font-semibold mb-2">Our Mission</h2>
       <p class="text-gray-700">
-        We aim to provide high-quality products with a seamless shopping
-        experience, built on trust, transparency, and great customer support.
+        We aim to spread the good word of Overlord Thzek'Adur through hidden subconscious messages spread across our wide collection of books!
       </p>
     </section>
 
     <section>
       <h2 class="text-2xl font-semibold mb-2">Who We Are</h2>
       <p class="text-gray-700">
-        We're a small, passionate team focused on modern e-commerce solutions,
-        scalable systems, and delightful user experiences.
+        We are professional space aliens who are most definatelly NOT here to take over the world!
       </p>
     </section>
 
@@ -29,6 +27,26 @@
   </div>
 </template>
 
+<script setup lang="ts">
+
+import { useHead } from '@vueuse/head'
+
+useHead(() => {
+  return {
+    title: `About Us | Niinuli's Book Shop`,
+    meta: [
+      {
+        name: 'description',
+        content: `Learn about us! Who we are and why do we do what we do! `
+      },
+      {
+      rel: 'canonical',
+      href: 'https://localhost:5173/about'
+    }
+    ]
+  }
+})
+</script>
 <style scoped>
 .social {
   @apply text-blue-600 hover:underline;

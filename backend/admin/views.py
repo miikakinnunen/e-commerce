@@ -39,6 +39,79 @@ import io
 
 from rest_framework.parsers import MultiPartParser, FormParser
 
+from rest_framework.throttling import AnonRateThrottle
+from django.core.mail import send_mail
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
+from django.utils.html import strip_tags
+
+class ContactThrottle(AnonRateThrottle):
+    rate ="5/hour"
+
+
+class ContactSupportView(APIView):
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [ContactThrottle]
+
+    def post(self, request):
+        print("asdfasdf", request.data)
+        name = request.data.get("name", "").strip()
+        email = request.data.get("email", "").strip()
+        message = request.data.get("message", "").strip()
+
+        print("name ", name)
+        print("email ", email)
+        print("message ", message)
+
+        # ---- validation ----
+        if not name or not email or not message:
+            return Response({"detail": "All fields are required."}, status=400)
+
+        if len(name) > 100:
+            return Response({"detail": "Name too long."}, status=400)
+
+        try:
+            validate_email(email)
+        except ValidationError:
+            return Response({"detail": "Invalid email address."}, status=400)
+
+        if len(message) < 10:
+            return Response({"detail": "Message too short."}, status=400)
+
+        # ---- send email ----
+        subject = f"Support request from {name}"
+
+        # HTML Version (Noticeable formatting)
+        html_body = f"""
+        <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; border-left: 5px solid #2563eb; padding-left: 15px;">
+            <h2 style="color: #2563eb;">New Support Request</h2>
+            <p><strong>From:</strong> {name}</p>
+            <p><strong>Email:</strong> <a href="mailto:{email}">{email}</a></p>
+            <hr style="border: 0; border-top: 1px solid #eee;" />
+            <p><strong>Message:</strong></p>
+            <div style="background: #f9f9f9; padding: 15px; border-radius: 5px; font-style: italic;">
+                {message}
+            </div>
+        </div>
+        """
+
+        # Plain text version (Fallback for older email clients)
+        plain_message = strip_tags(html_body)
+
+        send_mail(
+            subject,
+            plain_message,
+            settings.DEFAULT_FROM_EMAIL,
+            [settings.EMAIL_HOST_USER],  # admin inbox
+            html_message=html_body
+        )
+
+        return Response(
+            {"detail": "Message sent successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+
 class AdminBasePermission(permissions.IsAdminUser):
     """Can extend later for staff roles"""
     pass

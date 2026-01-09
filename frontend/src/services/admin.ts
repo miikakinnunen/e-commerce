@@ -299,3 +299,10 @@ export const adminReviewService = {
     await api.delete(`/admin/reviews/${review_id}/`);
   }
 }
+
+export const adminContactService = {
+  async submitContactForm(form: any) {
+    const res = await api.post(`/admin/contact/`, form)
+    return res.data
+  } 
+}

@@ -8,7 +8,7 @@ from .views import (
     AdminUserListView, AdminUserDetailView,
     AdminShippingListCreateView, AdminShippingOptionDetailView,
     AdminReviewListView, AdminReviewUpdateDestroyView,
-    AdminBookBulkUploadView,
+    AdminBookBulkUploadView, ContactSupportView
 )
 
 urlpatterns = [
@@ -38,4 +38,6 @@ urlpatterns = [
     path("reviews/<int:pk>/", AdminReviewUpdateDestroyView.as_view()),
 
     path("bulk-upload/", AdminBookBulkUploadView.as_view()),
+
+    path("contact/", ContactSupportView.as_view()),
 ]
