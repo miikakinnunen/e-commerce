@@ -1,10 +1,13 @@
 <template>
-  <div class="price-slider my-4">
-    <label class="block mb-2 font-medium text-gray-700">Price Range</label>
+  <fieldset class="price-slider my-4">
+    <legend class="block mb-2 font-semibold text-gray-800">
+      Price range
+    </legend>
 
     <!-- Number Inputs -->
     <div class="flex items-center gap-2 mb-2">
       <input
+        id="min-price"
         type="number"
         v-model.number="localMin"
         @input="emitChange"
@@ -14,6 +17,7 @@
       />
       <span class="text-gray-500">–</span>
       <input
+        id="max-price"
         type="number"
         v-model.number="localMax"
         @input="emitChange"
@@ -30,6 +34,7 @@
       :max="35"
       v-model.number="localMin"
       @change="emitChange"
+      aria-label="Minimum price"
       class="w-full h-2 bg-gray-200 rounded-lg accent-blue-600 mb-1"
     />
     <input
@@ -38,9 +43,10 @@
       :max="70"
       v-model.number="localMax"
       @change="emitChange"
+      aria-label="Maximum price"
       class="w-full h-2 bg-gray-200 rounded-lg accent-blue-600"
     />
-  </div>
+  </fieldset>
 </template>
 
 <script setup lang="ts">

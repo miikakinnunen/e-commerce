@@ -1,5 +1,11 @@
 <template>
-  <aside class="p-4 bg-white rounded shadow space-y-6">
+  <aside
+    class="p-4 bg-slate-200 rounded shadow space-y-6"
+    aria-labelledby="filters-title"
+  >
+    <h2 id="filters-title" class="text-lg font-semibold text-gray-900">
+      Filters
+    </h2>
     <!-- Price Slider -->
     <PriceSlider
       v-if="facets"
@@ -15,21 +21,24 @@
     <!-- Clear Filters -->
     <button
       v-if="hasAnyFilter"
+      type="button"
+      aria-label="Clear all filters"
       @click="clearAll"
-      class="mt-2 px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600"
+      class="mt-2 px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-400"
     >
       Clear filters
     </button>
 
+
     <!-- Categories -->
     <section v-if="facets">
-      <h4 class="font-semibold mb-2">Categories</h4>
+      <h3 class="font-bold mb-2 text-gray-800">Categories</h3>
       <ul class="space-y-1">
         <li v-for="c in facets.categories" :key="c.category__id">
           <button
             @click="toggleCategory(c.category__name)"
             :class="[
-              'w-full text-left px-2 py-1 rounded hover:bg-gray-100',
+              'w-full text-left font-semibold text-gray-800 px-2 py-1 rounded-md hover:bg-blue-200 border bg-white',
               selectedCategory === c.category__name ? 'bg-blue-100 font-medium' : ''
             ]"
           >
@@ -41,13 +50,13 @@
 
     <!-- Brands -->
     <section v-if="facets">
-      <h4 class="font-semibold mb-2">Brands</h4>
+      <h3 class="font-semibold mb-2">Brands</h3>
       <ul class="space-y-1">
         <li v-for="b in facets.brands" :key="b.brand__id">
           <button
             @click="toggleBrand(b.brand__name)"
             :class="[
-              'w-full text-left px-2 py-1 rounded hover:bg-gray-100',
+              'w-full text-left px-2 py-1 rounded-md hover:bg-blue-200 bg-white font-semibold text-gray-800',
               selectedBrand === b.brand__name ? 'bg-blue-100 font-medium' : ''
             ]"
           >

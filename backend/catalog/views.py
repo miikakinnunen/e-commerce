@@ -37,16 +37,20 @@ logger = logging.getLogger(__name__)
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 
 class SearchAnonThrottle(AnonRateThrottle):
+    scope = 'search_anon_throttle'
     rate = "15/minute"
 
 class SearchUserThrottle(UserRateThrottle):
+    scope = 'search_user_throttle'
     rate = "60/minute"
 
 
 class SuggestAnonThrottle(AnonRateThrottle):
+    scope = 'suggest_anon_throttle'
     rate = "10/minute"
 
 class SuggestUserThrottle(UserRateThrottle):
+    scope = 'suggest_user_throttle'
     rate = "30/minute"
 
 
@@ -216,12 +220,12 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
         categories = (
             qs.values("category__id", "category__name")
             .annotate(count=Count("id"))
-            .order_by("-count")
+            .order_by("category__name")
         )
         brands = (
             qs.values("brand__id", "brand__name")
             .annotate(count=Count("id"))
-            .order_by("-count")
+            .order_by("brand__name")
         )
         price_agg = qs.aggregate(min_price=Min("price"), max_price=Max("price"))
 
@@ -229,8 +233,8 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
             "categories": list(categories),
             "brands": list(brands),
             ## Uncommenting lines below makes frontend update slider range to match found books, but it feel clunky for the user
-            #"price_min": price_agg["min_price"],
-            #"price_max": price_agg["max_price"],
+            "price_min": price_agg["min_price"],
+            "price_max": price_agg["max_price"],
         }
 
         cache.set(cache_key, data, timeout=60)

@@ -1,44 +1,36 @@
 <template>
-  <div class="max-w-7xl mx-auto px-4 py-8">
-    <!-- Hero -->
-    <!-- <section
-      class="mb-12 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-8"
+  <div class="max-w-7xl mx-auto px-4 py-6 sm:py-10">
+    
+    <section 
+      class="mb-12 rounded-2xl bg-gradient-to-r from-indigo-700 to-purple-700 text-white p-6 sm:p-10 shadow-lg"
+      aria-labelledby="hero-title"
     >
-      <h1 class="text-4xl font-bold mb-3">
+      <h1 id="hero-title" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold mb-4 leading-tight">
         Discover your next favorite book
       </h1>
-      <p class="text-lg opacity-90 mb-6">
-        Browse new arrivals, best sellers, and top rated books.
+      <p class="text-base sm:text-lg opacity-90 mb-8 max-w-2xl">
+        Explore our curated selection of new arrivals, best sellers, and top-rated books from authors around the world.
       </p>
 
-      <RouterLink
-        to="/book"
-        class="inline-block bg-white text-indigo-600 font-semibold px-6 py-3 rounded-lg shadow hover:bg-gray-100 transition"
-      >
-        Browse catalog
-      </RouterLink>
-    </section> -->
+    </section>
 
-    <!-- New Arrivals -->
-    <BookCarousel
-      title="New Arrivals"
-      :books="newArrivals"
-      link="/book?ordering=-created_at"
-    />
+    <div class="space-y-4">
+      <BookCarousel
+        title="New Arrivals"
+        :books="newArrivals"
+        class="text-gray-200"
+      />
 
-    <!-- Best Sellers -->
-    <BookCarousel
-      title="Best Sellers"
-      :books="bestSellers"
-      link="/book?ordering=-sold_count"
-    />
+      <BookCarousel
+        title="Best Sellers"
+        :books="bestSellers"
+      />
 
-    <!-- Top Rated -->
-    <BookCarousel
-      title="Top Rated"
-      :books="topRated"
-      link="/book?ordering=relevance"
-    />
+      <BookCarousel
+        title="Top Rated"
+        :books="topRated"
+      />
+    </div>
   </div>
 </template>
 

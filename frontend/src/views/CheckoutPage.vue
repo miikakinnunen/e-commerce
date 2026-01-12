@@ -1,211 +1,222 @@
 <template>
   <div class="container mx-auto p-6">
+    <main role="main" aria-labelledby="checkout-title">
 
-    <button
-      @click="goBack"
-      class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition"
-    >
-      ← Back
-    </button>
+      <!-- Navigation -->
+      <button
+        @click="goBack"
+        class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition"
+      >
+        ← Back to cart
+      </button>
 
-    <button
-      @click="mainPage"
-      class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition"
-    >
-      Back to Main Page
-    </button>
+      <!-- Heading -->
+      <h1 id="checkout-title" class="text-2xl font-bold mb-6">
+        Checkout
+      </h1>
 
+      <div class="grid md:grid-cols-2 gap-8">
 
-    <h1 class="text-2xl font-bold mb-4">Checkout</h1>
-    
-    <div class="grid md:grid-cols-2 gap-8">
-      <!-- Left: User and Address Form -->
-      <form v-if="!order" @submit.prevent="submitOrder" class="space-y-4">
-        <h2 class="text-xl font-semibold">Shipping Information</h2>
-
-        <div class="grid grid-cols-2 gap-4">
-          <input
-            v-model="form.first_name"
-            type="text"
-            placeholder="First Name"
-            required
-            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-          />
-          <input
-            v-model="form.last_name"
-            type="text"
-            placeholder="Last Name"
-            required
-            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-          />
-        </div>
-
-        <input
-          v-model="form.email"
-          type="email"
-          placeholder="Email"
-          required
-          class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-        />
-        <p v-if="errors.email" class="error">{{ errors.email }}</p>
-
-        <div class="relative">
-          <input
-            v-model="form.shipping_address.address_line1"
-            type="text"
-            placeholder="Building address e.g Maaherrantie 5"
-            required
-            @input="fetchSuggestions(form.shipping_address.address_line1)"
-            @focus="showSuggestions = suggestions.length > 0"
-            @blur="() => handleBlur()"
-            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-          />
-          <ul
-            v-if="showSuggestions"
-            class="absolute z-10 bg-white border border-gray-200 rounded shadow-md w-full max-h-48 overflow-auto mt-1"
-          >
-            <li
-              v-for="(s, index) in suggestions"
-              :key="index"
-              @click="selectSuggestion(s)"
-              class="p-2 hover:bg-gray-100 cursor-pointer text-sm"
-            >
-              {{ s.formatted }}
-            </li>
-          </ul>
-        </div>
-
-        <input
-          v-model="form.shipping_address.address_line2"
-          type="text"
-          placeholder="Appartment address e.g B 23"
-          class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-        />
-
-        <div class="grid grid-cols-3 gap-4">
-          <input
-            v-model="form.shipping_address.postal_code"
-            type="text"
-            placeholder="Postal Code"
-            required
-            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-          />
-          <input
-            v-model="form.shipping_address.city"
-            type="text"
-            placeholder="City"
-            required
-            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-          />
-          <input
-            v-model="form.shipping_address.country"
-            type="text"
-            placeholder="Country"
-            required
-            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-          />
-          <input
-            v-model="form.shipping_address.phone_number"
-            type="text"
-            placeholder="Phone number e.g +358..."
-            required
-            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-          />
-          
-        </div>
-        <p v-if="errors.phone_number" class="error justify-center rounded p-3 text-center bg-red-100 text-md font-bold mt-4 text-red-500">{{ errors.phone_number }}</p>
-
-        <div v-if=authStore.user class="space-y-2">
-          <label class="flex items-center space-x-2">
-            <input type="checkbox" v-model="saveAddress" class="accent-blue-600" />
-            <span>Save this address for future checkouts</span>
-          </label>
-
-          <label v-if="saveAddress" class="flex items-center space-x-2 ml-4">
-            <input type="checkbox" v-model="setAsDefault" class="accent-blue-600" />
-            <span>Set as default address</span>
-          </label>
-        </div>
-
-        
-        <ShippingOptions />
-        
-
-
-        <button
-          type="submit"
-          :disabled="orderStore.loading"
-          class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        <!-- LEFT: FORM -->
+        <form
+          v-if="!order"
+          @submit.prevent="submitOrder"
+          class="space-y-5 border rounded-md p-3"
+          novalidate
         >
-          {{ orderStore.loading ? "Processing..." : "Place Order" }}
-        </button>
+          <h2 class="text-xl font-semibold">
+            Shipping information
+          </h2>
 
-        <div v-if="message.text" :class="[
-          'mt-4 p-3 rounded text-center',
-          message.type === 'success' ? 'bg-green-100 text-green-700' :
-          message.type === 'error' ? 'bg-red-100 text-red-700' :
-          ''
-        ]">
-          {{ message.text }}
-        </div>
+          <!-- Name -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">First name</label>
+              <input
+                v-model="form.first_name"
+                required
+                class="input"
+              />
+            </div>
 
-        <div v-if="orderStore.message" class="flex justify-center rounded p-3 text-center bg-green-100 text-md font-bold mt-4 text-green-500">{{ orderStore.message }}</div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Last name</label>
+              <input
+                v-model="form.last_name"
+                required
+                class="input"
+              />
+            </div>
+          </div>
 
-        <!-- Remove this in finished product -->
-        <div v-if="orderStore.error" class="flex justify-center rounded p-3 text-center bg-red-100 text-md font-bold mt-4 text-red-500">{{ orderStore.error }}</div>
+          <!-- Email -->
+          <div>
+            <label class="block text-sm font-medium mb-1">Email</label>
+            <input
+              v-model="form.email"
+              type="email"
+              required
+              aria-invalid="!!errors.email"
+              aria-describedby="email-error"
+              class="input w-2/3"
+            />
+            <p
+              v-if="errors.email"
+              id="email-error"
+              class="text-sm text-red-600 mt-1"
+            >
+              {{ errors.email }}
+            </p>
+          </div>
 
-        
-      </form>
-      <div v-if="!order">
-        <CheckoutProducts />
-      </div>
-      <div v-else>
-        <OrderConfirmationComponent />
-      </div>
+          <!-- Address autocomplete -->
+          <div class="relative">
+            <label class="block text-sm font-medium mb-1">
+              Street address
+            </label>
 
-      <!-- Stripe Payment Element appears here after order creation -->
-      <div v-if="orderStore.stripe_secret" class="mt-8">
-        <StripePaymentForm
-          :clientSecret="orderStore.stripe_secret"
-          :orderId="orderStore.order.id"
-          @paymentSuccess="handlePaymentSuccess"
-          @paymentError="handlePaymentError"
-        />
-      </div>
-      
-      <!-- Right: Cart Summary 
-      <div>
-        <h2 class="text-xl font-semibold mb-3">Order Summary</h2>
+            <input
+              v-model="form.shipping_address.address_line1"
+              required
+              aria-autocomplete="list"
+              aria-expanded="showSuggestions"
+              aria-controls="address-suggestions"
+              @input="fetchSuggestions(form.shipping_address.address_line1)"
+              @focus="showSuggestions = suggestions.length > 0"
+              class="input w-2/3"
+              placeholder="Building address e.g Maaherrantie 5"
+            />
 
-        <div v-if="cartLoading" class="text-center py-6 text-gray-500">
-          Loading cart...
-        </div>
+            <ul
+              v-if="showSuggestions"
+              id="address-suggestions"
+              role="listbox"
+              class="absolute z-10 bg-white border rounded shadow w-full max-h-48 overflow-auto mt-1"
+            >
+              <li
+                v-for="(s, i) in suggestions"
+                :key="i"
+                role="option"
+                tabindex="0"
+                @click="selectSuggestion(s)"
+                @keydown.enter.prevent="selectSuggestion(s)"
+                class="p-2 hover:bg-gray-100 cursor-pointer text-sm"
+              >
+                {{ s.formatted }}
+              </li>
+            </ul>
+          </div>
 
-        <div v-else-if="cart.items.length"> 
-          <div
-            v-for="item in cart.items"
-            :key="item.id"
-            class="flex justify-between mb-2"
+          <!-- Address line 2 -->
+          <div>
+            <label class="block text-sm font-medium mb-1">
+              Apartment / unit
+            </label>
+            <input
+              v-model="form.shipping_address.address_line2"
+              class="input"
+              placeholder="Appartment address e.g B 23"
+
+            />
+          </div>
+
+          <!-- City / postal / country -->
+          <div class="grid grid-cols-3 gap-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">Postal code</label>
+              <input v-model="form.shipping_address.postal_code" required class="input" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">City</label>
+              <input v-model="form.shipping_address.city" required class="input" />
+            </div>
+            
+          </div>
+
+          <div class="grid grid-cols-1">
+            <div>
+              <label class="block text-sm font-medium mb-1">Country</label>
+              <input v-model="form.shipping_address.country" required class="input" />
+            </div>
+          </div>
+
+          <!-- Phone -->
+          <div>
+            <label class="block text-sm font-medium mb-1">Phone number</label>
+            <input
+              v-model="form.shipping_address.phone_number"
+              required
+              aria-invalid="!!errors.phone_number"
+              class="input"
+              placeholder="Phone number e.g +358..."
+            />
+            <p v-if="errors.phone_number" class="text-sm text-red-600 mt-1">
+              {{ errors.phone_number }}
+            </p>
+          </div>
+
+          <!-- Save address -->
+          <div v-if="authStore.user" class="space-y-2">
+            <label class="flex items-center gap-2">
+              <input type="checkbox" v-model="saveAddress" />
+              <span>Save this address</span>
+            </label>
+
+            <label v-if="saveAddress" class="flex items-center gap-2 ml-4">
+              <input type="checkbox" v-model="setAsDefault" />
+              <span>Set as default</span>
+            </label>
+          </div>
+
+          <!-- Shipping -->
+          <ShippingOptions />
+
+          <!-- Submit -->
+          <button
+            type="submit"
+            :disabled="orderStore.loading || !orderStore.selectedShippingOption"
+            class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:opacity-50"
           >
-            <span>{{ item.book.title }} (x{{ item.quantity }})</span>
-            <span>€{{ (Number(item.book.price) * item.quantity).toFixed(2) }}</span>
+            {{ orderStore.loading ? "Processing…" : "Place order" }}
+          </button>
+
+          <!-- Messages -->
+          <div
+            v-if="orderStore.message"
+            class="bg-green-100 text-green-700 p-3 rounded text-center"
+          >
+            {{ orderStore.message }}
           </div>
-          <hr class="my-3" />
-          <div class="flex justify-between font-semibold">
-            <span>Total:</span>
-            <span>€{{ cart.total }}</span>
+
+          <div
+            v-if="orderStore.error"
+            class="bg-red-100 text-red-700 p-3 rounded text-center"
+          >
+            {{ orderStore.error }}
           </div>
+        </form>
+
+        <!-- RIGHT -->
+        <div v-if="!order">
+          <CheckoutProducts />
         </div>
 
         <div v-else>
-          <p>Your cart is empty.</p>
+          <OrderConfirmationComponent />
+        </div>
+        <div v-if="orderStore.stripe_secret" class="mt-8">
+          <StripePaymentForm
+            :clientSecret="orderStore.stripe_secret"
+            :orderId="orderStore.order.id"
+            @paymentSuccess="handlePaymentSuccess"
+            @paymentError="handlePaymentError"
+          />
         </div>
       </div>
-      -->
-    </div>
+    </main>
   </div>
-
 </template>
+
 
 <script setup lang="ts">
 import { reactive, onMounted, ref, computed } from "vue";
@@ -467,3 +478,9 @@ function handlePaymentError(errMsg: string) {
 }
 
 </script>
+
+<style scoped>
+.input {
+  @apply border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none;
+}
+</style>

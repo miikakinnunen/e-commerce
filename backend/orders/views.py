@@ -26,15 +26,19 @@ logger = logging.getLogger(__name__)
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 
 class OrderCreateAnonThrottle(AnonRateThrottle):
-    rate = "3/minute"
+    scope = 'order_create_anon'
+    rate = "5/minute"
 
 class OrderCreateUserThrottle(UserRateThrottle):
-    rate = "10/minute"
+    scope = 'order_create_user'
+    rate = "5/minute"
 
 class OrderCancelAnonThrottle(AnonRateThrottle):
-    rate = "2/minute"
+    scope = 'order_cancel_anon'
+    rate = "5/minute"
 
 class OrderCancelUserThrottle(UserRateThrottle):
+    scope = 'order_cancel_user'
     rate = "5/minute"
 
 

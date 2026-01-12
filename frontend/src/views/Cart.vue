@@ -1,34 +1,48 @@
 <template>
-  <div class="cart-page container mx-auto py-8 max-w-4xl">
-    <h1 class="text-2xl font-semibold mb-6">Your Cart</h1>
+  <main class="cart-page container mx-auto py-8 max-w-4xl">
+    <h1 class="text-2xl font-semibold mb-6">
+      Your Cart
+    </h1>
 
-    <!-- Empty cart -->
-     <button
+    <!-- Back -->
+    <button
       @click="goBack"
-      class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition"
+      class="mb-6 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition"
+      aria-label="Return to shop"
     >
-      ← Back
+      ← Continue shopping
     </button>
 
-    <div v-if="!cart.items?.length" class="text-gray-500 text-center py-12">
-      <p>Your cart is empty.</p>
-      <RouterLink to="/" class="text-blue-500 hover:underline">
-        Continue shopping
+    <!-- Empty cart -->
+    <div
+      v-if="!cart.items?.length"
+      class="text-gray-500 text-center py-12"
+    >
+      <p class="mb-2">Your cart is empty.</p>
+      <RouterLink to="/" class="text-blue-600 hover:underline">
+        Browse books
       </RouterLink>
     </div>
 
     <!-- Cart table -->
     <div v-else>
       <table class="w-full border border-gray-200 rounded overflow-hidden">
-        <thead class="bg-gray-200 text-left text-gray-600">
+        <caption class="sr-only">
+          Shopping cart items
+        </caption>
+
+        <thead class="bg-gray-100 text-left text-gray-700">
           <tr>
-            <th class="p-3">Product</th>
-            <th class="p-3">Price</th>
-            <th class="p-3 w-20">Qty</th>
-            <th class="p-3">Subtotal</th>
-            <th class="p-3"></th>
+            <th scope="col" class="p-3">Product</th>
+            <th scope="col" class="p-3">Price</th>
+            <th scope="col" class="p-3 w-20">Quantity</th>
+            <th scope="col" class="p-3">Subtotal</th>
+            <th scope="col" class="p-3">
+              <span class="sr-only">Actions</span>
+            </th>
           </tr>
         </thead>
+
         <tbody>
           <CartItemRow
             v-for="item in cart.items"
@@ -40,20 +54,37 @@
         </tbody>
       </table>
 
-      <div v-if="store.error" class="flex justify-center rounded p-3 text-center bg-red-100 text-md font-bold mt-4 text-red-500">{{ store.error }}</div>
+      <!-- Error -->
+      <p
+        v-if="store.error"
+        role="alert"
+        class="mt-4 p-3 rounded bg-red-100 text-red-600 font-medium text-center"
+      >
+        {{ store.error }}
+      </p>
 
+      <!-- Summary -->
       <CartSummary :total="cart.total" class="mt-6" />
+    </div>
 
-      
-    </div>
-    
-    <div v-if="cart.items?.length">
-      <!--CartSuggestions-->
+    <!-- Suggestions -->
+    <section
+      v-if="cart.items?.length"
+      class="mt-10"
+      aria-labelledby="cart-suggestions-heading"
+    >
+      <h2
+        id="cart-suggestions-heading"
+        class="text-lg font-semibold mb-4"
+      >
+        You may also like
+      </h2>
+
       <CartSuggestionComponent />
-    </div>
-    
-  </div>
+    </section>
+  </main>
 </template>
+
 
 <script setup lang="ts">
 import { onMounted, computed } from "vue";

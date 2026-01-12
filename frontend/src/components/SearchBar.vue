@@ -1,19 +1,25 @@
 <template>
-  <div class="relative flex items-center gap-2">
+  <form
+    class="relative flex items-center gap-2"
+    role="search"
+    @submit.prevent="submit"
+  >
     <!-- Input -->
     <input
       v-model="q"
       @input="onInput"
       @keydown.enter.prevent="submit"
-      placeholder="Search books, authors, brands..."
+      placeholder="Search books, authors, brands…"
       aria-label="Search books"
+      :aria-expanded="open"
+      aria-controls="search-suggestions"
       class="flex-1 p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
     />
 
     <!-- Search button -->
     <button
-      @click="submit"
-      class="px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+      type="submit"
+      class="px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 focus:ring-2 focus:ring-blue-400"
     >
       Search
     </button>
@@ -21,23 +27,30 @@
     <!-- Suggestions dropdown -->
     <ul
       v-if="suggestions.length && open"
+      id="search-suggestions"
+      role="listbox"
       class="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded shadow max-h-60 overflow-auto z-10"
     >
       <li
         v-for="s in suggestions"
         :key="s"
+        role="option"
+        tabindex="0"
         @click="choose(s)"
-        class="px-3 py-2 cursor-pointer hover:bg-gray-100"
+        @keydown.enter.prevent="choose(s)"
+        class="px-3 py-2 cursor-pointer hover:bg-gray-100 focus:bg-gray-200"
       >
         {{ s }}
       </li>
     </ul>
-  </div>
+  </form>
 </template>
+
 
 <script setup lang="ts">
 import { ref, watch, onBeforeUnmount, computed } from "vue";
 import { useCatalogStore } from "../stores/catalog";
+
 
 const emit = defineEmits<{
   (e: "search", q: string): void

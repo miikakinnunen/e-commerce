@@ -1,6 +1,6 @@
 <template>
   <button
-    class="relative inline-flex items-center justify-center p-2 text-gray-700 hover:text-blue-600 transition bg-white rounded-full"
+    class="relative inline-flex items-center justify-center p-2 text-gray-700 hover:text-blue-600 transition bg-white rounded-full" 
     @click="toggleDropdown"
     > 
     <svg
@@ -89,6 +89,10 @@ import { ref } from 'vue';
 import { storeToRefs } from "pinia";
 import {  useRouter } from "vue-router";
 import QuickCartComponent from "./QuickCartComponent.vue";
+// import { onClickOutside } from "@vueuse/core";
+
+// const dropdownRef = ref(null);
+// onClickOutside(dropdownRef, closeDropdown);
 
 
 const isOpen = ref(false);

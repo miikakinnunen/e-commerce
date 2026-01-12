@@ -1,59 +1,78 @@
 <template>
-  <div v-if="suggestions.length" class="mt-8 bg-gray-200 p-5 rounded-xl">
-    <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-00 mb-4">
+  <aside
+    v-if="suggestions.length"
+    class="mt-8 bg-gray-100 p-5 rounded-xl"
+    aria-labelledby="cart-suggestions-heading"
+  >
+    <h2
+      id="cart-suggestions-heading"
+      class="text-xl font-semibold text-gray-800 mb-4"
+    >
       You may also like
     </h2>
 
-    <div
+    <ul
       class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"
+      role="list"
     >
-      <div
+      <li
         v-for="book in suggestions"
         :key="book.id"
-        class="bg-white dark:bg-gray-800 shadow rounded-xl overflow-hidden hover:shadow-lg transition-shadow"
+        class="bg-white shadow rounded-xl overflow-hidden hover:shadow-lg transition-shadow focus-within:ring-2 focus-within:ring-blue-500"
       >
-        <button
-          @click="goToBook(book.id)"
-          class="w-full h-48 block overflow-hidden"
+        <!-- Navigation should be a link -->
+        <RouterLink
+          :to="`/book/${book.id}`"
+          class="block h-48 overflow-hidden focus:outline-none"
         >
           <img
             :src="book.image || notAvailableImage"
-            :alt="book.title"
+            :alt="`Cover of ${book.title}`"
             class="w-full h-full object-cover"
+            loading="lazy"
           />
-        </button>
+        </RouterLink>
 
-        <div class="p-3">
+        <div class="p-3 flex flex-col h-full">
           <h3
-            class="text-sm font-medium text-gray-900 dark:text-gray-100 line-clamp-2"
+            class="text-sm font-medium text-gray-900 line-clamp-2"
           >
             {{ book.title }}
           </h3>
 
           <p
-            class="text-xs text-gray-600 dark:text-gray-300 line-clamp-1 mt-1"
+            class="text-xs text-gray-600 line-clamp-1 mt-1"
           >
             {{ getAuthorNames(book.authors) }}
           </p>
 
-          <p class="text-sm font-semibold text-gray-900 dark:text-gray-50 mt-2">
+          <p class="text-sm font-semibold text-gray-900 mt-2">
             €{{ book.price }}
           </p>
 
-          
-          <div v-if="book.stock_quantity > 0" class="mb-3">
-            <AddToCartButton :book-id="book.id" :quantity="1" />
+          <div
+            v-if="book.stock_quantity > 0"
+            class="mt-3"
+          >
+            <AddToCartButton
+              :book-id="book.id"
+              :quantity="1"
+            />
+          </div>
         </div>
+      </li>
+    </ul>
+  </aside>
 
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div v-else-if="loaded" class="mt-6 text-gray-600 dark:text-gray-300 text-sm">
+  <p
+    v-else-if="loaded"
+    class="mt-6 text-gray-600 text-sm"
+    role="status"
+  >
     No suggestions available.
-  </div>
+  </p>
 </template>
+
 
 <script setup>
 import { ref, onMounted } from "vue";
