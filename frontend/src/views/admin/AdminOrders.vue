@@ -37,7 +37,7 @@
             class="w-full p-2 border rounded border-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500"
           >
             <option value="pending">Pending</option>
-            <option value="paid">Payment Received</option>"
+            <option value="paid">Payment Received</option>
             <option value="processed">Processed</option>
             <option value="shipped">Shipped</option>
             <option value="delivered">Delivered</option>
@@ -126,7 +126,7 @@
                   :id="`${item.id}`"
                   type="number"
                   min="0"
-                  :max="item.quantity"
+                  :max="item.quantity-item.refunded_qty"
                   v-model.number="refundQuantities[item.id]" 
                   class="w-16 p-2 border rounded text-center"
               />

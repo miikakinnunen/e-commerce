@@ -152,6 +152,8 @@ const form = ref({
 });
 
 onMounted(async () => {
+  admin.error = "";
+  admin.message = "";
   await admin.fetchShippingOptions();
 });
 
@@ -187,6 +189,16 @@ async function save() {
         admin.displayError("Name required")
         return
     }
+    if (form.value.price < 0) {
+      admin.displayError("Price must be >= 0");
+      return;
+    }
+
+    if (form.value.estimated_days < 1) {
+      admin.displayError("Estimated days must be at least 1");
+      return;
+    }
+
   try {
     if (expanded.value === -1) {
       await admin.createShippingOption(form.value);

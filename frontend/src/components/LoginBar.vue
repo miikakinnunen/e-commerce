@@ -89,6 +89,7 @@ import { useAuthStore } from "../stores/auth";
 import { useCartStore } from '../stores/cart';
 import CartIconButton from './cart/CartIconButton.vue';
 import { onClickOutside } from "@vueuse/core";
+import router from '../router';
 
 const dropdownRef = ref(null);
 onClickOutside(dropdownRef, closeDropdown);
@@ -106,8 +107,13 @@ function closeDropdown() {
 }
 
 const handleLogout = async () => {
-  await auth.logout();
-  cart.clearCart();
-  closeDropdown();
+  try {
+    const res = await auth.logout();
+    cart.clearCart();
+    closeDropdown();
+    router.push("/")
+  } catch (err:any) {
+    console.log("Error logging out")
+  }
 };
 </script>
