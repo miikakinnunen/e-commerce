@@ -18,7 +18,6 @@
       <BookCarousel
         title="New Arrivals"
         :books="newArrivals"
-        class="text-gray-200"
       />
 
       <BookCarousel

@@ -2,7 +2,7 @@
   <div class="p-6 max-w-5xl mx-auto">
 
     
-    <h3 class=" text-4xl font-bold mb-4">Reviews</h3>
+    <h1 class=" text-4xl font-bold mb-4">Reviews</h1>
     <button
         @click="goBack"
         class="mb-4 px-4 py-2 rounded-lg bg-white border border-gray-300 text-sm font-medium hover:bg-gray-50 transition shadow-sm"
@@ -23,8 +23,6 @@
     <p v-if="admin.loading" class="text-gray-500">Loading reviews...</p>
 
 
-    <!-- Error -->
-    <p v-if="admin.error" class="text-red-600">{{ admin.error }}</p>
 
     <!-- Review list -->
     <div v-if="admin.reviews.length" class="space-y-4 mb-6">
@@ -44,11 +42,8 @@
          at {{ new Date(review.created_at).toLocaleString() }} by <strong>UserID #{{ review.user }}</strong>
         </p>
 
-        <!-- 💬 Voting controls -->
-        <div class="flex justify-between items-end">
 
-            <!-- 👍 Helpful -->
-            
+        <div class="flex justify-between items-end">
             <div class="flex gap-4 text-sm text-gray-500">
                 <span class="mr-4">👍 {{ review.helpful_count }}</span>
                 <span>👎 {{ review.not_helpful_count }}</span>
@@ -109,7 +104,9 @@ function goBack() {
 }
 
 function remove(id: number) {
-    admin.error = ""
-    admin.removeReview(id)
+  if (!confirm("Remove this review permanently?")) return;
+  admin.error = "";
+  admin.removeReview(id);
 }
+
 </script>

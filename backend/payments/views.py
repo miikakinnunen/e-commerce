@@ -153,6 +153,7 @@ class StripeWebhookView(APIView):
 
     def post(self, request, *args, **kwargs):
         payload = request.body
+        print("PAYLOAD: ", payload)
         sig_header = request.META.get("HTTP_STRIPE_SIGNATURE")
         webhook_secret = settings.STRIPE_WEBHOOK_SECRET
         #logger.info("VIEW PAYLOAD: %s", payload)

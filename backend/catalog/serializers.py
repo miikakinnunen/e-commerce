@@ -45,6 +45,8 @@ class BookListSerializer(serializers.ModelSerializer):
             "weight_g", "weight_oz", "height_cm", "width_cm", "depth_cm", "dimensions_in", "avg_rating",
         )
 
+        
+
     def get_image(self, obj):
         request = self.context.get("request")
         if obj.image and hasattr(obj.image, "url"):
@@ -80,6 +82,7 @@ class BookSuggestionSerializer(serializers.ModelSerializer):
             "authors",
             "avg_rating",
             "sold_count",
+            "image_url",
             
         )
 

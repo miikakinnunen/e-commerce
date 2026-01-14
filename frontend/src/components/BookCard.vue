@@ -6,14 +6,14 @@
              hover:shadow-sm transition focus:outline-none focus:ring-2 focus:ring-blue-500"
       :aria-label="`View details for ${book.title}`"
     >
-      <h3 class="text-lg font-semibold mb-3 text-gray-800 line-clamp-2 min-h-14 text-center h-auto">
+      <h3 class="text-lg font-semibold mb-3 text-gray-800 line-clamp-2 min-h-14 text-center">
         {{ book.title }}
       </h3>
 
       <div class="flex gap-2 flex-1 border bg-white rounded-sm">
         <img
-          v-if="book.image"
-          :src="book.image"
+          v-if="book.image_url || book.image_url"
+          :src="book.image || book.image_url"
           :alt="`Cover of ${book.title}`"
           class="w-24 h-36 object-cover rounded flex-shrink-0"
           loading="lazy"

@@ -16,7 +16,7 @@
       <!-- Image -->
       <div class="flex justify-center">
         <img
-          :src="book.image || notAvailableImage"
+          :src="book.image || book.image_url || notAvailableImage"
           :alt="book.image ? book.title : 'No image available'"
           class="w-full max-w-[260px] rounded-lg border border-gray-200 shadow-sm object-cover"
         />

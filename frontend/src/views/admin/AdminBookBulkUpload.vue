@@ -12,7 +12,27 @@
         v-model="jsonInput"
         rows="10"
         class="w-full border rounded p-2 font-mono text-sm"
-        placeholder="Paste JSON array here..."
+        placeholder='Paste JSON array here...
+
+Format example:
+
+[
+  {
+    "title": "The Clockwork Orchard",
+    "description": "A surreal mystery about time loops hidden inside a mechanical orchard.",
+    "price": "18.50",
+    "stock_quantity": 12,
+    "isbn": "999-1-11-111111-1",
+    "image_url": "https://localhost:8000/media/book_images/clockwork-orchard.jpg",
+    "weight_g": "420",
+    "height_cm": "21.0",
+    "width_cm": "14.5",
+    "depth_cm": "3.2",
+    "category": "Speculative Fiction",
+    "brand": "IronLeaf Press",
+    "authors": ["Elena Frost"]
+  }
+]'
       />
 
       <button
@@ -67,8 +87,17 @@ async function uploadJson() {
   error.value = ""
   message.value = ""
 
+  if (!jsonInput.value.trim()) {
+    error.value = "JSON payload was empty."
+    return
+  }
+
   try {
     const payload = JSON.parse(jsonInput.value)
+    if (!Array.isArray(payload) || payload.length === 0) {
+      console.log("asdfa")
+      throw new Error("JSON must be a non-empty array of books");
+    }
 
     const res = await api.post(
       "/admin/bulk-upload/",
@@ -78,7 +107,7 @@ async function uploadJson() {
     message.value = res.data.message
   } catch (err: any) {
     error.value =
-      err.response?.data?.detail ||
+      err.response?.data?.detail || err.value ||
       "Invalid JSON or upload failed"
   }
 }

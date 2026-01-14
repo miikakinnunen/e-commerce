@@ -22,7 +22,7 @@ class Command(BaseCommand):
                     "description": entry["description"],
                     "price": entry["price"],
                     "stock_quantity": entry["stock_quantity"],
-                    "image_url": entry["image_url"],
+                    #"image_url": entry["image_url"],
                     "weight_g": entry["weight_g"],
                     "height_cm": entry["height_cm"],
                     "width_cm": entry["width_cm"],
