@@ -5,7 +5,9 @@
     <div class="flex items-center justify-between mb-6">
       <button
         @click="goBack"
-        class="px-4 py-2 rounded-lg bg-white border border-gray-300 text-sm font-medium hover:bg-gray-50 transition shadow-sm"
+        class="px-4 py-2 rounded-lg bg-white border border-gray-300 text-sm font-medium
+               hover:bg-gray-50 transition shadow-sm
+               focus-visible:ring-2 focus-visible:ring-blue-500"
       >
         ← Back to Dashboard
       </button>
@@ -17,18 +19,32 @@
 
     <!-- SEARCH -->
     <div class="relative mb-8">
+      <label for="user-search" class="sr-only">
+        Search users
+      </label>
+
       <input
+        id="user-search"
         v-model="search"
         @input="onSearch"
+        type="search"
         placeholder="Search by email or type 'admins'..."
-        class="w-full p-3 pl-10 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 outline-none"
+        class="w-full p-3 pl-10 border border-gray-300 rounded-xl shadow-sm
+               focus:ring-2 focus:ring-blue-500 outline-none"
       />
-      <span class="absolute left-3 top-3.5 text-gray-400">🔍</span>
+
+      <span
+        class="absolute left-3 top-3.5 text-gray-400"
+        aria-hidden="true"
+      >
+        🔍
+      </span>
     </div>
 
     <!-- MESSAGES -->
     <div
       v-if="admin.error"
+      role="alert"
       class="p-3 mb-4 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm"
     >
       {{ admin.error }}
@@ -36,6 +52,7 @@
 
     <div
       v-if="admin.message"
+      role="status"
       class="p-3 mb-4 bg-green-50 border border-green-200 text-green-700 rounded-lg text-sm"
     >
       {{ admin.message }}
@@ -48,21 +65,28 @@
         :key="user.id"
         class="bg-white border border-gray-200 rounded-xl shadow-sm"
       >
-        <!-- HEADER -->
-        <div
-          class="p-4 flex items-center justify-between cursor-pointer"
+        <!-- HEADER (NOW A BUTTON) -->
+        <button
+          type="button"
+          class="w-full p-4 flex items-center justify-between text-left
+                 hover:bg-gray-50 transition
+                 focus-visible:ring-2 focus-visible:ring-blue-500"
           @click="toggle(user)"
+          :aria-expanded="expandedId === user.id"
+          :aria-controls="`user-details-${user.id}`"
         >
           <div class="flex items-center gap-4">
             <div
-              class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold"
+              class="w-10 h-10 rounded-full bg-blue-100 text-blue-600
+                     flex items-center justify-center font-bold"
+              aria-hidden="true"
             >
               {{ user.email[0].toUpperCase() }}
             </div>
 
             <div>
-              <h3 class="font-semibold">{{ user.email }}</h3>
-              <p class="text-xs text-gray-500">
+              <h2 class="font-semibold">{{ user.email }}</h2>
+              <p class="text-xs text-gray-600">
                 Joined {{ formatDate(user.date_joined) }}
               </p>
             </div>
@@ -71,45 +95,57 @@
           <div class="flex items-center gap-2">
             <span
               v-if="user.is_staff"
-              class="px-2 py-1 bg-purple-100 text-purple-700 text-[10px] font-bold rounded"
+              class="px-2 py-1 bg-purple-100 text-purple-700
+                     text-xs font-bold rounded"
             >
               Admin
             </span>
+
             <span
               v-if="user.is_2fa_enabled"
-              class="px-2 py-1 bg-green-100 text-green-700 text-[10px] font-bold rounded"
+              class="px-2 py-1 bg-green-100 text-green-700
+                     text-xs font-bold rounded"
             >
               2FA
             </span>
-            <span class="text-xl text-gray-400">
+
+            <span
+              class="text-xl text-gray-500"
+              aria-hidden="true"
+            >
               {{ expandedId === user.id ? "−" : "+" }}
             </span>
           </div>
-        </div>
+        </button>
 
         <!-- DETAILS -->
         <div
           v-if="expandedId === user.id"
+          :id="`user-details-${user.id}`"
           class="p-6 bg-gray-50 border-t"
         >
           <div class="grid md:grid-cols-2 gap-6">
             <!-- LEFT -->
             <section>
-              <h4 class="text-xs font-bold text-gray-400 uppercase mb-3">
+              <h3 class="text-xs font-bold text-gray-500 uppercase mb-3">
                 Profile
-              </h4>
+              </h3>
 
-              <p class="text-sm"><span class="text-gray-500">ID:</span> {{ user.id }}</p>
-              <p class="text-sm"><span class="text-gray-500">First name:</span> {{ user.first_name || "—" }}</p>
-              <p class="text-sm"><span class="text-gray-500">Last name:</span> {{ user.last_name || "—" }}</p>
+              <p class="text-sm"><span class="text-gray-600">ID:</span> {{ user.id }}</p>
+              <p class="text-sm"><span class="text-gray-600">First name:</span> {{ user.first_name || "—" }}</p>
+              <p class="text-sm"><span class="text-gray-600">Last name:</span> {{ user.last_name || "—" }}</p>
 
               <!-- ROLE -->
               <div class="mt-4">
-                <label class="block font-semibold text-sm mb-1">Role</label>
+                <label for="role-select" class="block font-semibold text-sm mb-1">
+                  Role
+                </label>
 
                 <select
+                  id="role-select"
                   v-model="roleDraft"
-                  class="w-full p-2 border rounded border-gray-300"
+                  class="w-full p-2 border rounded border-gray-300
+                         focus-visible:ring-2 focus-visible:ring-blue-500"
                 >
                   <option value="admin">Admin</option>
                   <option value="customer">Customer</option>
@@ -117,7 +153,9 @@
 
                 <button
                   @click="updateRole(user)"
-                  class="mt-2 px-3 py-1.5 bg-blue-600 text-white rounded text-xs font-semibold hover:bg-blue-700"
+                  class="mt-2 px-3 py-1.5 bg-blue-600 text-white
+                         rounded text-xs font-semibold hover:bg-blue-700
+                         focus-visible:ring-2 focus-visible:ring-blue-500"
                 >
                   Update Role
                 </button>
@@ -126,7 +164,10 @@
               <!-- DELETE -->
               <button
                 @click.stop="remove(user.id)"
-                class="mt-6 px-3 py-1.5 bg-red-50 text-red-600 border border-red-200 rounded text-xs font-semibold hover:bg-red-100"
+                class="mt-6 px-3 py-1.5 bg-red-50 text-red-600
+                       border border-red-200 rounded text-xs font-semibold
+                       hover:bg-red-100
+                       focus-visible:ring-2 focus-visible:ring-red-500"
               >
                 Delete User
               </button>
@@ -134,9 +175,9 @@
 
             <!-- RIGHT -->
             <section>
-              <h4 class="text-xs font-bold text-gray-400 uppercase mb-3">
+              <h3 class="text-xs font-bold text-gray-500 uppercase mb-3">
                 Addresses
-              </h4>
+              </h3>
 
               <div v-if="user.addresses?.length" class="space-y-3">
                 <div
@@ -146,23 +187,24 @@
                 >
                   <span
                     v-if="addr.is_default"
-                    class="absolute top-2 right-2 text-[10px] bg-green-500 text-white px-1.5 rounded"
+                    class="absolute top-2 right-2 text-xs
+                           bg-green-600 text-white px-2 rounded"
                   >
                     Default
                   </span>
 
                   <p class="font-medium">{{ addr.address_line1 }}</p>
                   <p v-if="addr.address_line2">{{ addr.address_line2 }}</p>
-                  <p class="text-gray-600">
+                  <p class="text-gray-700">
                     {{ addr.postal_code }} {{ addr.city }}, {{ addr.country }}
                   </p>
-                  <p class="text-xs text-gray-400 mt-1">
+                  <p class="text-xs text-gray-500 mt-1">
                     📞 {{ addr.phone_number }}
                   </p>
                 </div>
               </div>
 
-              <p v-else class="text-sm text-gray-400 italic">
+              <p v-else class="text-sm text-gray-500 italic">
                 No addresses saved.
               </p>
             </section>
@@ -176,7 +218,7 @@
       v-else
       class="text-center py-20 bg-gray-50 rounded-xl border-2 border-dashed border-gray-200"
     >
-      <p class="text-gray-500">No users found.</p>
+      <p class="text-gray-600">No users found.</p>
     </div>
   </div>
 </template>
@@ -194,10 +236,10 @@ const search = ref("");
 const expandedId = ref<number | null>(null);
 const roleDraft = ref<"admin" | "customer">("customer");
 
-onMounted(async () => {
-  admin.message = ""
-  admin.error = ""
-  admin.users = []
+onMounted(() => {
+  admin.message = "";
+  admin.error = "";
+  admin.users = [];
   admin.searchQuery = "";
 });
 
@@ -207,7 +249,6 @@ function toggle(user: any) {
 }
 
 async function updateRole(user: any) {
-  const originalValue = roleDraft.value
   const isStaff = roleDraft.value === "admin";
 
   if (user.is_staff === isStaff) {
@@ -216,26 +257,24 @@ async function updateRole(user: any) {
   }
 
   try {
-    await admin.updateUserRole(user.id, {
-      is_staff: isStaff,
-    });
+    await admin.updateUserRole(user.id, { is_staff: isStaff });
     user.is_staff = isStaff;
-  } catch (err) {
-    roleDraft.value = originalValue
+  } catch {
+    roleDraft.value = user.is_staff ? "admin" : "customer";
   }
 }
 
 async function remove(id: number) {
-  if (confirm("Are you sure you want to PERMANENTLY delete this user? This action cannot be undone.")) {
+  if (confirm("Are you sure you want to permanently delete this user?")) {
     await admin.deleteUser(id);
     expandedId.value = null;
   }
 }
 
-function sortedAddresses(addresses: UserAddress[] | undefined) {
-  if (!addresses) return [];
-  
-  return [...addresses].sort((a, b) => (a.is_default === b.is_default ? 0 : a.is_default ? -1 : 1));
+function sortedAddresses(addresses: UserAddress[] = []) {
+  return [...addresses].sort((a, b) =>
+    a.is_default === b.is_default ? 0 : a.is_default ? -1 : 1
+  );
 }
 
 function formatDate(date: string) {
@@ -244,17 +283,14 @@ function formatDate(date: string) {
 
 let timer: any;
 function onSearch() {
-  if (search.value.length === 0) {
-    admin.users = []
-    return
+  if (!search.value.trim()) {
+    admin.users = [];
+    return;
   }
-  const val = search.value.trim();
-  const isNumeric = /^\d+$/.test(val);
 
-  if (!isNumeric && val.length < 4) return;
   clearTimeout(timer);
   timer = setTimeout(() => {
-    admin.searchQuery = search.value;
+    admin.searchQuery = search.value.trim();
     admin.fetchUsers();
   }, 500);
 }

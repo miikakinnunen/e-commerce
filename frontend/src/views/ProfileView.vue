@@ -1,77 +1,133 @@
 <template>
-  <div class="max-w-3xl mx-auto p-6 space-y-10">
-    <h1 class="text-3xl font-bold">My Profile</h1>
+  <main class="flex justify-center items-start min-h-screen p-6 bg-gray-50">
+    
+    <div class="w-full max-w-2xl bg-white shadow-lg rounded-xl p-8 space-y-10">
+      
+      <header class="text-center">
+        <h1 class="text-3xl font-bold text-gray-800 mb-4">My Profile</h1>
 
-    <button
-      @click="goBack"
-      class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition"
-    >
-      ← Back
-    </button>
-
-    <!-- ================= ADDRESS ================= -->
-    <section class="border rounded p-6">
-      <h2 class="text-xl font-semibold mb-4">Default Address</h2>
-
-      <form class="grid grid-cols-1 gap-4" @submit.prevent="updateAddress">
-        <input v-model="address.address_line1" placeholder="Building address e.g Maaherrantie 5" class="input" />
-        <input v-model="address.address_line2" placeholder="Appartment address e.g B 23" class="input" />
-        <input v-model="address.city" placeholder="City" class="input" />
-        <input v-model="address.postal_code" placeholder="Postal Code" class="input" />
-        <input v-model="address.country" placeholder="Country" class="input" />
-        <input v-model="address.phone_number" placeholder="Phone number" class="input" />
-
-        <button class="btn-primary">Save Address</button>
-      </form>
-    </section>
-
-    <!-- ================= PASSWORD ================= -->
-    <section class="border rounded p-6">
-      <h2 class="text-xl font-semibold mb-4">Change Password</h2>
-
-      <form class="grid grid-cols-1 gap-4" @submit.prevent="changePassword">
-        <input v-model="passwordForm.old_password" type="password" placeholder="Current password" class="input" />
-        <input v-model="passwordForm.new_password" type="password" placeholder="New password" class="input" />
-        <input v-model="passwordForm.confirm_password" type="password" placeholder="Confirm new password" class="input" />
-
-        <button class="btn-primary">Change Password</button>
-      </form>
-    </section>
-
-    <!-- ================= 2FA ================= -->
-    <section class="border rounded p-6">
-      <h2 class="text-xl font-semibold mb-4">Two-Factor Authentication</h2>
-
-      <div v-if="auth.user?.is_2fa_enabled">
-        <p class="font-semibold mb-2">2FA is currently enabled</p>
-
-        <button class="btn-secondary" @click="handleDisable2FA">
-          Disable 2FA
+        <button
+          @click="goBack"
+          aria-label="Go back to homepage"
+          class="mt-3 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition focus-visible:ring-2 focus-visible:ring-blue-500"
+        >
+          ← Main Page
         </button>
+      </header>
+
+      <section aria-labelledby="address-heading" class="border-t pt-6">
+        <h2 id="address-heading" class="text-xl font-semibold mb-6 text-gray-700">
+          Default Address
+        </h2>
+
+        <form @submit.prevent="updateAddress" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="md:col-span-2">
+            <label for="addr1" class="block text-sm font-semibold mb-1 text-gray-600">Building address (e.g. Maaherrantie 5)</label>
+            <input id="addr1" v-model="address.address_line1" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+
+          <div class="md:col-span-2">
+            <label for="addr2" class="block text-sm font-semibold mb-1 text-gray-600">Apartment address (e.g. B 23)</label>
+            <input id="addr2" v-model="address.address_line2" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+
+          <div>
+            <label for="city" class="block text-sm font-semibold mb-1 text-gray-600">City</label>
+            <input id="city" v-model="address.city" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+
+          <div>
+            <label for="postal" class="block text-sm font-semibold mb-1 text-gray-600">Postal Code</label>
+            <input id="postal" v-model="address.postal_code" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+
+          <div>
+            <label for="country" class="block text-sm font-semibold mb-1 text-gray-600">Country</label>
+            <input id="country" v-model="address.country" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+
+          <div>
+            <label for="phone" class="block text-sm font-semibold mb-1 text-gray-600">Phone number</label>
+            <input id="phone" v-model="address.phone_number" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+
+          <button class="md:col-span-2 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition font-semibold mt-2">
+            Save Address
+          </button>
+        </form>
+      </section>
+
+      <section aria-labelledby="password-heading" class="border-t pt-6">
+        <h2 id="password-heading" class="text-xl font-semibold mb-6 text-gray-700">
+          Security Settings
+        </h2>
+
+        <form @submit.prevent="changePassword" class="grid gap-4 max-w-md mx-auto">
+          <label>
+            <div class="text-sm font-semibold mb-1 text-gray-600">Current password</div>
+            <input type="password" v-model="passwordForm.old_password" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+          </label>
+
+          <label>
+            <div class="text-sm font-semibold mb-1 text-gray-600">New password</div>
+            <input type="password" v-model="passwordForm.new_password" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+          </label>
+
+          <label>
+            <div class="text-sm font-semibold mb-1 text-gray-600">Confirm new password</div>
+            <input type="password" v-model="passwordForm.confirm_password" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+          </label>
+
+          <div v-if="auth.user?.is_2fa_enabled">
+            <label>
+              <div class="text-sm font-semibold mb-1 text-red-600">2FA Code Required</div>
+              <input v-model="passwordOTP" placeholder="000000" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none text-center tracking-widest" />
+            </label>
+          </div>
+
+          <button class="bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition font-semibold">
+            Update Password
+          </button>
+
+          <p v-if="password_error" role="alert" class="text-red-600 text-center text-sm font-medium">{{ password_error }}</p>
+          <p v-if="password_success" role="status" class="text-green-600 text-center text-sm font-medium">{{ password_success }}</p>
+        </form>
+      </section>
+
+      <section aria-labelledby="twofa-heading" class="border-t pt-6 text-center">
+        <h2 id="twofa-heading" class="text-xl font-semibold mb-4 text-gray-700">
+          Two-Factor Authentication
+        </h2>
+
+        <div v-if="auth.user?.is_2fa_enabled" class="space-y-4">
+          <p class="text-green-600 font-semibold">✓ 2FA is currently enabled</p>
+          
+          <div class="max-w-xs mx-auto">
+            <label for="disable-otp" class="block text-xs font-bold text-gray-500 uppercase mb-1">Confirm code to disable</label>
+            <input id="disable-otp" v-model="disable2FAOTP" placeholder="000000" class="border border-gray-300 rounded w-full p-2 mb-2 text-center" />
+            
+            <button class="w-full bg-gray-100 text-gray-700 border border-gray-300 py-2 rounded-lg hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition" @click="handleDisable2FA">
+              Disable 2FA
+            </button>
+          </div>
+        </div>
+
+        <div v-else>
+          <p class="text-gray-500 mb-4">Add an extra layer of security to your account.</p>
+          <button class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition font-semibold" @click="handleShow2FA">
+            Setup 2FA
+          </button>
+        </div>
+      </section>
+
+      <div class="pt-4 border-t">
+        <p v-if="error" role="alert" class="text-red-600 text-center font-bold">{{ error }}</p>
+        <p v-if="success" role="status" class="text-green-600 text-center font-bold">{{ success }}</p>
       </div>
-
-      <div v-else>
-        <p class="font-semibold mb-2">2FA is currently disabled</p>
-
-        <button class="btn-primary" @click="handleShow2FA">
-          Enable 2FA
-        </button>
-      </div>
-
-      <!-- QR Code -->
-      <div v-if="qrCode" class="mt-4">
-        <p class="mb-2">Scan QR code and enter the OTP:</p>
-        <img :src="'data:image/png;base64,' + qrCode" />
-        <input v-model="otp" placeholder="123456" class="input mt-2" />
-        <button class="btn-primary mt-2" @click="handleVerify2FA">Verify</button>
-      </div>
-    </section>
-
-    <!-- ================= FEEDBACK ================= -->
-    <p v-if="error" class="text-red-600">{{ error }}</p>
-    <p v-if="success" class="text-green-600">{{ success }}</p>
-  </div>
+    </div>
+  </main>
 </template>
+
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from "vue";
@@ -84,7 +140,14 @@ const auth = useAuthStore();
 const addressStore = useAddressStore();
 
 const error = ref("");
+const password_error = ref("")
+const password_success = ref("")
 const success = ref("");
+const passwordOTP = ref("")
+
+const disable2FAOTP = ref("");
+const disable2FA_error = ref("");
+const disable2FA_success = ref("");
 
 // ================= ADDRESS =================
 const address = reactive({
@@ -130,26 +193,38 @@ const passwordForm = reactive({
 });
 
 async function changePassword() {
-  error.value = "";
-  success.value = "";
+  password_error.value = "";
+  password_success.value = "";
 
   if (passwordForm.new_password !== passwordForm.confirm_password) {
-    error.value = "Passwords do not match";
+    password_error.value = "Passwords do not match";
     return;
   }
 
+  if (passwordOTP.value.trim().length === 0 && auth.user?.is_2fa_enabled) {
+    password_error.value = "Password change requires 2FA One time password verification"
+    return
+  }
+
+  if (auth.twoFAUserId !== auth.user?.id) {
+    auth.twoFAUserId = Number(auth.user?.id)
+  }
+
   try {
-    await api.post("/users/change-password/", {
+    await auth.verify2FA(passwordOTP.value);
+    const res = await api.post("/users/change-password/", {
       old_password: passwordForm.old_password,
       new_password: passwordForm.new_password,
     });
-
-    success.value = "Password changed successfully";
+    console.log("VERIFY RESPONSE: ", res)
+    password_success.value = "Password changed successfully";
     passwordForm.old_password = "";
     passwordForm.new_password = "";
     passwordForm.confirm_password = "";
+    passwordOTP.value = "";
   } catch (err: any) {
-    error.value = err.response?.data?.detail || "Password change failed";
+    console.log(err)
+    password_error.value = err.response?.data?.error || err.response?.data?.non_field_errors[0] || "Password change failed";
   }
 }
 
@@ -183,11 +258,25 @@ function goBack() {
 
 
 async function handleDisable2FA() {
+  disable2FA_error.value = "";
+  disable2FA_success.value = "";
+  if (disable2FAOTP.value.trim().length === 0 && auth.user?.is_2fa_enabled) {
+    disable2FA_error.value = "Please enter the 2FA One-time password, it is required for disabling 2FA"
+    return
+  }
+
+  if (auth.twoFAUserId !== auth.user?.id) {
+    auth.twoFAUserId = Number(auth.user?.id)
+  }
+
   try {
+    await auth.verify2FA(disable2FAOTP.value);
     await auth.disable2FA();
-    success.value = "2FA disabled";
-  } catch {
-    error.value = "Failed to disable 2FA";
+    disable2FA_success.value = "2FA disabled";
+    disable2FAOTP.value = "";
+  } catch (err:any) {
+    console.log(err)
+    disable2FA_error.value = err.response?.data?.error || err.response?.data?.non_field_errors[0] || "Failed to disable 2FA";
   }
 }
 </script>

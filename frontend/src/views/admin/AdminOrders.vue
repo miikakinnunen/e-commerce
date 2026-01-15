@@ -11,12 +11,21 @@
     </button>
 
     <!-- SEARCH -->
-    <input
-      v-model.number="id"
-      @input="onSearch"
-      placeholder="Search by Order ID..."
-      class="w-full p-2 border border-gray-300 rounded mb-6 focus:outline-none focus:ring-1 focus:ring-blue-500"
-    />
+    <div class="mb-6">
+      <label for="order-search" class="block font-semibold text-sm mb-1">
+        Search by Order ID
+      </label>
+      <input
+        id="order-search"
+        v-model.number="id"
+        @input="onSearch"
+        type="number"
+        inputmode="numeric"
+        placeholder="e.g. 12345"
+        class="w-full p-2 border border-gray-300 rounded
+               focus-visible:ring-2 focus-visible:ring-blue-500"
+      />
+    </div>
 
     <!-- ORDER DISPLAY -->
     <div v-if="order" class="p-6 bg-white shadow rounded space-y-6">
@@ -270,6 +279,13 @@ async function refundSelected() {
     let total_qty = 0
     let total_refund_qty = 0
     for (const item of admin.order.items) {
+      const remaining = item.quantity - item.refunded_qty;
+
+      if (refundQuantities[item.id] > remaining) {
+        admin.displayRefundError("Refund quantity exceeds remaining items.");
+        return;
+      }
+
       total_qty += item.quantity
       total_refund_qty += refundQuantities[item.id]
       if ((item.quantity >= refundQuantities[item.id]) && (refundQuantities[item.id] > 0)) {

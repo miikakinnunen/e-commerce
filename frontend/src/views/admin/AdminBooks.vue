@@ -1,87 +1,151 @@
 <template>
-  <div class="p-6 max-w-4xl mx-auto">
+  <main class="p-6 max-w-4xl mx-auto">
+
     <h1 class="text-2xl font-bold mb-6">Manage Books</h1>
 
     <button
       @click="goBack"
-      class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition"
+      class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300
+             text-sm hover:bg-gray-200 transition
+             focus-visible:ring-2 focus-visible:ring-blue-500"
     >
       ← Back
     </button>
 
-    <!-- Add New -->
+    <!-- ADD NEW -->
     <div class="flex justify-end mb-4">
       <button
         @click="addNew"
-        class="px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition"
+        class="px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300
+               text-sm hover:bg-gray-200 transition
+               focus-visible:ring-2 focus-visible:ring-blue-500"
       >
         + New Book
       </button>
     </div>
 
     <!-- CREATE / EDIT FORM -->
-    <div
+    <section
       v-if="editingId !== null"
       class="border rounded bg-gray-100 shadow mb-6 px-4 py-6 space-y-4"
+      aria-labelledby="book-form-heading"
     >
-      <h2 class="font-semibold">
+      <h2 id="book-form-heading" class="font-semibold text-lg">
         {{ editingId === -1 ? "New Book" : "Edit Book" }}
       </h2>
 
       <!-- TITLE -->
       <div>
-        <label class="block text-sm font-medium">Title</label>
-        <input v-model="form.title" class="input w-full" />
+        <label for="book-title" class="block text-sm font-medium">
+          Title
+        </label>
+        <input
+          id="book-title"
+          v-model="form.title"
+          class="input w-full"
+        />
       </div>
 
       <!-- DESCRIPTION -->
       <div>
-        <label class="block text-sm font-medium">Description</label>
-        <textarea v-model="form.description" rows="3" class="input w-full" />
+        <label for="book-description" class="block text-sm font-medium">
+          Description
+        </label>
+        <textarea
+          id="book-description"
+          v-model="form.description"
+          rows="3"
+          class="input w-full"
+        />
       </div>
 
       <!-- PRICE / STOCK -->
       <div class="grid md:grid-cols-2 gap-4">
         <div>
-          <label class="block text-sm font-medium">Price (€)</label>
-          <input type="number" v-model.number="form.price" class="input w-full" />
+          <label for="book-price" class="block text-sm font-medium">
+            Price (€)
+          </label>
+          <input
+            id="book-price"
+            type="number"
+            v-model.number="form.price"
+            class="input w-full"
+          />
         </div>
+
         <div>
-          <label class="block text-sm font-medium">Stock</label>
-          <input type="number" v-model.number="form.stock_quantity" class="input w-full" />
+          <label for="book-stock" class="block text-sm font-medium">
+            Stock
+          </label>
+          <input
+            id="book-stock"
+            type="number"
+            v-model.number="form.stock_quantity"
+            class="input w-full"
+          />
         </div>
       </div>
 
       <!-- IMAGE -->
       <div>
-        <label class="block text-sm font-medium">Book Image</label>
-        <input type="file" accept="image/*" @change="onImageSelect" />
+        <label for="book-image" class="block text-sm font-medium">
+          Book Image
+        </label>
+        <input
+          id="book-image"
+          type="file"
+          accept="image/*"
+          @change="onImageSelect"
+        />
       </div>
 
       <div>
-        <label class="block text-sm font-medium">Image URL</label>
-        <input v-model="form.image_url" class="input w-full" />
+        <label for="book-image-url" class="block text-sm font-medium">
+          Image URL
+        </label>
+        <input
+          id="book-image-url"
+          v-model="form.image_url"
+          class="input w-full"
+        />
       </div>
 
       <!-- ISBN -->
       <div>
-        <label class="block text-sm font-medium">ISBN</label>
-        <input v-model="form.isbn" class="input w-full" />
+        <label for="book-isbn" class="block text-sm font-medium">
+          ISBN
+        </label>
+        <input
+          id="book-isbn"
+          v-model="form.isbn"
+          class="input w-full"
+        />
       </div>
 
       <!-- DIMENSIONS -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <input type="number" placeholder="Weight (g)" v-model.number="form.weight_g" class="input" />
-        <input type="number" placeholder="Height (cm)" v-model.number="form.height_cm" class="input" />
-        <input type="number" placeholder="Width (cm)" v-model.number="form.width_cm" class="input" />
-        <input type="number" placeholder="Depth (cm)" v-model.number="form.depth_cm" class="input" />
-      </div>
+      <fieldset>
+        <legend class="block text-sm font-medium mb-1">
+          Dimensions
+        </legend>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <input type="number" placeholder="Weight (g)" v-model.number="form.weight_g" class="input" />
+          <input type="number" placeholder="Height (cm)" v-model.number="form.height_cm" class="input" />
+          <input type="number" placeholder="Width (cm)" v-model.number="form.width_cm" class="input" />
+          <input type="number" placeholder="Depth (cm)" v-model.number="form.depth_cm" class="input" />
+        </div>
+      </fieldset>
 
       <!-- CATEGORY -->
       <div>
-        <label class="block text-sm font-medium">Category</label>
-        <select v-model="form.category" class="input">
-          <option v-for="c in admin.categories" :key="c.id" :value="c.id">
+        <label for="book-category" class="block text-sm font-medium">
+          Category
+        </label>
+        <select id="book-category" v-model="form.category" class="input">
+          <option
+            v-for="c in admin.categories"
+            :key="c.id"
+            :value="c.id"
+          >
             {{ c.name }}
           </option>
         </select>
@@ -89,25 +153,51 @@
 
       <!-- BRAND -->
       <div>
-        <label class="block text-sm font-medium">Brand / Publisher</label>
-        <select v-model="form.brand" class="input mb-2">
+        <label for="book-brand" class="block text-sm font-medium">
+          Brand / Publisher
+        </label>
+        <select id="book-brand" v-model="form.brand" class="input mb-2">
           <option value="">Select existing brand</option>
-          <option v-for="b in admin.brands" :key="b.id" :value="b.id">
+          <option
+            v-for="b in admin.brands"
+            :key="b.id"
+            :value="b.id"
+          >
             {{ b.name }}
           </option>
         </select>
-        <input v-model="form.brand_name" placeholder="Or add new brand" class="input w-full" />
+
+        <label for="book-brand-new" class="sr-only">
+          New brand
+        </label>
+        <input
+          id="book-brand-new"
+          v-model="form.brand_name"
+          placeholder="Or add new brand"
+          class="input w-full"
+        />
       </div>
 
       <!-- AUTHORS -->
       <div>
-        <label class="block text-sm font-medium">Authors</label>
+        <label class="block text-sm font-medium mb-1">
+          Authors
+        </label>
         <div class="flex gap-3">
-          <select multiple v-model="selectedAuthors" class="input h-32 w-1/2">
-            <option v-for="a in admin.authors" :key="a.id" :value="a.id">
+          <select
+            multiple
+            v-model="selectedAuthors"
+            class="input h-32 w-1/2"
+          >
+            <option
+              v-for="a in admin.authors"
+              :key="a.id"
+              :value="a.id"
+            >
               {{ a.name }}
             </option>
           </select>
+
           <input
             v-model="newAuthorInput"
             placeholder="New authors (comma separated)"
@@ -116,6 +206,7 @@
         </div>
       </div>
 
+      <!-- ACTIONS -->
       <div class="flex gap-2 pt-4">
         <button @click="save" class="btn">Save</button>
         <button @click="cancel" class="btn">Cancel</button>
@@ -128,41 +219,62 @@
         </button>
       </div>
 
-      <p v-if="admin.error" class="text-red-600">{{ admin.error }}</p>
-      <p v-if="admin.message" class="text-green-600">{{ admin.message }}</p>
-    </div>
+      <p v-if="admin.error" role="alert" class="text-red-600">
+        {{ admin.error }}
+      </p>
+
+      <p v-if="admin.message" role="status" class="text-green-600">
+        {{ admin.message }}
+      </p>
+    </section>
 
     <!-- SEARCH -->
-    <input
-      v-model="search"
-      @input="onSearch"
-      placeholder="Search by title, ISBN or ID…"
-      class="w-full p-2 border rounded mb-4"
-    />
+    <div class="mb-4">
+      <label for="book-search" class="block text-sm font-medium mb-1">
+        Search books
+      </label>
+      <input
+        id="book-search"
+        v-model="search"
+        @input="onSearch"
+        placeholder="Search by title, ISBN or ID"
+        class="w-full p-2 border rounded
+               focus-visible:ring-2 focus-visible:ring-blue-500"
+      />
+    </div>
 
     <!-- LIST -->
-    <div class="space-y-2">
-      <div
-        v-for="book in admin.books"
-        :key="book.id"
-        class="border rounded bg-white shadow"
-      >
-        <button
-          class="flex justify-between w-full p-3 text-left hover:bg-gray-50"
-          @click="openEditor(book)"
+    <section aria-labelledby="book-list-heading">
+      <h2 id="book-list-heading" class="sr-only">
+        Book list
+      </h2>
+
+      <ul class="space-y-2">
+        <li
+          v-for="book in admin.books"
+          :key="book.id"
+          class="border rounded bg-white shadow"
         >
-          <div>
-            <div class="font-semibold">{{ book.title }}</div>
-            <div class="text-sm text-gray-600">
-              {{ book.authors.map(a => a.name).join(", ") }}
+          <button
+            class="flex justify-between w-full p-3 text-left hover:bg-gray-50
+                   focus-visible:ring-2 focus-visible:ring-blue-500"
+            @click="openEditor(book)"
+          >
+            <div>
+              <div class="font-semibold">{{ book.title }}</div>
+              <div class="text-sm text-gray-600">
+                {{ book.authors.map(a => a.name).join(", ") }}
+              </div>
             </div>
-          </div>
-          <span>▶</span>
-        </button>
-      </div>
-    </div>
-  </div>
+            <span aria-hidden="true">▶</span>
+          </button>
+        </li>
+      </ul>
+    </section>
+
+  </main>
 </template>
+
 
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
@@ -272,9 +384,11 @@ async function remove(id: number) {
 
 let timer: any;
 function onSearch() {
-  if (search.value.length === 0) {
-    admin.books = []
-    return
+  clearTimeout(timer);
+
+  if (search.value.trim().length === 0) {
+    admin.books = [];
+    return;
   }
   const val = search.value.trim();
   const isNumeric = /^\d+$/.test(val);
