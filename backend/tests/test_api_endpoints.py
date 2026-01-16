@@ -37,10 +37,15 @@ def test_book_list_and_detail():
     assert resp.status_code == 200
 
     data = resp.json()
-    #results = data.get("results", data)  # works whether paginated or not
+    if isinstance(data, dict) and "results" in data:
+        results = data["results"]
+    else:
+        results = data
 
-    assert any(b["title"] == "1984" for b in data)
+    # 2. Check the title in the list of dictionaries
+    assert any(b["title"] == "1984" for b in results)
 
+    # Detail check
     detail = client.get(f"/api/books/{book.id}/")
     assert detail.status_code == 200
     assert detail.json()["title"] == "1984"

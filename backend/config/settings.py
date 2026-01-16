@@ -15,6 +15,7 @@ from datetime import timedelta
 import os
 from dotenv import load_dotenv
 import base64
+import sys
 
 # Load environment variables from .env file
 load_dotenv()
@@ -312,7 +313,23 @@ SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 
 # Tell Django we’re behind HTTPS
-SECURE_SSL_REDIRECT = True
+# Check if we are running tests
+TESTING = 'test' in sys.argv or 'pytest' in sys.modules
+
+# Only redirect to HTTPS if we are NOT in a test
+if TESTING:
+    SECURE_SSL_REDIRECT = False
+    # These can also cause 301s in tests if set to True
+    SECURE_HSTS_SECONDS = 0
+    SECURE_FRAME_DENY = False
+    # Disable Throttling during tests
+    REST_FRAMEWORK = {
+        **REST_FRAMEWORK,  # Keep your other DRF settings
+        'DEFAULT_THROTTLE_CLASSES': [],
+        'DEFAULT_THROTTLE_RATES': {},
+    }
+else:
+    SECURE_SSL_REDIRECT = True # Your original production setting
 
 # Protect against protocol downgrade
 SECURE_HSTS_SECONDS = 3600  # 1 hour (increase later)

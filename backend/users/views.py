@@ -44,7 +44,16 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.throttling import AnonRateThrottle
 
 class LoginThrottle(AnonRateThrottle):
-    rate = "5/minute"
+    rate = "20/minute"
+
+class LogoutThrottle(AnonRateThrottle):
+    rate = "20/minute"
+
+class OAuthLoginThrottle(AnonRateThrottle):
+    rate = "20/minute"
+
+class RegisterThrottle(AnonRateThrottle):
+    rate = "20/minute"
 
 
 
@@ -79,6 +88,7 @@ User = get_user_model()
 
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
+    throttle_classes = [RegisterThrottle]
 
     def create(self, request, *args, **kwargs):
         #reCAPTCHA validation
@@ -139,7 +149,7 @@ class RegisterView(generics.CreateAPIView):
 
 class LogoutView(APIView):
     permission_classes = [permissions.IsAuthenticated]
-    throttle_classes = [LoginThrottle]
+    throttle_classes = [LogoutThrottle]
 
     def post(self, request):
         try:
@@ -547,7 +557,7 @@ class Verify2FAView(APIView):
 ####
 
 class GoogleOAuthView(APIView):
-    throttle_classes = [LoginThrottle]
+    throttle_classes = [OAuthLoginThrottle]
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):

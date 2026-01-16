@@ -46,7 +46,7 @@ from django.core.exceptions import ValidationError
 from django.utils.html import strip_tags
 
 class ContactThrottle(AnonRateThrottle):
-    rate ="5/hour"
+    rate ="7/minute"
 
 
 class ContactSupportView(APIView):
@@ -54,14 +54,9 @@ class ContactSupportView(APIView):
     throttle_classes = [ContactThrottle]
 
     def post(self, request):
-        print("asdfasdf", request.data)
         name = request.data.get("name", "").strip()
         email = request.data.get("email", "").strip()
         message = request.data.get("message", "").strip()
-
-        print("name ", name)
-        print("email ", email)
-        print("message ", message)
 
         # ---- validation ----
         if not name or not email or not message:
