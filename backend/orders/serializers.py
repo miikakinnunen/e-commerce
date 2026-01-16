@@ -175,6 +175,6 @@ class OrderSerializer(serializers.ModelSerializer):
             cart.items.all().delete()
         
         #COMMENTED FOR DEV
-        #self.send_order_confirmation(order)
+        self.send_order_confirmation(order)
 
         return order

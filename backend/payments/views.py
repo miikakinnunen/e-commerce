@@ -25,9 +25,11 @@ stripe.api_key = settings.STRIPE_SECRET_KEY
 
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 class PaymentUserThrottle(UserRateThrottle):
-    rate = "3/minute"
+    scope = 'payment_user_throttle'
+    rate = "5/minute"
 
 class PaymentAnonThrottle(AnonRateThrottle):
+    scope = 'payment_anon_throttle'
     rate = "3/minute"
 
 
@@ -151,6 +153,7 @@ class StripeWebhookView(APIView):
 
     def post(self, request, *args, **kwargs):
         payload = request.body
+        print("PAYLOAD: ", payload)
         sig_header = request.META.get("HTTP_STRIPE_SIGNATURE")
         webhook_secret = settings.STRIPE_WEBHOOK_SECRET
         #logger.info("VIEW PAYLOAD: %s", payload)

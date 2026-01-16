@@ -1,5 +1,10 @@
 <template>
-  <div class="max-w-3xl mx-auto mt-10 p-6 bg-white rounded-xl shadow-md border">
+  <main
+    class="max-w-3xl mx-auto mt-10 p-6 bg-white rounded-xl shadow-md border"
+    role="main"
+    aria-labelledby="categories-title"
+  >
+    <!-- Back -->
     <button
       @click="goBack"
       class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition"
@@ -7,59 +12,94 @@
       ← Back
     </button>
 
-    <h2 class="text-2xl font-semibold text-gray-800 mb-6">Manage Categories</h2>
+    <!-- Title -->
+    <h1
+      id="categories-title"
+      class="text-2xl font-semibold text-gray-800 mb-6"
+    >
+      Manage categories
+    </h1>
 
     <!-- Error -->
-    <p v-if="store.error" class="text-red-600 mb-4">{{ store.error }}</p>
+    <p
+      v-if="store.error"
+      class="text-red-600 mb-4"
+      role="alert"
+    >
+      {{ store.error }}
+    </p>
 
-    <!-- Add Category Form -->
-    <div class="mb-6 p-4 border rounded-lg bg-gray-50">
-      <h3 class="text-lg font-semibold mb-2">Add New Category</h3>
+    <!-- Add category -->
+    <section
+      class="mb-6 p-4 border rounded-lg bg-gray-50"
+      aria-labelledby="add-category-title"
+    >
+      <h2
+        id="add-category-title"
+        class="text-lg font-semibold mb-3"
+      >
+        Add new category
+      </h2>
 
       <div class="space-y-3">
         <input
           v-model="newName"
           type="text"
           placeholder="Category name"
-          class="w-full border p-2 rounded"
+          class="input"
         />
 
         <textarea
           v-model="newDescription"
           placeholder="Description (optional)"
-          class="w-full border p-2 rounded"
+          class="input"
         />
 
         <button
           @click="addCategory"
-          class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition"
+          :disabled="store.loading || !newName.trim()"
+          class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
         >
-          Add Category
+          Add category
         </button>
-        <p v-if="store.message" class="text-green-600 mb-4">{{ store.message }}</p>
+
+        <p
+          v-if="store.message"
+          class="text-green-600"
+          role="status"
+        >
+          {{ store.message }}
+        </p>
       </div>
-    </div>
+    </section>
 
     <!-- Loading -->
-    <p v-if="store.loading" class="text-gray-600">Loading...</p>
+    <p v-if="store.loading" class="text-gray-600">
+      Loading categories…
+    </p>
 
-    <!-- Category List -->
-    <div v-else>
-      <h3 class="text-lg font-semibold mb-4">Existing Categories</h3>
+    <!-- Category list -->
+    <section v-else>
+      <h2 class="text-lg font-semibold mb-4">
+        Existing categories
+      </h2>
 
       <div
-        v-for="cat in store.categories"
+        v-for="cat in editableCategories"
         :key="cat.id"
         class="p-4 border rounded-lg mb-3 flex items-start justify-between bg-gray-50"
       >
-        <div class="flex-1">
+        <div class="flex-1 space-y-2">
           <input
             v-model="cat.name"
-            class="border p-1 rounded w-full mb-2"
+            class="input"
+            aria-label="Category name"
           />
+
           <textarea
             v-model="cat.description"
-            class="border p-1 rounded w-full"
+            class="input"
+            aria-label="Category description"
           />
         </div>
 
@@ -79,13 +119,12 @@
           </button>
         </div>
       </div>
-    </div>
-
-  </div>
+    </section>
+  </main>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, onMounted, watch } from "vue";
 import router from "../../router";
 import { useAdminStore } from "../../stores/admin";
 
@@ -94,9 +133,25 @@ const store = useAdminStore();
 const newName = ref("");
 const newDescription = ref("");
 
-onMounted(() => {
-  store.fetchCategories();
+// IMPORTANT: do not edit store objects directly
+const editableCategories = ref<
+  { id: number; name: string; description: string | null }[]
+>([]);
+
+onMounted(async () => {
+  store.error = "";
+  store.message = "";
+  await store.fetchCategories();
 });
+
+// Sync local editable copy when store updates
+watch(
+  () => store.categories,
+  (cats) => {
+    editableCategories.value = cats.map((c) => ({ ...c }));
+  },
+  { immediate: true }
+);
 
 function goBack() {
   router.push("/admin");
@@ -106,24 +161,34 @@ async function addCategory() {
   if (!newName.value.trim()) return;
 
   await store.createCategory({
-    name: newName.value,
-    description: newDescription.value,
+    name: newName.value.trim(),
+    description: newDescription.value || null,
   });
 
   newName.value = "";
   newDescription.value = "";
 }
 
-
-
-async function saveCategory(cat: { id: number; name: string; description: string | null }) {
+async function saveCategory(cat: {
+  id: number;
+  name: string;
+  description: string | null;
+}) {
   await store.updateCategory(cat.id, {
-    name: cat.name,
+    name: cat.name.trim(),
     description: cat.description,
   });
 }
 
 async function deleteCategory(id: number) {
+  if (!confirm("Delete this category?")) return;
   await store.deleteCategory(id);
 }
 </script>
+
+<style scoped>
+.input {
+  @apply w-full border border-gray-300 rounded p-2
+         focus:outline-none focus:ring-2 focus:ring-blue-500;
+}
+</style>

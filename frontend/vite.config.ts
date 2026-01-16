@@ -7,8 +7,8 @@ export default defineConfig({
   plugins: [vue()],
   server: {
     https: {
-      key: fs.readFileSync("./certs/key.pem"),
-      cert: fs.readFileSync("./certs/cert.pem"),
+      key: fs.readFileSync("../backend/certs/key.pem"),
+      cert: fs.readFileSync("../backend/certs/cert.pem"),
     },
     host: 'localhost',  // run dev server on localhost
     port: 5173,         // optional, you can change if needed

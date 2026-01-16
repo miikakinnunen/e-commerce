@@ -1,68 +1,87 @@
 <template>
-  <div class="login-container m-20">
-    <h2 class="flex justify-center text-2xl font-bold mb-4" v-if="!auth.user">Login</h2>
+  <main class="login-container flex justify-center items-start min-h-screen p-6 bg-gray-50">
+    <div class="w-full max-w-md bg-white shadow-lg rounded-xl p-8">
+    <h1 class="text-2xl font-bold mb-8 text-center text-gray-800">
+      {{ auth.twoFAUserId ? 'Security Verification' : 'Login' }}
+    </h1>
 
-    <div class="flex justify-center " v-if="!auth.user">
-      
-      <form class="grid grid-cols-1 gap-4" @submit.prevent="handleLogin">
-        <input class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" v-model="email" type="email" placeholder="Email" required />
-        <p v-if="errors.email" class="error">{{ errors.email }}</p>
+    <div class="flex mb-4 justify-center">
+          <button
+      @click="goBack"
+      class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300
+             text-sm hover:bg-gray-200 transition
+             focus-visible:ring-2 focus-visible:ring-blue-500"
+    >
+      ← Main Page
+    </button>
+    </div>
 
-        <input class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" v-model="password" type="password" placeholder="Password" required />
-        <p v-if="errors.password" class="error">{{ errors.password }}</p>
+    <section v-if="!auth.user && !auth.twoFAUserId" aria-labelledby="login-form-heading">
+      <h2 id="login-form-heading" class="sr-only">Login Form</h2>
 
-        <button class=" bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors" type="submit">Login</button>
-        <router-link class=" bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-center" type="submit" to="/reset-request">Forgot password?</router-link>
+      <form class="grid grid-cols-1 gap-4 max-w-md mx-auto" @submit.prevent="handleLogin">
+        <label>
+          <span class="sr-only">Email address</span>
+          <input v-model="email" type="email" placeholder="Email" required
+            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+        </label>
+        <p v-if="errors.email" role="alert" class="text-red-600 text-sm">{{ errors.email }}</p>
+
+        <label>
+          <span class="sr-only">Password</span>
+          <input v-model="password" type="password" placeholder="Password" required
+            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+        </label>
+        <p v-if="errors.password" role="alert" class="text-red-600 text-sm">{{ errors.password }}</p>
+
+        <button type="submit" class="bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition">
+          Login
+        </button>
+
+        <router-link to="/reset-request" class="text-center block text-blue-600 hover:underline text-sm">
+          Forgot password?
+        </router-link>
       </form>
-      
-      
-    </div>
-    <div class="divider flex justify-center m-4 font-semibold">OR</div>
-    <p class="flex justify-center m-4">
-    <GoogleLogin :callback="handleGoogleLogin" />
-    </p>
 
+      <div class="divider flex justify-center m-6 font-semibold text-gray-400" aria-hidden="true">OR</div>
 
+      <section class="flex justify-center mb-6">
+        <GoogleLogin :callback="handleGoogleLogin" />
+      </section>
+    </section>
 
-    
+    <section v-else-if="auth.twoFAUserId && !auth.user" aria-labelledby="twofa-login-heading" class="max-w-md mx-auto">
+      <div class="bg-white shadow-lg rounded-xl p-6 border border-gray-100 text-center">
+        <h2 id="twofa-login-heading" class="text-lg font-semibold mb-4">Two-Factor Authentication</h2>
+        <p class="mb-4 text-gray-700 text-sm">Enter the 6-digit code from your authenticator app</p>
 
-    <!-- 2FA input -->
-    <div v-if="auth.twoFAUserId">
-      <h3>Enter 2FA Code</h3>
-      <input v-model="otp" placeholder="123456" />
-      <button @click="handle2FA">Verify</button>
-    </div>
+        <label for="otp-input" class="sr-only">Two-Factor Authentication Code</label>
+        <input id="otp-input" v-model="otp" placeholder="123456" 
+          class="border rounded p-3 w-full text-center text-xl tracking-widest focus:ring-2 focus:ring-blue-500 outline-none"
+          type="text" inputmode="numeric" maxlength="6" pattern="\d{6}" required />
 
-    <!-- Show user info if logged in -->
-    <div v-if="auth.user">
-      <p>User <strong>{{ auth.user.email }}</strong> logged in.</p>
-      <button @click="handleLogout">Logout</button>
-      <button @click="backToMain">Back to Main Page</button>
+        <button @click="handle2FA" class="mt-4 w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition">
+          Verify Code
+        </button>
+      </div>
+    </section>
 
-
-      <div v-if="auth.user.is_2fa_enabled">
-        <p><strong>2FA Currently Enabled</strong></p>
-        <button v-if="!qrCode" @click="handleShow2FA">Show QR code</button>
-        <button @click="handleDisable2FA">Disable 2FA</button>
-        <p>{{ twofamessage }}</p>
-        <div v-if="qrCode">
+    <section v-else-if="auth.user" aria-labelledby="user-info-heading" class="text-center">
+      <h2 id="user-info-heading" class="text-xl font-bold mb-4">Welcome, {{ auth.user.email }}</h2>
+      <div class="flex justify-center gap-4">
+        <button @click="handleLogout" class="bg-gray-200 py-2 px-4 rounded hover:bg-gray-300 transition">
+          Logout
+        </button>
         
-          <img :src="'data:image/png;base64,' + qrCode" alt="2FA QR Code" />
-        </div>
       </div>
-      <div v-else>
-        <p><strong>2FA Currently Disabled</strong></p>
-        <button @click="handleShow2FA">Enable</button>
-      </div>
+    </section>
+
+    <div class="max-w-md mx-auto mt-6 text-center">
+      <p v-if="error" role="alert" class="text-red-600 font-semibold">{{ error }}</p>
+      <p v-if="success" role="status" class="text-green-600 font-semibold">{{ success }}</p>
     </div>
-
-    <!-- Feedback messages -->
-    <p v-if="error" class="error">{{ error }}</p>
-    <p v-if="success" class="success">{{ success }}</p>
-
-    <!-- 2FA status change -->
-     
-  </div>
+    </div>
+  </main>
 </template>
 
 <script setup lang="ts">
@@ -95,8 +114,8 @@ onMounted(async () => {
 
 const errors = reactive<{ email?: string; password?: string }>({});
 
-function backToMain() {
-  router.push("/")
+function goBack() {
+  router.push("/");
 }
 
 function validate() {

@@ -19,7 +19,7 @@ celery -A config worker --loglevel=info &
 
 echo "Staring Stripe listen..."
 cd ..
-stripe listen --forward-to localhost:8000/api/payments/webhook/ &
+stripe listen --forward-to https://localhost:8000/api/payments/webhook/ --skip-verify &
 
 echo "Starting frontend..."
 cd frontend

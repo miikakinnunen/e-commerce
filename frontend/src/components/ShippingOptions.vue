@@ -1,86 +1,106 @@
 <template>
-  <div class="space-y-4">
-    <h2 class="text-xl font-semibold">Shipping Options</h2>
+  <section
+    class="space-y-4"
+    aria-labelledby="shipping-options-title"
+  >
+    <h2
+      id="shipping-options-title"
+      class="text-xl font-semibold"
+    >
+      Shipping options
+    </h2>
 
-    <!-- Loading State -->
-    <div v-if="orderStore.shippingOptionsLoading" class="text-gray-500">
-      Loading shipping options...
-    </div>
+    <!-- Loading -->
+    <p
+      v-if="orderStore.shippingOptionsLoading"
+      class="text-gray-500"
+      role="status"
+      aria-live="polite"
+    >
+      Loading shipping options…
+    </p>
 
-    <!-- Options List -->
-    <div v-else-if="orderStore.shippingOptions && orderStore.shippingOptions.length">
-      <div
+    <!-- Options -->
+    <fieldset
+      v-else-if="orderStore.shippingOptions?.length"
+      class="space-y-3"
+      role="radiogroup"
+      aria-describedby="shipping-help"
+    >
+      <legend class="sr-only">
+        Choose a shipping method
+      </legend>
+
+      <p id="shipping-help" class="sr-only">
+        Select one shipping option to continue checkout
+      </p>
+
+      <label
         v-for="option in orderStore.shippingOptions"
         :key="option.id"
-        @click="selectOption(option)"
         :class="[
-          'p-3 border rounded-lg cursor-pointer transition',
-          // CRITICAL: Compare using the computed ID from the store
+          'flex items-center justify-between gap-4 p-4 border rounded-lg cursor-pointer transition',
           currentSelectedId === option.id
             ? 'border-blue-500 ring-2 ring-blue-200 bg-blue-50'
             : 'border-gray-300 hover:border-gray-400'
         ]"
       >
-        <label class="flex justify-between items-center w-full cursor-pointer">
-          <div class="flex items-center space-x-3">
-            <input
-              type="radio"
-              name="shipping_option"
-              :value="option.id"
-              :checked="currentSelectedId === option.id"
-              class="accent-blue-600"
-              @change="selectOption(option)"
-            />
-            <div>
-              <p class="font-medium">{{ option.name }} ({{ option.estimated_days }} days)</p>
-              <p class="text-sm text-gray-600">{{ option.description }}</p>
-            </div>
-          </div>
-          <span class="font-semibold">€{{ Number(option.price).toFixed(2) }}</span>
-        </label>
-      </div>
-    </div>
+        <div class="flex items-start gap-3">
+          <input
+            type="radio"
+            name="shipping_option"
+            :value="option.id"
+            :checked="currentSelectedId === option.id"
+            class="mt-1 accent-blue-600"
+            @change="selectOption(option)"
+          />
 
-    <!-- No Options -->
-    <div v-else class="text-red-500">
+          <div>
+            <p class="font-medium text-gray-800">
+              {{ option.name }}
+              <span class="text-sm text-gray-500">
+                ({{ option.estimated_days }} days)
+              </span>
+            </p>
+
+            <p class="text-sm text-gray-600">
+              {{ option.description }}
+            </p>
+          </div>
+        </div>
+
+        <span class="font-semibold text-gray-800">
+          €{{ Number(option.price).toFixed(2) }}
+        </span>
+      </label>
+    </fieldset>
+
+    <!-- No options -->
+    <p v-else class="text-red-600">
       No shipping options available.
-    </div>
-  </div>
+    </p>
+  </section>
 </template>
 
 <script setup lang="ts">
-import { useOrderStore } from "../stores/order";
 import { onMounted, computed } from "vue";
+import { useOrderStore } from "../stores/order";
 import { storeToRefs } from "pinia";
 
-// 1. REMOVE PROPS AND EMITS: The store is now the Single Source of Truth
-// const props = defineProps<{ selectedOptionId: number | null }>();
-// const emit = defineEmits(["update:selectedOption"]);
-
-
 const orderStore = useOrderStore();
-
-// 2. Extract the reactive object from the store
-// We use storeToRefs to extract the state property we need to track
 const { selectedShippingOption } = storeToRefs(orderStore);
 
-
-// 3. Use a computed property to safely extract the ID
-// This is necessary because selectedShippingOption can be NULL initially.
 const currentSelectedId = computed(() => {
-    return selectedShippingOption.value?.id || null;
+  return selectedShippingOption.value?.id ?? null;
 });
 
-
 onMounted(async () => {
-    // Check if options are loaded, and if not, load them.
-    if (!orderStore.shippingOptions.length) {
-        await orderStore.fetchShippingOptions();
-    }
+  if (!orderStore.shippingOptions.length) {
+    await orderStore.fetchShippingOptions();
+  }
 });
 
 function selectOption(option: any) {
-    // Only update the store (no need to talk to the parent component)
-    orderStore.selectShippingOption(option);
+  orderStore.selectShippingOption(option);
 }
 </script>

@@ -158,15 +158,17 @@ export const useAuthStore = defineStore("auth", {
     }
 
     try {
-      await logoutUser();
+      const res = await logoutUser();
+      this.user = null;
+      this.accessToken = null;
+      this.twoFAUserId = null;
+      return res
     } catch (err) {
       // You can safely ignore 401 here, means server already considers session gone
       console.warn("Logout failed or already logged out:", err);
     }
 
-    this.user = null;
-    this.accessToken = null;
-    this.twoFAUserId = null;
+    
   },
 
     // Call once on 401 from API interceptor

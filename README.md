@@ -77,6 +77,10 @@ I have included `envtemplate.txt` files in both `backend` and `frontend`, at thi
     * **Populating the database**
         * `python manage.py migrate`
         * `python manage.py populate_books`
+
+    * **Create Superuser**
+        * `python manage.py createsuperuser`
+            * This should prompt you with a email and password, remember these.
     
 
 

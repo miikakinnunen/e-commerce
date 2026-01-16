@@ -1,87 +1,123 @@
 <template>
-  <div class="mt-10">
-    <h3 class="text-xl font-semibold mb-4">Reviews</h3>
+  <section class="mt-12" aria-labelledby="reviews-heading">
+    <h2 id="reviews-heading" class="text-2xl font-semibold mb-6">
+      Reviews
+    </h2>
 
     <!-- Loading -->
-    <p v-if="catalogStore.loading" class="text-gray-500">Loading reviews...</p>
+    <p v-if="catalogStore.loading" class="text-gray-500">
+      Loading reviews…
+    </p>
 
     <!-- Error -->
-    <p v-if="catalogStore.error" class="text-red-600">{{ catalogStore.error }}</p>
-
-    <!-- Review list -->
-    <div v-if="catalogStore.reviewResponse?.results.length" class="space-y-4 mb-6">
-      <div
-  v-for="review in catalogStore.reviewResponse.results"
-  :key="review.id"
-  class="p-4 border rounded-lg bg-gray-50"
->
-  <p class="font-medium text-gray-800">
-    ⭐ {{ review.rating }} / 5
-  </p>
-
-  <p class="text-gray-600 mt-1">{{ review.text_review }}</p>
-
-  <p class="text-xs text-gray-400 mt-2">
-    — {{ review.user }} at {{ new Date(review.created_at).toLocaleString() }}
-  </p>
-
-  <!-- 💬 Voting controls -->
-  <div class="flex items-center gap-4 mt-3">
-
-    <!-- 👍 Helpful -->
-    <button
-      @click="vote(review.id, true)"
-      class="flex items-center gap-1 px-2 py-1 rounded-lg border transition"
-
+    <p
+      v-if="catalogStore.error"
+      role="alert"
+      class="text-red-600 font-medium"
     >
-      👍
-      <span>{{ review.helpful_count }}</span>
-    </button>
+      {{ catalogStore.error }}
+    </p>
 
-    <!-- 👎 Not helpful -->
-    <button
-      @click="vote(review.id, false)"
-      class="flex items-center gap-1 px-2 py-1 rounded-lg border transition"
-
+    <!-- Reviews list -->
+    <div
+      v-if="catalogStore.reviewResponse?.results.length"
+      class="space-y-5 mb-8"
     >
-      👎
-      <span>{{ review.not_helpful_count }}</span>
-    </button>
+      <article
+        v-for="review in catalogStore.reviewResponse.results"
+        :key="review.id"
+        class="p-5 border rounded-xl bg-gray-50"
+      >
+        <!-- Rating -->
+        <p class="font-semibold text-gray-800">
+          Rating: {{ review.rating }} / 5
+        </p>
 
-  </div>
-</div>
+        <!-- Review text -->
+        <p class="text-gray-700 mt-2 leading-relaxed">
+          {{ review.text_review }}
+        </p>
 
+        <!-- Author & date -->
+        <p class="text-xs text-gray-500 mt-3">
+          — {{ review.user }},
+          <time :datetime="review.created_at">
+            {{ new Date(review.created_at).toLocaleDateString() }}
+          </time>
+        </p>
+
+        <!-- Voting -->
+        <div class="flex items-center gap-4 mt-4">
+          <button
+            @click="vote(review.id, true)"
+            :aria-label="`Mark review by ${review.user} as helpful`"
+            class="flex items-center gap-1 px-3 py-1.5 rounded-lg border hover:bg-gray-100 transition"
+          >
+            👍 <span>{{ review.helpful_count }}</span>
+          </button>
+
+          <button
+            @click="vote(review.id, false)"
+            :aria-label="`Mark review by ${review.user} as not helpful`"
+            class="flex items-center gap-1 px-3 py-1.5 rounded-lg border hover:bg-gray-100 transition"
+          >
+            👎 <span>{{ review.not_helpful_count }}</span>
+          </button>
+        </div>
+      </article>
     </div>
 
-    <!-- Submit form -->
-    <form v-if="catalogStore.reviewResponse?.is_eligible_to_review" @submit.prevent="send" class="flex flex-col gap-3 mt-4">
-      <label class="text-sm font-semibold">Rating</label>
-      <select
-        v-model="form.rating"
-        class="border rounded px-2 py-1"
-        required
-      >
-        <option disabled value="">Select rating</option>
-        <option v-for="n in 5" :key="n" :value="n">{{ n }}</option>
-      </select>
+    <!-- Submit review -->
+    <form
+      v-if="catalogStore.reviewResponse?.is_eligible_to_review"
+      @submit.prevent="send"
+      class="max-w-md flex flex-col gap-4"
+      aria-labelledby="review-form-heading"
+    >
+      <h3 id="review-form-heading" class="text-lg font-semibold">
+        Write a review
+      </h3>
 
-      <label class="text-sm font-semibold">Review</label>
-      <textarea
-        v-model="form.text_review"
-        class="border rounded px-3 py-2"
-        rows="3"
-        required
-      />
+      <div>
+        <label for="rating" class="block text-sm font-medium">
+          Rating
+        </label>
+        <select
+          id="rating"
+          v-model="form.rating"
+          required
+          class="mt-1 w-full border rounded px-2 py-1"
+        >
+          <option disabled value="">Select rating</option>
+          <option v-for="n in 5" :key="n" :value="n">
+            {{ n }}
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label for="review-text" class="block text-sm font-medium">
+          Review
+        </label>
+        <textarea
+          id="review-text"
+          v-model="form.text_review"
+          rows="4"
+          required
+          class="mt-1 w-full border rounded px-3 py-2"
+        />
+      </div>
 
       <button
         type="submit"
-        class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+        class="self-start bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition"
       >
         Submit review
       </button>
     </form>
-  </div>
+  </section>
 </template>
+
 
 <script setup lang="ts">
 import { reactive, onMounted, computed } from "vue";

@@ -1,30 +1,57 @@
 <template>
-  <div class="home">
-    <!-- <SearchBar @search="onSearch" v-if="!route.params.id" /> -->
+  <main class="home max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <div class="main flex flex-col md:flex-row gap-6 mt-4">
+      
+      <button
+        class="md:hidden mb-4 px-4 py-2 border rounded"
+        @click="facetsOpen = !facetsOpen"
+        aria-controls="facets-panel"
+        :aria-expanded="facetsOpen"
+      >
+        {{ facetsOpen ? 'Hide filters' : 'Show filters' }}
+      </button>
 
-    <div class="main flex gap-4 mt-3">
-      <Facets v-if="!route.params.id" />
+      <aside
+        v-if="!route.params.id"
+        id="facets-panel"
+        :class="[
+          'w-full md:w-64 flex-shrink-0',
+          'md:block',
+          facetsOpen ? 'block' : 'hidden'
+        ]"
+      >
+        <Facets />
+      </aside>
 
-      <div class="content flex-1 p-2">
-        <div class="controls flex justify-end mb-3" v-if="!route.params.id">
-          <!-- sorting / pagination controls -->
-        </div>
+
+
+      <div class="content flex-1 p-0 sm:p-2">
+        
+        <div 
+          v-if="!route.params.id" 
+          class="controls flex justify-end mb-4 min-h-[44px]"
+        >
+          </div>
+
         <EntryHome v-if="!route.params.id && !isFilterActive"/>
-        <CatalogGrid
-          v-if="!route.params.id && isFilterActive"
-          :items="books"
-          :loading="loading"
-          :total="total"
-        />
+
+        <section v-else-if="!route.params.id && isFilterActive" aria-labelledby="catalog-title">
+          <h1 id="catalog-title" class="text-2xl sm:text-3xl font-bold text-gray-800 mb-6">
+            {{ selectedCategory ? `${selectedCategory} Books` : 'Book Catalog' }}
+          </h1>
+          <CatalogGrid
+            :items="books"
+            :loading="loading"
+            :total="total"
+          />
+        </section>
         
         <BookDetails v-if="route.params.id" />
       </div>
 
-      <!-- <div class="login-bar">
-        <LoginBar />
-      </div> -->
     </div>
-  </div>
+  </main>
 </template>
 
 <script setup lang="ts">
@@ -39,6 +66,7 @@ import { useCartStore } from "../stores/cart";
 import { useRoute, useRouter } from "vue-router";
 import EntryHome from "./EntryHome.vue";
 import { useHead } from '@vueuse/head'
+import { ref } from "vue"
 
 //const isBookPage = computed(() => route.params.id)
 //const isHomePage = computed(() => !route.params.id && !isFilterActive.value)
@@ -47,6 +75,7 @@ const selectedCategory = computed(() => catalog.filters?.category ?? null);
 
 const route = useRoute();
 const router = useRouter();
+const facetsOpen = ref(false)
 
 const catalog = useCatalogStore();
 const store = useCartStore();
@@ -65,7 +94,7 @@ useHead(() => {
 
   if (selectedCategory.value) {
     return {
-      title: `${catalog.filters.category} | Niinuli's Book Shop`,
+      title: `${catalog.filters.category} Books | Niinuli's Book Shop`,
       meta: [
         {
           name: 'description',
@@ -85,7 +114,7 @@ useHead(() => {
     meta: [
       {
         name: 'description',
-        content: 'Discover bestselling and new books. Fast delivery and great prices.'
+        content: `Browse our selection of ${catalog.filters.category} books. Discover popular titles, new releases, and great deals at Niinuli's Book Shop.`
       }
     ]
   }

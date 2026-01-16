@@ -1,39 +1,53 @@
 <template>
   <tr class="hover:bg-gray-50">
-    <!-- Book Info -->
+    <!-- Product -->
     <td class="p-3 flex items-center gap-4">
       <img
-        :src="item.book.image || notAvailableImage"
-        alt="Book cover"
-        class="w-24 h-36 object-cover rounded"
+        :src="item.book.image ? `https://localhost:8000${item.book.image}` : (item.book.image_url || notAvailableImage)"
+        :alt="`Cover of ${item.book.title}`"
+        class="w-20 h-32 object-cover rounded"
       />
+
       <div>
-        <p class="font-medium text-gray-800">{{ item.book.title }}</p>
+        <p class="font-medium text-gray-800">
+          {{ item.book.title }}
+        </p>
       </div>
     </td>
 
     <!-- Unit Price -->
-    <td class="p-3 text-gray-700">{{ formatPrice(item.unit_price) }}</td>
+    <td class="p-3 text-gray-700">
+      {{ formatPrice(item.unit_price) }}
+    </td>
 
-    <!-- Quantity Input -->
+    <!-- Quantity -->
     <td class="p-3">
+      <label class="sr-only" :for="`qty-${item.id}`">
+        Quantity for {{ item.book.title }}
+      </label>
+
       <input
+        :id="`qty-${item.id}`"
         type="number"
         min="1"
         :value="item.quantity"
-        @input="onQtyChange($event)"
+        @input="onQtyChange"
         class="border rounded w-16 p-1 text-center focus:outline-none focus:ring-2 focus:ring-blue-400"
+        aria-describedby="quantity-help"
       />
     </td>
 
     <!-- Subtotal -->
-    <td class="p-3 text-gray-700">{{ formatPrice(item.subtotal) }}</td>
+    <td class="p-3 text-gray-700">
+      {{ formatPrice(item.subtotal) }}
+    </td>
 
-    <!-- Remove Button -->
+    <!-- Remove -->
     <td class="p-3 text-right">
       <button
         @click="$emit('remove', item.id)"
-        class="text-red-500 hover:underline"
+        class="text-red-600 hover:underline"
+        :aria-label="`Remove ${item.book.title} from cart`"
       >
         Remove
       </button>
@@ -41,9 +55,10 @@
   </tr>
 </template>
 
+
 <script setup lang="ts">
 import type { CartItem } from "../../services/cart";
-import notAvailableImage from "../../assets/not-available.png";
+import notAvailableImage from "../../assets/not-available.png"
 
 const props = defineProps<{ item: CartItem }>();
 const emit = defineEmits(["update", "remove"]);
@@ -54,6 +69,6 @@ function onQtyChange(e: Event) {
 }
 
 function formatPrice(value: string) {
-  return `${parseFloat(value).toFixed(2)} €`;
+  return `${parseFloat(value).toFixed(2)}€`;
 }
 </script>

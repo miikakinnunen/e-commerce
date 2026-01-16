@@ -1,99 +1,151 @@
 <template>
-  <div class="p-6 max-w-4xl mx-auto">
-
-    
+  <main class="p-6 max-w-4xl mx-auto">
 
     <h1 class="text-2xl font-bold mb-6">Manage Books</h1>
 
     <button
       @click="goBack"
-      class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition"
+      class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300
+             text-sm hover:bg-gray-200 transition
+             focus-visible:ring-2 focus-visible:ring-blue-500"
     >
       ← Back
     </button>
 
-    <!-- Add New Book Button -->
+    <!-- ADD NEW -->
     <div class="flex justify-end mb-4">
-      <button @click="addNew" class="mt-8 max-w-xs justify-center px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition">+ New Book</button>
+      <button
+        @click="addNew"
+        class="px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300
+               text-sm hover:bg-gray-200 transition
+               focus-visible:ring-2 focus-visible:ring-blue-500"
+      >
+        + New Book
+      </button>
     </div>
 
-    <!-- New Book Form -->
-    <div v-if="expanded === -1" class="border rounded bg-gray-100 shadow mb-4 px-4 py-8">
-      <h2 class="font-semibold mb-2">New Book</h2>
+    <!-- CREATE / EDIT FORM -->
+    <section
+      v-if="editingId !== null"
+      class="border rounded bg-gray-100 shadow mb-6 px-4 py-6 space-y-4"
+      aria-labelledby="book-form-heading"
+    >
+      <h2 id="book-form-heading" class="font-semibold text-lg">
+        {{ editingId === -1 ? "New Book" : "Edit Book" }}
+      </h2>
 
       <!-- TITLE -->
       <div>
-        <label class="block mb-1 font-medium text-sm">Title</label>
-        <input v-model="form.title" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
+        <label for="book-title" class="block text-sm font-medium">
+          Title
+        </label>
+        <input
+          id="book-title"
+          v-model="form.title"
+          class="input w-full"
+        />
       </div>
 
       <!-- DESCRIPTION -->
       <div>
-        <label class="block mb-1 font-medium text-sm">Description</label>
-        <textarea v-model="form.description" rows="3" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input"></textarea>
+        <label for="book-description" class="block text-sm font-medium">
+          Description
+        </label>
+        <textarea
+          id="book-description"
+          v-model="form.description"
+          rows="3"
+          class="input w-full"
+        />
       </div>
 
       <!-- PRICE / STOCK -->
       <div class="grid md:grid-cols-2 gap-4">
         <div>
-          <label class="block mb-1 font-medium text-sm">Price (€)</label>
-          <input type="number" v-model.number="form.price" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
+          <label for="book-price" class="block text-sm font-medium">
+            Price (€)
+          </label>
+          <input
+            id="book-price"
+            type="number"
+            v-model.number="form.price"
+            class="input w-full"
+          />
         </div>
 
         <div>
-          <label class="block mb-1 font-medium text-sm">Stock</label>
-          <input type="number" v-model.number="form.stock_quantity" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
+          <label for="book-stock" class="block text-sm font-medium">
+            Stock
+          </label>
+          <input
+            id="book-stock"
+            type="number"
+            v-model.number="form.stock_quantity"
+            class="input w-full"
+          />
         </div>
-      </div>
-
-      <!-- IMAGE UPLOAD -->
-      <div>
-        <label class="block mb-1 font-medium text-sm">Book Image</label>
-        <input
-          type="file"
-          accept="image/*"
-          @change="onImageSelect"
-          class="w-full p-2 border border-gray-300 rounded bg-white text-sm"
-        />
       </div>
 
       <!-- IMAGE -->
       <div>
-        <label class="block mb-1 font-medium text-sm">Image URL</label>
-        <input v-model="form.image_url" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
+        <label for="book-image" class="block text-sm font-medium">
+          Book Image
+        </label>
+        <input
+          id="book-image"
+          type="file"
+          accept="image/*"
+          @change="onImageSelect"
+        />
+      </div>
+
+      <div>
+        <label for="book-image-url" class="block text-sm font-medium">
+          Image URL
+        </label>
+        <input
+          id="book-image-url"
+          v-model="form.image_url"
+          class="input w-full"
+        />
       </div>
 
       <!-- ISBN -->
       <div>
-        <label class="block mb-1 font-medium text-sm">ISBN</label>
-        <input v-model="form.isbn" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
+        <label for="book-isbn" class="block text-sm font-medium">
+          ISBN
+        </label>
+        <input
+          id="book-isbn"
+          v-model="form.isbn"
+          class="input w-full"
+        />
       </div>
 
       <!-- DIMENSIONS -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div>
-          <label class="block mb-1 font-medium text-sm">Weight (g)</label>
-          <input v-model.number="form.weight_g" type="number" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
+      <fieldset>
+        <legend class="block text-sm font-medium mb-1">
+          Dimensions
+        </legend>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <input type="number" placeholder="Weight (g)" v-model.number="form.weight_g" class="input" />
+          <input type="number" placeholder="Height (cm)" v-model.number="form.height_cm" class="input" />
+          <input type="number" placeholder="Width (cm)" v-model.number="form.width_cm" class="input" />
+          <input type="number" placeholder="Depth (cm)" v-model.number="form.depth_cm" class="input" />
         </div>
-        <div>
-          <label class="block mb-1 font-medium text-sm">Height (cm)</label>
-          <input v-model.number="form.height_cm" type="number" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
-        </div>
-        <div>
-          <label class="block mb-1 font-medium text-sm">Width (cm)</label>
-          <input v-model.number="form.width_cm" type="number" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
-        </div>
-        <div>
-          <label class="block mb-1 font-medium text-sm">Depth (cm)</label>
-          <input v-model.number="form.depth_cm" type="number" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
-        </div>
-      </div>
+      </fieldset>
 
       <!-- CATEGORY -->
       <div>
-        <label class="block mb-1 font-medium text-sm">Category</label>
-        <select v-model="form.category" class="w-1/3 p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input">
-          <option v-for="c in admin.categories" :value="c.id">
+        <label for="book-category" class="block text-sm font-medium">
+          Category
+        </label>
+        <select id="book-category" v-model="form.category" class="input">
+          <option
+            v-for="c in admin.categories"
+            :key="c.id"
+            :value="c.id"
+          >
             {{ c.name }}
           </option>
         </select>
@@ -101,257 +153,164 @@
 
       <!-- BRAND -->
       <div>
-        <label class="block mb-1 font-medium text-sm">Brand / Publisher</label>
-
-        <select v-model="form.brand" class="input mb-2">
+        <label for="book-brand" class="block text-sm font-medium">
+          Brand / Publisher
+        </label>
+        <select id="book-brand" v-model="form.brand" class="input mb-2">
           <option value="">Select existing brand</option>
-          <option v-for="b in admin.brands" :value="b.id">
+          <option
+            v-for="b in admin.brands"
+            :key="b.id"
+            :value="b.id"
+          >
             {{ b.name }}
           </option>
         </select>
 
+        <label for="book-brand-new" class="sr-only">
+          New brand
+        </label>
         <input
+          id="book-brand-new"
           v-model="form.brand_name"
-          placeholder="Or type new brand name"
-          class="input ml-3"
+          placeholder="Or add new brand"
+          class="input w-full"
         />
       </div>
 
-
-      <!-- AUTHORS (multiple) -->
+      <!-- AUTHORS -->
       <div>
-        <label class="mb-1 font-medium font-semibold text-sm">Authors</label>
+        <label class="block text-sm font-medium mb-1">
+          Authors
+        </label>
+        <div class="flex gap-3">
+          <select
+            multiple
+            v-model="selectedAuthors"
+            class="input h-32 w-1/2"
+          >
+            <option
+              v-for="a in admin.authors"
+              :key="a.id"
+              :value="a.id"
+            >
+              {{ a.name }}
+            </option>
+          </select>
 
-        <div class="flex">
-          <select v-model="selectedAuthors" multiple class="input h-32 mb-2 border shadow-md">
-          <option v-for="a in admin.authors" :value="a.id">
-            {{ a.name }}
-          </option>
-        </select>
-
-        <input
-          v-model="newAuthorInput"
-          placeholder="Add new authors (comma separated)"
-          class="input ml-3 h-fit w-1/2"
-        />
+          <input
+            v-model="newAuthorInput"
+            placeholder="New authors (comma separated)"
+            class="input w-1/2"
+          />
         </div>
       </div>
 
-
-      <div class="flex gap-2 mt-4">
-        <button @click="save" class="mt-8 max-w-xs justify-center px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition">Create</button>
-        <button @click="cancel" class="mt-8 max-w-xs justify-center px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition">Cancel</button>
-      </div>
-        <p v-if="admin.error" class="text-red-600 mb-4">{{ admin.error }}</p>
-        <p v-if="admin.message" class="text-green-600 mb-4">{{ admin.message }}</p>
-    </div>
-
-
-
-    <!-- Search -->
-    <input
-      v-model="search"
-      @input="onSearch"
-      placeholder="Search by title, ISBN or ID…"
-      class="w-full p-2 border rounded mb-4"
-    />
-
-    <!-- Book List -->
-    <div class="space-y-2">
-      <div
-        v-for="book in admin.books"
-        :key="book.id"
-        class="border rounded bg-white shadow"
-      >
+      <!-- ACTIONS -->
+      <div class="flex gap-2 pt-4">
+        <button @click="save" class="btn">Save</button>
+        <button @click="cancel" class="btn">Cancel</button>
         <button
-          class="flex justify-between w-full text-left p-3 hover:bg-gray-50"
-          @click="toggle(book)"
+          v-if="editingId !== -1"
+          @click="remove(editingId)"
+          class="btn"
         >
-          <div>
-            <div class="font-semibold">{{ book.title }}</div>
-            <div class="text-sm text-gray-600">
-              {{ book.authors.map(a => a.name).join(", ") }}
-            </div>
-          </div>
-          <span :class="expanded === book.id ? 'rotate-90' : ''"
-            class="transition">▶</span>
+          Delete
         </button>
-
-        <transition>
-          <div
-            v-show="expanded === book.id"
-            class="p-4 border-t bg-gray-50 space-y-4"
-          >
-
-            <!-- TITLE -->
-            <div>
-              <label class="block mb-1 font-medium text-sm">Title</label>
-              <input v-model="form.title" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
-            </div>
-
-            <!-- DESCRIPTION -->
-            <div>
-              <label class="block mb-1 font-medium text-sm">Description</label>
-              <textarea v-model="form.description" rows="3" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input"></textarea>
-            </div>
-
-            <!-- PRICE / STOCK -->
-            <div class="grid md:grid-cols-2 gap-4">
-              <div>
-                <label class="block mb-1 font-medium text-sm">Price (€)</label>
-                <input type="number" v-model.number="form.price" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
-              </div>
-
-              <div>
-                <label class="block mb-1 font-medium text-sm">Stock</label>
-                <input type="number" v-model.number="form.stock_quantity" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
-              </div>
-            </div>
-
-            <div>
-              <label class="block mb-1 font-medium text-sm">Book Image</label>
-              <input
-                type="file"
-                accept="image/*"
-                @change="onImageSelect"
-                class="w-full p-2 border border-gray-300 rounded bg-white text-sm"
-              />
-            </div>
-            <!-- IMAGE -->
-            <div>
-              <label class="block mb-1 font-medium text-sm">Image URL</label>
-              <input v-model="form.image_url" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
-            </div>
-
-            <!-- ISBN -->
-            <div>
-              <label class="block mb-1 font-medium text-sm">ISBN</label>
-              <input v-model="form.isbn" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
-            </div>
-
-            <!-- DIMENSIONS -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div>
-                <label class="block mb-1 font-medium text-sm">Weight (g)</label>
-                <input v-model.number="form.weight_g" type="number" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
-              </div>
-              <div>
-                <label class="block mb-1 font-medium text-sm">Height (cm)</label>
-                <input v-model.number="form.height_cm" type="number" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
-              </div>
-              <div>
-                <label class="block mb-1 font-medium text-sm">Width (cm)</label>
-                <input v-model.number="form.width_cm" type="number" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
-              </div>
-              <div>
-                <label class="block mb-1 font-medium text-sm">Depth (cm)</label>
-                <input v-model.number="form.depth_cm" type="number" class="w-full p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input" />
-              </div>
-            </div>
-
-            <!-- CATEGORY -->
-            <div>
-              <label class="block mb-1 font-medium text-sm">Category</label>
-              <select v-model="form.category" class="w-1/3 p-2 border border-gray-300 rounded bg-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 input">
-                <option v-for="c in admin.categories" :value="c.id">
-                  {{ c.name }}
-                </option>
-              </select>
-            </div>
-
-            <!-- BRAND -->
-            <div>
-              <label class="block mb-1 font-medium text-sm">Brand / Publisher</label>
-
-              <select v-model="form.brand" class="input mb-2">
-                <option value="">Select existing brand</option>
-                <option v-for="b in admin.brands" :value="b.id">
-                  {{ b.name }}
-                </option>
-              </select>
-
-              <input
-                v-model="form.brand_name"
-                placeholder="Or type new brand name"
-                class="input ml-3"
-              />
-            </div>
-
-            <!-- AUTHORS (multiple) -->
-            <div>
-              <label class="mb-1 font-semibold text-sm">Authors</label>
-
-              <div class="flex">
-                <select v-model="selectedAuthors" multiple class="input h-32 mb-2 border shadow-md">
-                <option v-for="a in admin.authors" :value="a.id">
-                  {{ a.name }}
-                </option>
-              </select>
-
-              <input
-                v-model="newAuthorInput"
-                placeholder="Add new authors (comma separated)"
-                class="input ml-3 w-1/2 h-fit"
-              />
-              </div>
-            </div>
-
-            <div class="flex gap-2 mt-4">
-              <button @click="save" class="mt-8 max-w-xs justify-center px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition">Save</button>
-              <button @click="remove(book.id)" class="mt-8 max-w-xs justify-center px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition">Delete</button>
-              <button @click="cancel" class="mt-8 max-w-xs justify-center px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition">Cancel</button>
-            </div>
-
-          </div>
-        </transition>
       </div>
+
+      <p v-if="admin.error" role="alert" class="text-red-600">
+        {{ admin.error }}
+      </p>
+
+      <p v-if="admin.message" role="status" class="text-green-600">
+        {{ admin.message }}
+      </p>
+    </section>
+
+    <!-- SEARCH -->
+    <div class="mb-4">
+      <label for="book-search" class="block text-sm font-medium mb-1">
+        Search books
+      </label>
+      <input
+        id="book-search"
+        v-model="search"
+        @input="onSearch"
+        placeholder="Search by title, ISBN or ID"
+        class="w-full p-2 border rounded
+               focus-visible:ring-2 focus-visible:ring-blue-500"
+      />
     </div>
 
-  </div>
+    <!-- LIST -->
+    <section aria-labelledby="book-list-heading">
+      <h2 id="book-list-heading" class="sr-only">
+        Book list
+      </h2>
+
+      <ul class="space-y-2">
+        <li
+          v-for="book in admin.books"
+          :key="book.id"
+          class="border rounded bg-white shadow"
+        >
+          <button
+            class="flex justify-between w-full p-3 text-left hover:bg-gray-50
+                   focus-visible:ring-2 focus-visible:ring-blue-500"
+            @click="openEditor(book)"
+          >
+            <div>
+              <div class="font-semibold">{{ book.title }}</div>
+              <div class="text-sm text-gray-600">
+                {{ book.authors.map(a => a.name).join(", ") }}
+              </div>
+            </div>
+            <span aria-hidden="true">▶</span>
+          </button>
+        </li>
+      </ul>
+    </section>
+
+  </main>
 </template>
+
 
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { useAdminStore } from "../../stores/admin";
-import router from "../../router"
+import router from "../../router";
 
 const admin = useAdminStore();
 
-const expanded = ref<number | null>(null);
+const editingId = ref<number | null>(null);
 const search = ref("");
 
 const form = ref<any>({});
 const selectedAuthors = ref<number[]>([]);
 const newAuthorInput = ref("");
-
+const imageFile = ref<File | null>(null);
 
 onMounted(async () => {
   await Promise.all([
-    admin.books = [],
-    admin.searchQuery = "",
     admin.fetchCategories(),
     admin.fetchAuthors(),
     admin.fetchBrands(),
-    //admin.fetchBooks(),
   ]);
-    
 });
 
-const imageFile = ref<File | null>(null);
-
-function onImageSelect(e: Event) {
-  const files = (e.target as HTMLInputElement).files;
-  imageFile.value = files && files.length ? files[0] : null;
+function resetForm() {
+  form.value = {};
+  selectedAuthors.value = [];
+  newAuthorInput.value = "";
+  imageFile.value = null;
+  admin.error = "";
+  admin.message = "";
 }
 
-// open editor
-function toggle(book: any) {
-  if (expanded.value === book.id) {
-    expanded.value = null;
-    return;
-  }
-
-  expanded.value = book.id;
+function openEditor(book: any) {
+  resetForm();
+  editingId.value = book.id;
 
   form.value = {
     title: book.title,
@@ -364,68 +323,36 @@ function toggle(book: any) {
     height_cm: book.height_cm,
     width_cm: book.width_cm,
     depth_cm: book.depth_cm,
-    brand: book.brand.id,
-    category: book.category.id,
+    brand: book.brand?.id ?? null,
+    category: book.category?.id ?? null,
   };
-  
-  selectedAuthors.value = book.authors.map((a: { id: any; }) => a.id);
+
+  selectedAuthors.value = book.authors.map((a: any) => a.id);
+}
+
+function addNew() {
+  resetForm();
+  editingId.value = -1;
 }
 
 function cancel() {
-  expanded.value = null;
+  resetForm();
+  editingId.value = null;
 }
 
-// async function save() {
-
-//   const payload = {
-//     ...form.value,
-//     author_ids: selectedAuthors.value, // many-to-many
-//   };
-
-//   if (
-//     !payload.title ||
-//     !payload.price || 
-//     !payload.stock_quantity ||
-//     !payload.weight_g ||
-//     !payload.height_cm ||
-//     !payload.width_cm ||
-//     !payload.category
-//   ) {
-//     admin.error = "Fill out all required fields"
-//     return
-//   }
-
-//   try {
-//     if (expanded.value === -1) {
-//       // CREATE
-//       await admin.createBook(payload);
-//     } else {
-//       // UPDATE
-//       await admin.updateBook(Number(expanded.value), payload);
-//     }
-//     expanded.value = null;
-//     await admin.fetchBooks(); // refresh list
-//   } catch (err) {
-//     console.error("Failed to save book", err);
-//   }
-// }
+function onImageSelect(e: Event) {
+  const files = (e.target as HTMLInputElement).files;
+  imageFile.value = files?.[0] ?? null;
+}
 
 async function save() {
   const fd = new FormData();
 
-  Object.entries(form.value).forEach(([key, value]) => {
-    if (value !== null && value !== "") {
-      if (value instanceof File) {
-        fd.append(key, value);
-      } else {
-        fd.append(key, String(value));
-      }
-    }
+  Object.entries(form.value).forEach(([k, v]) => {
+    if (v !== null && v !== "") fd.append(k, String(v));
   });
 
-  selectedAuthors.value.forEach(id => {
-    fd.append("author_ids", String(id));
-  });
+  selectedAuthors.value.forEach(id => fd.append("author_ids", String(id)));
 
   if (newAuthorInput.value.trim()) {
     newAuthorInput.value
@@ -434,71 +361,34 @@ async function save() {
       .forEach(a => fd.append("new_authors", a));
   }
 
-  if (imageFile.value) {
-    fd.append("image", imageFile.value);
-  }
+  if (imageFile.value) fd.append("image", imageFile.value);
 
   try {
-    if (expanded.value === -1) {
+    if (editingId.value === -1) {
       await admin.createBook(fd);
     } else {
-      await admin.updateBook(Number(expanded.value), fd);
+      await admin.updateBook(editingId.value!, fd);
     }
-
-    expanded.value = null;
-    imageFile.value = null;
-    if (newAuthorInput.value.trim()) {
-      await admin.fetchAuthors();
-    }
-    newAuthorInput.value = "";
-    //await admin.fetchBooks();
-    
-  } catch (err) {
+    cancel();
+  } catch {
     admin.error = "Failed to save book";
   }
 }
 
-
 async function remove(id: number) {
   if (confirm("Delete book?")) {
     await admin.deleteBook(id);
+    cancel();
   }
-}
-
-async function addNew() {
-  await Promise.all([
-    admin.fetchCategories(),
-    admin.fetchAuthors(),
-    admin.fetchBrands(),
-  ]);
-  expanded.value = -1; // special ID for new book
-  form.value = {
-    title: "",
-    description: "",
-    price: 0,
-    stock_quantity: 0,
-    isbn: "",
-    image_url: "",
-    weight_g: 0,
-    height_cm: 0,
-    width_cm: 0,
-    depth_cm: 0,
-    brand: null,
-    category: null,
-  };
-  selectedAuthors.value = [];
-}
-
-
-function goBack() {
-  router.push("/admin")
 }
 
 let timer: any;
 function onSearch() {
-  if (search.value.length === 0) {
-    admin.books = []
-    return
+  clearTimeout(timer);
+
+  if (search.value.trim().length === 0) {
+    admin.books = [];
+    return;
   }
   const val = search.value.trim();
   const isNumeric = /^\d+$/.test(val);
@@ -510,14 +400,17 @@ function onSearch() {
     admin.fetchBooks();
   }, 500);
 }
+
+function goBack() {
+  router.push("/admin");
+}
 </script>
 
 <style scoped>
-  .input {
-    @apply border shadow-md bg-white p-2
-  }
-
-  .block {
-    @apply font-semibold mt-4
-  }
+.input {
+  @apply border rounded bg-white p-2 shadow-sm;
+}
+.btn {
+  @apply px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition;
+}
 </style>

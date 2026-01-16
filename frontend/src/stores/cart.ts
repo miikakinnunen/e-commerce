@@ -73,6 +73,7 @@ export const useCartStore = defineStore("cart", {
         updatedCart.items.sort((a: any, b: any) => 
           a.book.title.localeCompare(b.book.title)
         );
+        console.log("updated items: ", updatedCart)
       }
         console.debug("updateItem response:", updatedCart);
 
