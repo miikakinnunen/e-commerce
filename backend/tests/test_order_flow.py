@@ -8,6 +8,7 @@ from orders.models import Order, OrderItem, ShippingOption
 from users.models import UserAddress
 from payments.models import Payment
 import logging
+import uuid
 
 logger = logging.getLogger(__name__)
 
@@ -306,3 +307,134 @@ def test_registered_user_checkout_flow(api_client, sample_book, shipping_option,
     assert order.status == "refunded"
     sample_book.refresh_from_db()
     assert sample_book.stock_quantity == 10
+
+
+@pytest.mark.django_db
+def test_checkout_fails_with_empty_cart(api_client, shipping_option):
+    payload = {
+        "email": "test@example.com",
+        "first_name": "Test",
+        "last_name": "User",
+        "shipping_option_id": shipping_option.id,
+        "shipping_address": {
+            "address_line1": "Kotkankallionkatu 6",
+            "address_line2": "C 36",
+            "city": "Kuopio",
+            "postal_code": "70600",
+            "country": "Finland",
+        }
+    }
+
+    res = api_client.post("/api/orders/", payload, format="json")
+    assert res.status_code == 400
+    assert "Cart is empty" in str(res.data)
+
+
+@pytest.mark.django_db
+def test_checkout_fails_when_stock_insufficient(api_client, sample_book, shipping_option):
+    sample_book.stock_quantity = 2
+    sample_book.save()
+
+    res1 = api_client.post("/api/cart/add/", {
+        "book_id": sample_book.id,
+        "quantity": 2
+    }, format="json")
+
+    assert res1.status_code == 201, f"Setup failed: {res1.data}"
+    
+    sample_book.stock_quantity = 1 
+    sample_book.save()
+
+    payload = {
+        "email": "test@example.com",
+        "first_name": "Test",
+        "last_name": "User",
+        "shipping_option_id": shipping_option.id,
+        "shipping_address": {
+            "address_line1": "Kotkankallionkatu 6",
+            "address_line2": "C 36",
+            "city": "Kuopio",
+            "postal_code": "70600",
+            "country": "Finland",
+        }
+    }
+
+    res = api_client.post("/api/orders/", payload, format="json")
+    
+    assert res.status_code == 400
+    assert "Not enough stock" in str(res.data)
+
+@pytest.mark.django_db
+def test_checkout_requires_shipping_option(api_client, sample_book):
+    api_client.post("/api/cart/add/", {
+        "book_id": sample_book.id,
+        "quantity": 1
+    }, format="json")
+
+    payload = {
+        "email": "test@example.com",
+        "first_name": "Test",
+        "last_name": "User",
+        "shipping_address": {
+            "address_line1": "Kotkankallionkatu 6",
+            "address_line2": "C 36",
+            "city": "Kuopio",
+            "postal_code": "70600",
+            "country": "Finland",
+        }
+    }
+
+    res = api_client.post("/api/orders/", payload, format="json")
+    assert res.status_code == 400
+    assert "shipping_option_id" in res.data
+    assert res.data["shipping_option_id"][0] == "This field is required."
+
+@pytest.mark.django_db
+def test_checkout_fails_with_incomplete_address(api_client, sample_book, shipping_option):
+    api_client.post("/api/cart/add/", {
+        "book_id": sample_book.id,
+        "quantity": 1
+    }, format="json")
+
+    payload = {
+        "email": "test@example.com",
+        "first_name": "Test",
+        "last_name": "User",
+        "shipping_option_id": shipping_option.id,
+        "shipping_address": {
+            "address_line1": "Kotkankallionkatu 6",
+            "address_line2": "C 36",
+            "city": "Kuopio",
+            "country": "Finland",
+        }
+    }
+
+    res = api_client.post("/api/orders/", payload, format="json")
+    assert res.status_code == 400
+    assert "shipping_address" in res.data
+
+
+@pytest.mark.django_db
+def test_guest_cannot_cancel_paid_order(api_client):
+
+    generated_uuid = str(uuid.uuid4()) 
+
+    order = Order.objects.create(
+        status="paid",
+        guest_uuid=generated_uuid, 
+        total=Decimal("10.00")
+    )
+
+    res = api_client.post(
+        f"/api/orders/{order.id}/cancel/",
+        format="json",
+        HTTP_COOKIE=f"guest_uuid={generated_uuid}"
+    )
+
+    assert res.status_code == 403
+
+
+@pytest.mark.django_db
+def test_pending_order_returns_404_when_none(api_client):
+    res = api_client.get("/api/orders/pending/")
+    assert res.status_code == 404
