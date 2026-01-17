@@ -138,7 +138,7 @@ export const useAdminStore = defineStore("admin", {
       }
     },
 
-    async updateUserRole(user_id: number, payload: { is_staff: boolean }) {
+    async updateUserRole(user_id: number, payload: { is_superuser: boolean }) {
       try {
         const data = await adminUserService.updateUserRole(user_id, payload)
         console.log("user update data: ", data)

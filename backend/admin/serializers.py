@@ -250,7 +250,8 @@ class AdminUserSerializer(serializers.ModelSerializer):
             "email", 
             "first_name", 
             "last_name", 
-            "is_staff", 
+            "is_staff",
+            "is_superuser", 
             "is_2fa_enabled", 
             "date_joined",
             "addresses"  # Include the nested field here

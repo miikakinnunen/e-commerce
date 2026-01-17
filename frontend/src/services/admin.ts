@@ -137,6 +137,7 @@ export interface AdminUserDetails {
   last_name?: string;
   is_2fa_enabled: boolean;
   is_staff: boolean;
+  is_superuser: boolean;
   date_joined: string;
   addresses?: UserAddress[];
 }
@@ -161,7 +162,7 @@ export const adminUserService = {
     return res.data
   },
 
-  async updateUserRole(user_id: number, payload: { is_staff: boolean }) {
+  async updateUserRole(user_id: number, payload: { is_superuser: boolean }) {
   await api.patch(`/admin/users/${user_id}/`, payload);
 },
 

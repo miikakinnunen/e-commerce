@@ -496,10 +496,13 @@ class AdminUserListView(generics.ListAPIView):
 
         if q:
             if q.lower() == "admins":
-                qs = qs.filter(is_staff=True)
+                qs = qs.filter(is_superuser=True)
             
             elif q.isdigit():
                 qs = qs.filter(Q(id=q) | Q(email__iexact=q))
+            
+            elif q.lower() == "list_all":
+                return qs.prefetch_related('addresses').order_by("-date_joined")
             
             else:
                 qs = qs.filter(email__icontains=q)
@@ -516,20 +519,20 @@ class AdminUserDetailView(generics.RetrieveUpdateDestroyAPIView):
         target_user = self.get_object()
         acting_user = request.user
 
-        new_is_staff = request.data.get("is_staff")
+        new_is_superuser = request.data.get("is_superuser")
 
         # Prevent admin from changing their own role
         if (
             target_user.id == acting_user.id
-            and "is_staff" in request.data
-            and request.data["is_staff"] != target_user.is_staff
+            and "is_superuser" in request.data
+            and request.data["is_superuser"] != target_user.is_superuser
         ):
             return Response(
                 {"detail": "You cannot change your own admin role."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         
-        if new_is_staff is True and not target_user.is_staff:
+        if new_is_superuser is True and not target_user.is_superuser:
             if not target_user.is_2fa_enabled:
                 return Response(
                     {"detail": "User must enable 2FA before being assigned an admin role."},
@@ -542,7 +545,7 @@ class AdminUserDetailView(generics.RetrieveUpdateDestroyAPIView):
         target_user = self.get_object()
         acting_user = request.user
 
-        if (target_user.id == acting_user.id) or target_user.is_staff:
+        if (target_user.id == acting_user.id) or target_user.is_superuser:
             return Response(
                 {"detail": "Cannot delete admin role users."},
                 status=status.HTTP_400_BAD_REQUEST,

@@ -3,75 +3,50 @@ from catalog.models import Category, Review, Book, Brand, Author, BookAuthor
 from users.models import User, UserAddress
 
 
+@pytest.mark.django_db
+def test_admin_can_list_users(admin_client, admin_user, regular_user):
+    res = admin_client.get("/api/admin/users/")
 
-@pytest.fixture
-def regular_user(db, django_user_model):
-    return django_user_model.objects.create_user(
-        email="regular@test.com", password="testpass"
-    )
+    assert res.status_code == 200
+    assert len(res.data) >= 2
 
-@pytest.fixture
-def regular_client(api_client, regular_user):
-    api_client.force_authenticate(user=regular_user)
-    return api_client
 
-@pytest.fixture
-def admin_user(django_user_model):
-    return django_user_model.objects.create_superuser(
-        email="admin@example.com",
-        password="adminpass"
-    )
+@pytest.mark.django_db
+def test_non_admin_cannot_list_users(regular_client, regular_user, admin_user):
+    res = regular_client.get("/api/admin/users/")
+    assert res.status_code == 403
 
-@pytest.fixture
-def admin_client(api_client, admin_user):
-    api_client.force_authenticate(user=admin_user)
-    return api_client
 
-@pytest.fixture
-def category(db):
-    return Category.objects.create(name="Test Category")
+@pytest.mark.django_db
+def test_search_users_by_email(admin_client, regular_user):
+    res = admin_client.get("/api/admin/users/?q=user@test.com")
 
-@pytest.fixture
-def brand(db):
-    return Brand.objects.create(name="Test Brand")
+    assert res.status_code == 200
+    assert len(res.data) == 1
+    assert res.data[0]["email"] == "user@test.com"
 
-@pytest.fixture
-def author(db):
-    return Author.objects.create(name="Test Author")
 
-@pytest.fixture
-def book(db, category, brand, author):
-    book = Book.objects.create(
-        title="Test Book",
-        description="A book for testing",
-        price="19.99",
-        stock_quantity=5,
-        isbn="1234567890",
-        category=category,
-        brand=brand,
-        weight_g="500.00",
-        height_cm="20.00",
-        width_cm="13.00",
-        depth_cm="3.00",
-    )
-    book.authors.add(author)
-    return book
+@pytest.mark.django_db
+def test_search_users_by_partial_email(admin_client, regular_user):
+    res = admin_client.get("/api/admin/users/?q=user")
 
-@pytest.fixture
-def review(db, book, django_user_model):
-    user = django_user_model.objects.create_user(
-        email="reviewer@example.com",
-        password="pass1234"
-    )
+    assert len(res.data) == 1
 
-    return Review.objects.create(
-        book=book,
-        user=user,
-        text_review="This is a test review",
-        rating=4,
-        approved=False,
-    )
 
+@pytest.mark.django_db
+def test_search_users_by_id(admin_client, regular_user):
+    res = admin_client.get(f"/api/admin/users/?q={regular_user.id}")
+
+    assert len(res.data) == 1
+    assert res.data[0]["id"] == regular_user.id
+
+
+@pytest.mark.django_db
+def test_search_admins_only(admin_client, admin_user, regular_user):
+    res = admin_client.get("/api/admin/users/?q=admins")
+
+    assert len(res.data) == 1
+    assert res.data[0]["is_superuser"] is True
 
 
 
@@ -572,3 +547,144 @@ def test_admin_book_search_by_title(admin_client, book):
     res = admin_client.get(f"/api/admin/books/?q={book.title}")
     assert res.status_code == 200
     assert any(b["id"] == book.id for b in res.data)
+
+
+### ORDER RELATED
+from decimal import Decimal
+from unittest.mock import patch
+
+
+@pytest.mark.django_db
+@patch("orders.views.stripe.Refund.create")
+@patch("orders.views.send_order_cancellation_email")
+def test_admin_can_cancel_and_refund_paid_order(
+    mock_email,
+    mock_stripe_refund,
+    admin_client,
+    order,
+    order_item,
+    payment,
+):
+    mock_stripe_refund.return_value = {"id": "re_123"}
+
+    res = admin_client.post(f"/api/admin/orders/{order.id}/cancel/")
+
+    assert res.status_code == 200
+    assert res.data["status"] == "refunded"
+
+    order.refresh_from_db()
+    order_item.refresh_from_db()
+
+    assert order.status == "refunded"
+    assert order.total_refunded == order.total
+    assert order_item.refunded_qty == order_item.quantity
+    assert order_item.book.stock_quantity == 12  # restocked
+
+
+@pytest.mark.django_db
+def test_admin_cannot_cancel_completed_order(admin_client, order):
+    order.status = "refunded"
+    order.save()
+
+    res = admin_client.post(f"/api/admin/orders/{order.id}/cancel/")
+
+    assert res.status_code == 400
+    assert "cannot be performed" in res.data["detail"]
+
+
+@pytest.mark.django_db
+def test_cancel_nonexistent_order(admin_client):
+    res = admin_client.post("/api/admin/orders/9999/cancel/")
+    assert res.status_code == 404
+
+
+@pytest.mark.django_db
+def test_non_admin_cannot_cancel_order(regular_client, order):
+    res = regular_client.post(f"/api/admin/orders/{order.id}/cancel/")
+    assert res.status_code == 403
+
+
+@pytest.mark.django_db
+@patch("orders.views.stripe.Refund.create")
+def test_admin_can_partially_refund_items(
+    mock_stripe_refund,
+    admin_client,
+    order,
+    order_item,
+    payment,
+):
+    order.status = "shipped"
+    order.save()
+
+    mock_stripe_refund.return_value = {"id": "re_partial_123"}
+
+    payload = [
+        {
+            "id": order_item.id,
+            "refund_qty": 1
+        }
+    ]
+
+    res = admin_client.post(
+        f"/api/admin/orders/{order.id}/cancel-items/",
+        payload,
+        format="json",
+    )
+
+    assert res.status_code == 200
+    assert res.data["status"] == "partially_refunded"
+
+    order_item.refresh_from_db()
+    order.refresh_from_db()
+
+    assert order_item.refunded_qty == 1
+    assert order.total_refunded == Decimal("10.00")
+    assert order_item.book.stock_quantity == 11
+
+
+@pytest.mark.django_db
+def test_partial_refund_invalid_status(admin_client, order, order_item):
+    order.status = "pending"
+    order.save()
+
+    payload = [{"id": order_item.id, "refund_qty": 1}]
+
+    res = admin_client.post(
+        f"/api/admin/orders/{order.id}/cancel-items/",
+        payload,
+        format="json",
+    )
+
+    assert res.status_code == 400
+    assert "Partial order refund cannot be performed" in res.data["detail"]
+
+
+@pytest.mark.django_db
+def test_partial_refund_exceeding_quantity(admin_client, order, order_item):
+    order.status = "shipped"
+    order.save()
+
+    payload = [{"id": order_item.id, "refund_qty": 3}]
+
+    res = admin_client.post(
+        f"/api/admin/orders/{order.id}/cancel-items/",
+        payload,
+        format="json",
+    )
+
+    assert res.status_code == 400
+    assert "exceeds the ammount" in res.data["detail"]
+
+
+@pytest.mark.django_db
+def test_partial_refund_invalid_payload(admin_client, order):
+    order.status = "shipped"
+    order.save()
+
+    res = admin_client.post(
+        f"/api/admin/orders/{order.id}/cancel-items/",
+        {"id": 1},
+        format="json",
+    )
+
+    assert res.status_code == 400

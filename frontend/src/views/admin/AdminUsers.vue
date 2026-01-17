@@ -28,7 +28,7 @@
         v-model="search"
         @input="onSearch"
         type="search"
-        placeholder="Search by email or type 'admins'..."
+        placeholder="Search by email or use keywords 'admins' or 'list_all'"
         class="w-full p-3 pl-10 border border-gray-300 rounded-xl shadow-sm
                focus:ring-2 focus:ring-blue-500 outline-none"
       />
@@ -94,7 +94,7 @@
 
           <div class="flex items-center gap-2">
             <span
-              v-if="user.is_staff"
+              v-if="user.is_superuser"
               class="px-2 py-1 bg-purple-100 text-purple-700
                      text-xs font-bold rounded"
             >
@@ -245,22 +245,22 @@ onMounted(() => {
 
 function toggle(user: any) {
   expandedId.value = expandedId.value === user.id ? null : user.id;
-  roleDraft.value = user.is_staff ? "admin" : "customer";
+  roleDraft.value = user.is_superuser ? "admin" : "customer";
 }
 
 async function updateRole(user: any) {
   const isStaff = roleDraft.value === "admin";
 
-  if (user.is_staff === isStaff) {
+  if (user.is_superuser === isStaff) {
     admin.displayMessage("Role unchanged");
     return;
   }
 
   try {
-    await admin.updateUserRole(user.id, { is_staff: isStaff });
-    user.is_staff = isStaff;
+    await admin.updateUserRole(user.id, { is_superuser: isStaff });
+    user.is_superuser = isStaff;
   } catch {
-    roleDraft.value = user.is_staff ? "admin" : "customer";
+    roleDraft.value = user.is_superuser ? "admin" : "customer";
   }
 }
 
@@ -283,12 +283,13 @@ function formatDate(date: string) {
 
 let timer: any;
 function onSearch() {
+  clearTimeout(timer);
   if (!search.value.trim()) {
     admin.users = [];
     return;
   }
 
-  clearTimeout(timer);
+  
   timer = setTimeout(() => {
     admin.searchQuery = search.value.trim();
     admin.fetchUsers();
