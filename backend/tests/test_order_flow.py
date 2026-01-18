@@ -189,6 +189,7 @@ def test_registered_user_checkout_flow(api_client, sample_book, shipping_option,
     # ---------------------------------------------------------
     # 2) LOGIN USER (session login)
     # ---------------------------------------------------------
+    
     login_payload = {
         "email": "user1@example.com",
         "password": "TestPass123!",
