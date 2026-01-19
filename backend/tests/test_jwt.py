@@ -77,10 +77,8 @@ def test_logout_blacklists_refresh_and_clears_cookie():
     refresh_cookie = login.cookies.get("refresh_token")
     assert refresh_cookie is not None
 
-    # ✅ set refresh cookie
     client.cookies["refresh_token"] = refresh_cookie.value
 
-    # ✅ also set Authorization header with access token
     access = login.json()["access"]
     client.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")
 
@@ -117,7 +115,7 @@ def test_expired_access_token_is_rejected():
 
     # Create a token that expired 1 minute ago
     expired_token = AccessToken.for_user(user)
-    expired_token.set_exp(lifetime=timedelta(seconds=-60))  # already expired
+    expired_token.set_exp(lifetime=timedelta(seconds=-60))
 
     client = APIClient()
     resp = client.post("/api/users/token/verify/", {"token": str(expired_token)}, format="json")

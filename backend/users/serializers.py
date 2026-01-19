@@ -113,6 +113,7 @@ class PasswordResetRequestSerializer(serializers.Serializer):
 class ChangePasswordSerializer(serializers.Serializer):
     old_password = serializers.CharField(write_only=True, required=True)
     new_password = serializers.CharField(write_only=True, required=True)
+    confirm_password = serializers.CharField(write_only=True, required=True)
 
     def validate_old_password(self, value):
         user = self.context["request"].user
@@ -131,9 +132,17 @@ class ChangePasswordSerializer(serializers.Serializer):
     def validate(self, attrs):
         if attrs["old_password"] == attrs["new_password"]:
             raise serializers.ValidationError(
-                "New password must be different from the old password."
+                {"old_password": "New password must be different from the old password."}
             )
+        
+        if attrs["confirm_password"] != attrs["new_password"]:
+            raise serializers.ValidationError(
+                {"confirm_password": "New password does not match confirm password."}
+            )
+            
         return attrs
+    
+        
 
     def save(self, **kwargs):
         user = self.context["request"].user

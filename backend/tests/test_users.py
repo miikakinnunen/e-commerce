@@ -366,6 +366,49 @@ def test_google_oauth_merges_guest_cart(api_client, sample_book, monkeypatch):
     cart = Cart.objects.get(user__email="test@example.com")
     assert cart.items.count() == 1
 
+### LOGOUT
+
+from rest_framework_simplejwt.tokens import RefreshToken
+
+
+@pytest.mark.django_db
+def test_logout_success(regular_client, regular_user):
+    refresh = RefreshToken.for_user(regular_user)
+
+    regular_client.cookies["refresh_token"] = str(refresh)
+
+    res = regular_client.post("/api/users/logout/")
+
+    assert res.status_code == 205
+    assert res.json()["message"] == "Logout successful"
+
+    assert "refresh_token" in res.cookies
+    assert res.cookies["refresh_token"].value == ""
+
+
+@pytest.mark.django_db
+def test_logout_missing_refresh_cookie(regular_client):
+    res = regular_client.post("/api/users/logout/")
+
+    assert res.status_code == 400
+    assert res.json()["error"] == "Refresh token cookie missing"
+
+
+@pytest.mark.django_db
+def test_logout_invalid_refresh_token(regular_client):
+    regular_client.cookies["refresh_token"] = "invalid.token.value"
+
+    res = regular_client.post("/api/users/logout/")
+
+    assert res.status_code == 400
+    assert "Invalid or expired token" in res.json()["error"]
+
+
+@pytest.mark.django_db
+def test_logout_requires_auth(api_client):
+    res = api_client.post("/api/users/logout/")
+
+    assert res.status_code == 401
 
 ### 2FA
 @pytest.mark.django_db
@@ -752,3 +795,172 @@ class TestUserAddressDetailView:
         res = auth_client.delete(f"/api/users/addresses/{address.id}/")
         assert res.status_code == 204
         assert UserAddress.objects.count() == 0
+
+
+##PASSWORD RELATED
+
+from django.utils.http import urlsafe_base64_encode
+from django.utils.encoding import force_bytes
+from django.contrib.auth.tokens import default_token_generator
+
+
+@pytest.mark.django_db
+class TestChangePasswordView:
+
+    def test_change_password_success(self, regular_client, regular_user):
+        payload = {
+            "old_password": "testpass",
+            "new_password": "NewStrongPass123!",
+            "confirm_password": "NewStrongPass123!",
+        }
+
+        res = regular_client.post("/api/users/change-password/", payload, format="json")
+        assert res.status_code == 200
+        assert res.json()["message"] == "Password changed successfully."
+
+        regular_user.refresh_from_db()
+        assert regular_user.check_password("NewStrongPass123!")
+
+    def test_change_password_wrong_old_password(self, regular_client):
+        payload = {
+            "old_password": "WrongTestpass",
+            "new_password": "NewStrongPass123!",
+            "confirm_password": "NewStrongPass123!",
+        }
+
+        res = regular_client.post("/api/users/change-password/", payload, format="json")
+        assert res.status_code == 400
+        assert res.data["old_password"][0] == "Current password is incorrect."
+
+    def test_change_password_requires_auth(self, api_client):
+        payload = {
+            "old_password": "testpass",
+            "new_password": "NewStrongPass123!",
+            "confirm_password": "NewStrongPass123!",
+        }
+
+        res = api_client.post("/api/users/change-password/", payload, format="json")
+        assert res.status_code == 401
+
+    def test_new_password_and_confirm_password_are_not_same(self, regular_client, regular_user):
+        payload = {
+            "old_password": "testpass",
+            "new_password": "NewStrongPass123!",
+            "confirm_password": "WrongStrongPass123!",
+        }
+
+        res = regular_client.post("/api/users/change-password/", payload, format="json")
+        print(f"\nDEBUG DATA: {res.data}")
+        assert res.status_code == 400
+        assert res.data["confirm_password"][0] == "New password does not match confirm password."
+
+    def test_new_pass_cannot_be_same_as_old(self, regular_client, regular_user):
+        regular_user.set_password("MegaDuperPass123!")
+        regular_user.save()
+        payload = {
+            "old_password": "MegaDuperPass123!",
+            "new_password": "MegaDuperPass123!",
+            "confirm_password": "MegaDuperPass123!",
+        }
+
+        res = regular_client.post("/api/users/change-password/", payload, format="json")
+        print(f"\nDEBUG DATA: {res.data}")
+        assert res.status_code == 400
+        assert res.data["old_password"][0] == "New password must be different from the old password."
+from django.core import mail
+
+
+@pytest.mark.django_db
+class TestPasswordResetRequestView:
+
+    def test_password_reset_request_existing_regular_user(self, regular_client, regular_user):
+        res = regular_client.post(
+            "/api/users/password-reset/",
+            {"email": regular_user.email},
+            format="json",
+        )
+
+        assert res.status_code == 200
+        assert len(mail.outbox) == 1
+        assert regular_user.email in mail.outbox[0].to
+
+    def test_password_reset_request_non_existing_regular_user(self, regular_client):
+        res = regular_client.post(
+            "/api/users/password-reset/",
+            {"email": "nonexistent@test.com"},
+            format="json",
+        )
+
+        assert res.status_code == 200
+        assert len(mail.outbox) == 0
+
+    def test_password_reset_request_invalid_payload(self, regular_client):
+        res = regular_client.post(
+            "/api/users/password-reset/",
+            {},
+            format="json",
+        )
+
+        assert res.status_code == 400
+        assert "email" in res.json()
+
+
+@pytest.mark.django_db
+class TestPasswordResetConfirmView:
+
+    def test_password_reset_confirm_success(self, regular_client, regular_user):
+        uid = urlsafe_base64_encode(force_bytes(regular_user.pk))
+        token = default_token_generator.make_token(regular_user)
+
+        payload = {
+            "uid": uid,
+            "token": token,
+            "new_password": "BrandNewPass123!",
+            "confirm_password": "BrandNewPass123!",
+        }
+
+        res = regular_client.post(
+            "/api/users/password-reset/confirm/",
+            payload,
+            format="json",
+        )
+
+        assert res.status_code == 200
+        assert "successfully" in res.json()["message"].lower()
+
+        regular_user.refresh_from_db()
+        assert regular_user.check_password("BrandNewPass123!")
+
+    def test_password_reset_confirm_invalid_token(self, regular_client, regular_user):
+        uid = urlsafe_base64_encode(force_bytes(regular_user.pk))
+
+        payload = {
+            "uid": uid,
+            "token": "invalid-token",
+            "new_password": "BrandNewPass123!",
+            "confirm_password": "BrandNewPass123!",
+        }
+
+        res = regular_client.post(
+            "/api/users/password-reset/confirm/",
+            payload,
+            format="json",
+        )
+
+        assert res.status_code == 400
+
+    def test_password_reset_confirm_invalid_uid(self, regular_client):
+        payload = {
+            "uid": "invaliduid",
+            "token": "invalidtoken",
+            "new_password": "BrandNewPass123!",
+            "confirm_password": "BrandNewPass123!",
+        }
+
+        res = regular_client.post(
+            "/api/users/password-reset/confirm/",
+            payload,
+            format="json",
+        )
+
+        assert res.status_code == 400
