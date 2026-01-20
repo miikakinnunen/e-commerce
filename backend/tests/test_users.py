@@ -13,6 +13,7 @@ from django.urls import reverse
 import pyotp
 from rest_framework import status
 from rest_framework.test import APIClient
+from rest_framework_simplejwt.tokens import RefreshToken
 
 @pytest.fixture
 def sample_book(db):
@@ -620,8 +621,6 @@ class TestVerify2FAView:
 import pytest
 from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
-from users.models import UserAddress
-
 User = get_user_model()
 
 
@@ -964,3 +963,112 @@ class TestPasswordResetConfirmView:
         )
 
         assert res.status_code == 400
+
+
+@pytest.mark.django_db
+class TestCookieTokenRefreshView:
+
+    def get_url(self):
+        return reverse("token_refresh")
+
+    def test_refresh_with_valid_cookie_returns_access_and_regular_user(
+        self,
+        regular_client,
+        regular_user,
+    ):
+
+        refresh = RefreshToken.for_user(regular_user)
+
+        regular_client.cookies["refresh_token"] = str(refresh)
+
+        response = regular_client.post(self.get_url())
+
+        assert response.status_code == status.HTTP_200_OK
+
+        assert "access" in response.data
+
+        assert "refresh" not in response.data
+
+        assert "user" in response.data
+        assert response.data["user"]["id"] == regular_user.id
+        assert response.data["user"]["email"] == regular_user.email
+        assert response.data["user"]["is_2fa_enabled"] == regular_user.is_2fa_enabled
+
+        assert "refresh_token" in response.cookies
+        cookie = response.cookies["refresh_token"]
+
+        assert cookie["httponly"] is True
+        assert cookie["samesite"] == "Lax"
+
+    def test_refresh_rotates_refresh_token(
+        self,
+        regular_client,
+        regular_user,
+    ):
+        """
+        Refresh token should be single-use:
+        - old refresh token becomes invalid
+        - new refresh token works
+        """
+        old_refresh = RefreshToken.for_user(regular_user)
+        regular_client.cookies["refresh_token"] = str(old_refresh)
+
+        first_response = regular_client.post(self.get_url())
+        assert first_response.status_code == 200
+
+        regular_client.cookies["refresh_token"] = str(old_refresh)
+        second_response = regular_client.post(self.get_url())
+
+        assert second_response.status_code in (
+            status.HTTP_401_UNAUTHORIZED,
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+    def test_refresh_missing_cookie_fails(
+        self,
+        regular_client,
+    ):
+        """
+        Missing refresh cookie:
+        - should fail cleanly
+        """
+        response = regular_client.post(self.get_url())
+
+        assert response.status_code in (
+            status.HTTP_401_UNAUTHORIZED,
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+    def test_refresh_with_invalid_cookie_fails(
+        self,
+        regular_client,
+    ):
+        """
+        Invalid refresh token in cookie:
+        - should not crash
+        - should return auth error
+        """
+        regular_client.cookies["refresh_token"] = "invalid.token.value"
+
+        response = regular_client.post(self.get_url())
+
+        assert response.status_code in (
+            status.HTTP_401_UNAUTHORIZED,
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+    def test_refresh_does_not_require_request_body(
+        self,
+        regular_client,
+        regular_user,
+    ):
+        """
+        Request body should be optional since refresh is read from cookie.
+        """
+        refresh = RefreshToken.for_user(regular_user)
+        regular_client.cookies["refresh_token"] = str(refresh)
+
+        response = regular_client.post(self.get_url(), data={})
+
+        assert response.status_code == 200
+        assert "access" in response.data

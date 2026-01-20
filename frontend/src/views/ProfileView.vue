@@ -215,8 +215,8 @@ async function changePassword() {
     const res = await api.post("/users/change-password/", {
       old_password: passwordForm.old_password,
       new_password: passwordForm.new_password,
+      confirm_password: passwordForm.confirm_password,
     });
-    console.log("VERIFY RESPONSE: ", res)
     password_success.value = "Password changed successfully";
     passwordForm.old_password = "";
     passwordForm.new_password = "";
