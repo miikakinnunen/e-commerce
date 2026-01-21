@@ -17,6 +17,7 @@ import {
 } from "../services/catalog";
 
 import { toRaw } from "vue";
+import router from "../router";
 
 interface CatalogState {
   books: Book[];
@@ -108,7 +109,6 @@ export const useCatalogStore = defineStore("catalog", {
           ...this.books.map((b) => toRaw(b)),
           ...res.results.map((b) => toRaw(b)),
         ];
-        console.log("LOADING MORE: ", this.books)
         this.next = res.next;
         this.previous = res.previous;
         this.total = res.count;
@@ -198,7 +198,7 @@ export const useCatalogStore = defineStore("catalog", {
     async loadFacets(params?: Record<string, any>) {
       const data = await fetchFacets(params ?? this.filters);
       this.facets = data;
-      //console.log("facet data: ", data)
+      console.log("facet data: ", data)
     },
 
     async loadDetails(id: number) {
@@ -217,6 +217,7 @@ export const useCatalogStore = defineStore("catalog", {
 
     setSearch(term: string) {
       this.search = term;
+      this.filters.page = undefined
       this.filters = { ...this.filters, search: term };
     },
 
@@ -224,6 +225,7 @@ export const useCatalogStore = defineStore("catalog", {
       if (value === null || value === undefined || value === "") {
         delete this.filters[key];
       } else {
+        this.filters.page = undefined
         this.filters = { ...this.filters, [key]: value };
       }
     },

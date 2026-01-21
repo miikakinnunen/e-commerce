@@ -312,7 +312,9 @@ CSRF_TRUSTED_ORIGINS = [
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 
-# Tell Django we’re behind HTTPS
+# Disable throttling for load testing
+DISABLE_THROTTLING = True
+
 # Check if we are running tests
 TESTING = 'test' in sys.argv or 'pytest' in sys.modules
 

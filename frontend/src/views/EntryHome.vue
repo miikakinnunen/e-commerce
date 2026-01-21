@@ -11,7 +11,10 @@
       <p class="text-base sm:text-lg opacity-90 mb-8 max-w-2xl">
         Explore our curated selection of new arrivals, best sellers, and top-rated books from authors around the world.
       </p>
-
+      <button class="browse-all text-xl border font-semibold bg-purple-500 text-white rounded-lg p-3"
+      @click="browseAll()">
+        Browse All
+      </button>
     </section>
 
     <div class="space-y-4">
@@ -35,28 +38,36 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
-import { RouterLink } from "vue-router";
+import { useCatalogStore } from "../stores/catalog";
+import { useRouter } from "vue-router";
 import BookCarousel from "../components/BookCarousel.vue";
 import {
-  getNewArrivals,
-  getBestSellers,
-  getTopRated,
+  loadFeaturedBooks,
 } from "../services/catalog";
 
 const newArrivals = ref<any[]>([]);
 const bestSellers = ref<any[]>([]);
 const topRated = ref<any[]>([]);
+const catalogStore = useCatalogStore();
+const route = useRouter();
 
 onMounted(async () => {
-  const [na, bs, tr] = await Promise.all([
-    getNewArrivals(),
-    getBestSellers(),
-    getTopRated(),
-  ]);
+  // const [na, bs, tr] = await Promise.all([
+  //   getNewArrivals(),
+  //   getBestSellers(),
+  //   getTopRated(),
+  // ]);
+  const res = await loadFeaturedBooks()
+  const data = res.data
 
-  newArrivals.value = na.data;
-  bestSellers.value = bs.data;
-  topRated.value = tr.data;
-  console.log("RETY DATA: ", bs.data)
+  newArrivals.value = data.new_arrivals;
+  bestSellers.value = data.best_sellers;
+  topRated.value = data.top_rated;
 });
+
+function browseAll() {
+  catalogStore.loadBooks();
+  catalogStore.filters = { ...catalogStore.filters, page: 1    
+  }
+}
 </script>

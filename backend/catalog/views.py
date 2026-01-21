@@ -35,24 +35,52 @@ logger = logging.getLogger(__name__)
 
 # Throttling related
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
+from django.conf import settings
+
+def get_cache_key(self, request, view):
+        if is_throttling_disabled():
+            return None  # Skipping this throttle entirely
+        return super().get_cache_key(request, view)
+
+def is_throttling_disabled():
+    # Looks for the variable in your settings.py
+    return getattr(settings, 'DISABLE_THROTTLING', False)
 
 class SearchAnonThrottle(AnonRateThrottle):
     scope = 'search_anon_throttle'
     rate = "15/minute"
 
+    def allow_request(self, request, view):
+        if is_throttling_disabled():
+            return True
+        return super().allow_request(request, view)
+
 class SearchUserThrottle(UserRateThrottle):
     scope = 'search_user_throttle'
     rate = "60/minute"
 
+    def allow_request(self, request, view):
+        if is_throttling_disabled():
+            return True
+        return super().allow_request(request, view)
 
 class SuggestAnonThrottle(AnonRateThrottle):
     scope = 'suggest_anon_throttle'
     rate = "10/minute"
 
+    def allow_request(self, request, view):
+        if is_throttling_disabled():
+            return True
+        return super().allow_request(request, view)
+    
 class SuggestUserThrottle(UserRateThrottle):
     scope = 'suggest_user_throttle'
     rate = "30/minute"
 
+    def allow_request(self, request, view):
+        if is_throttling_disabled():
+            return True
+        return super().allow_request(request, view)
 
 
 class ReviewVoteView(APIView):
@@ -87,7 +115,7 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
     ordering = ["price"]
 
     def get_throttles(self):
-        if self.action == "list":
+        if self.action in ["list", "retrieve"]:
             return [
                 SearchAnonThrottle(),
                 SearchUserThrottle(),
@@ -326,66 +354,82 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
 
     # endpoint for new arrivals
     @action(detail=False, methods=["get"], throttle_classes=[SearchAnonThrottle, SearchUserThrottle],)
-    def new_arrivals(self, request):
-        cache_key = "books:new_arrivals"
-        cached = cache.get(cache_key)
-        # if cached:
-        #     return Response(cached)
+    def load_featured_books(self, request):
+        cache_key = "books:home_collections"
+        cached_data = cache.get(cache_key)
         
-        qs = (
-            Book.objects
-            .order_by("-created_at")
-            .select_related("brand", "category")
-            .prefetch_related("authors")[:8]
-        )
+        if cached_data:
+            return Response(cached_data)
 
-        serializer = BookSuggestionSerializer(
-            qs, many=True, context={"request": request}
-        )
-        cache.set(cache_key, serializer.data, timeout=300)
-        return Response(serializer.data)
+        # Base Queryset to avoid repeating the joins
+        base_qs = Book.objects.select_related("brand", "category").prefetch_related("authors")
+
+        # 1. New Arrivals
+        new_arrivals_qs = base_qs.order_by("-created_at")[:8]
+        
+        # 2. Best Sellers
+        best_sellers_qs = base_qs.order_by("-sold_count")[:8]
+        
+        # 3. Top Rated (Needs the extra annotation)
+        top_rated_qs = base_qs.annotate(
+            avg_rating_db=Coalesce(Avg("review__rating"), Value(0.0))
+        ).order_by("-avg_rating_db")[:8]
+
+        # Serialize all three
+        data = {
+            "new_arrivals": BookSuggestionSerializer(new_arrivals_qs, many=True, context={"request": request}).data,
+            "best_sellers": BookSuggestionSerializer(best_sellers_qs, many=True, context={"request": request}).data,
+            "top_rated": BookSuggestionSerializer(top_rated_qs, many=True, context={"request": request}).data,
+        }
+
+        # Cache the entire combined object
+        cache.set(cache_key, data, timeout=300)
+        
+        return Response(data)
     
-    # endpoint for best sellers
-    @action(detail=False, methods=["get"], throttle_classes=[SearchAnonThrottle, SearchUserThrottle],)
-    def best_sellers(self, request):
-        cache_key = "books:best_sellers"
-        cached = cache.get(cache_key)
-        # if cached:
-        #     return Response(cached)
-        qs = (
-            Book.objects
-            .order_by("-sold_count")
-            .select_related("brand", "category")
-            .prefetch_related("authors")[:8]
-        )
+    # # endpoint for best sellers
+    # @action(detail=False, methods=["get"], throttle_classes=[SearchAnonThrottle, SearchUserThrottle],)
+    # def best_sellers(self, request):
+    #     cache_key = "books:best_sellers"
+    #     cached = cache.get(cache_key)
+    #     if cached:
+    #         print("CACHED SUGGEST RESPONSE")
+    #         return Response({"requests": cached})
+    #     qs = (
+    #         Book.objects
+    #         .order_by("-sold_count")
+    #         .select_related("brand", "category")
+    #         .prefetch_related("authors")[:8]
+    #     )
 
-        serializer = BookSuggestionSerializer(
-            qs, many=True, context={"request": request}
-        )
-        cache.set(cache_key, serializer.data, timeout=300)
-        return Response(serializer.data)
+    #     serializer = BookSuggestionSerializer(
+    #         qs, many=True, context={"request": request}
+    #     )
+    #     cache.set(cache_key, serializer.data, timeout=300)
+    #     return Response(serializer.data)
     
 
-    # endpoint for top rated
-    @action(detail=False, methods=["get"], throttle_classes=[SearchAnonThrottle, SearchUserThrottle],)
-    def top_rated(self, request):
-        cache_key = "books:top_rated"
-        cached = cache.get(cache_key)
-        # if cached:
-        #     return Response(cached)
-        qs = (
-            Book.objects
-            .annotate(avg_rating_db=Coalesce(Avg("review__rating"), Value(0.0)))
-            .order_by("-avg_rating_db")
-            .select_related("brand", "category")
-            .prefetch_related("authors")[:8]
-        )
+    # # endpoint for top rated
+    # @action(detail=False, methods=["get"], throttle_classes=[SearchAnonThrottle, SearchUserThrottle],)
+    # def top_rated(self, request):
+    #     cache_key = "books:top_rated"
+    #     cached = cache.get(cache_key)
+    #     if cached:
+    #         print("CACHED SUGGEST RESPONSE")
+    #         return Response({"requests": cached})
+    #     qs = (
+    #         Book.objects
+    #         .annotate(avg_rating_db=Coalesce(Avg("review__rating"), Value(0.0)))
+    #         .order_by("-avg_rating_db")
+    #         .select_related("brand", "category")
+    #         .prefetch_related("authors")[:8]
+    #     )
 
-        serializer = BookSuggestionSerializer(
-            qs, many=True, context={"request": request}
-        )
-        cache.set(cache_key, serializer.data, timeout=300)
-        return Response(serializer.data)
+    #     serializer = BookSuggestionSerializer(
+    #         qs, many=True, context={"request": request}
+    #     )
+    #     cache.set(cache_key, serializer.data, timeout=300)
+    #     return Response(serializer.data)
 
 
 

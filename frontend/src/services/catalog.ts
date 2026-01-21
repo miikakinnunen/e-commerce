@@ -113,6 +113,9 @@ export async function rateReview(is_helpful: boolean, review_id: number): Promis
   return res.data
 }
 
+export const loadFeaturedBooks = () => 
+  api.get("/books/load_featured_books/");
+
 export const getNewArrivals = () =>
   api.get("/books/new_arrivals/");
 
