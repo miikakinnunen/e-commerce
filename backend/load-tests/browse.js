@@ -68,5 +68,4 @@ export default function () {
     http.get(`${BASE_URL}/books/facets/?search=${term}&ordering=relevance`);
   }
 
-  sleep(1);
 }

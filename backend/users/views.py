@@ -43,18 +43,46 @@ from rest_framework.permissions import IsAuthenticated
 
 from rest_framework.throttling import AnonRateThrottle
 
+def is_throttling_disabled():
+    # Looks for the variable in your settings.py
+    return getattr(settings, 'DISABLE_THROTTLING', False)
+
 class LoginThrottle(AnonRateThrottle):
-    rate = "20/minute"
+    scope = 'login_throttle'
+    rate = "5/minute"
 
+    def allow_request(self, request, view):
+        if is_throttling_disabled():
+            return True
+        return super().allow_request(request, view)
+    
 class LogoutThrottle(AnonRateThrottle):
-    rate = "20/minute"
+    scope = 'logout_throttle'
+    rate = "3/minute"
 
+    def allow_request(self, request, view):
+        if is_throttling_disabled():
+            return True
+        return super().allow_request(request, view)
+    
 class OAuthLoginThrottle(AnonRateThrottle):
-    rate = "20/minute"
+    scope = 'oauth_login_throttle'
+    rate = "5/minute"
 
+    def allow_request(self, request, view):
+        if is_throttling_disabled():
+            return True
+        return super().allow_request(request, view)
+    
 class RegisterThrottle(AnonRateThrottle):
-    rate = "20/minute"
+    scope = 'register_throttle'
+    rate = "3/minute"
 
+    def allow_request(self, request, view):
+        if is_throttling_disabled():
+            return True
+        return super().allow_request(request, view)
+    
 
 
 
@@ -316,7 +344,7 @@ class Disable2FAView(APIView):
             "twofaenabled": False
         }, status=status.HTTP_200_OK)    
 
-class CustomLoginView(TokenObtainPairView):
+class CustomLoginView(TokenObtainPairView): ##
     throttle_classes = [LoginThrottle]
     def post(self, request, *args, **kwargs):
         # Run the parent validation (auth + tokens)
@@ -421,23 +449,18 @@ class CookieTokenRefreshView(TokenRefreshView):
     """
 
     def post(self, request, *args, **kwargs):
-        # 1️⃣ Inject refresh token from cookie into request.data
         cookie_refresh = request.COOKIES.get("refresh_token")
         if cookie_refresh:
-            # Some request.data are immutable → copy safely
             data = request.data.copy()
             data["refresh"] = cookie_refresh
             request._full_data = data
 
-        # 2️⃣ Run the original TokenRefreshView logic
         response = super().post(request, *args, **kwargs)
 
-        # If refresh failed → return error
         if response.status_code != 200:
             return response
 
-        # 3️⃣ If refresh succeeded → rotate cookie
-        new_refresh = response.data.pop("refresh", None)  # remove from JSON, keep in cookie
+        new_refresh = response.data.pop("refresh", None)
         if new_refresh:
             response.set_cookie(
                 key="refresh_token",
@@ -449,7 +472,6 @@ class CookieTokenRefreshView(TokenRefreshView):
                 max_age=7*24*60*60,
             )
 
-        # 4️⃣ Attach user info to response
         access = response.data.get("access")
         if access:
             try:

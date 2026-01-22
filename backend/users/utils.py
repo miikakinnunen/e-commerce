@@ -10,6 +10,7 @@ import base64
 import requests
 from django.conf import settings
 
+
 def generate_2fa_qr_code(user_email: str, secret: str) -> str:
     """
     Generate a base64 QR code for Google Authenticator setup.
@@ -41,6 +42,8 @@ def generate_2fa_qr_code(user_email: str, secret: str) -> str:
 ######
 
 def verify_recaptcha(token: str) -> bool:
+    if settings.DISABLE_THROTTLING:
+        return True
     """
     Verify reCAPTCHA token with Google.
     """
