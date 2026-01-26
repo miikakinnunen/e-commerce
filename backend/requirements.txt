@@ -41,3 +41,5 @@ celery
 django-extensions
 werkzeug
 pyOpenSSL
+django-imagekit
+pillow

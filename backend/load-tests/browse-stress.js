@@ -13,7 +13,6 @@ export const options = {
   ],
 
   thresholds: {
-    // This will stop the test automatically if p(99) > 5s
     http_req_duration: [{
         threshold: "p(99)<5000", 
         abortOnFail: true, 
@@ -48,5 +47,5 @@ export default function () {
     res = http.get(`${BASE_URL}/books/?search=${term}&ordering=relevance`);
   }
   
-  // No sleep(1) here - hammer the server!
+  // No sleep(1) 
 }

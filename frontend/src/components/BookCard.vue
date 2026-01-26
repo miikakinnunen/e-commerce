@@ -12,8 +12,8 @@
 
       <div class="flex gap-2 flex-1 border bg-white rounded-sm">
         <img
-          v-if="book.image_url || book.image_url"
-          :src="book.image || book.image_url"
+          v-if="book.images?.medium || book.image_url"
+          :src="book.images?.medium || book.image_url"
           :alt="`Cover of ${book.title}`"
           class="w-24 h-36 object-cover rounded flex-shrink-0"
           loading="lazy"

@@ -29,7 +29,7 @@
     <div
       v-if="isOpen"
       role="menu"
-      class="absolute right-0 top-full mt-2 bg-white border shadow-md rounded-md flex flex-col z-50"
+      class="absolute min-w-48 right-0 top-full mt-2 bg-white border shadow-md rounded-md flex flex-col z-50"
     >
 
       
@@ -47,8 +47,8 @@
       </div>
 
       <div v-else class="flex flex-col">
-        <p class="px-4 py-2 text-gray-700 text-sm bg-blue-500 rounded-md">
-          <strong>{{ auth.user.email }} logged in.</strong>
+        <p class="px-4 py-2 text-gray-700 text-sm bg-blue-500 truncate">
+          <strong>{{ auth.user.email }}</strong>
         </p>
         <router-link
           to="/profile"

@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     # custom apps
+    "imagekit",
     'rest_framework',
     'rest_framework_simplejwt',
     'users',
@@ -313,13 +314,13 @@ SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 
 # Disable throttling for load testing
-DISABLE_THROTTLING = True
+DISABLE_THROTTLING = False
 
 # Check if we are running tests
 TESTING = 'test' in sys.argv or 'pytest' in sys.modules
 
 # Only redirect to HTTPS if we are NOT in a test
-if TESTING:
+if TESTING or DISABLE_THROTTLING:
     SECURE_SSL_REDIRECT = False
     # These can also cause 301s in tests if set to True
     SECURE_HSTS_SECONDS = 0

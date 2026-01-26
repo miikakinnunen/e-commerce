@@ -5,6 +5,9 @@ from users.models import User
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db.models import Avg
 
+from imagekit.models import ImageSpecField
+from imagekit.processors import ResizeToFill
+
 
 
 class Author(models.Model):
@@ -41,6 +44,27 @@ class Book(models.Model):
     image = models.ImageField(upload_to="book_images/", blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    # Generated sizes
+    image_thumb = ImageSpecField(
+        source="image",
+        processors=[ResizeToFill(200, 300)],
+        format="JPEG",
+        options={"quality": 80},
+    )
+
+    image_medium = ImageSpecField(
+        source="image",
+        processors=[ResizeToFill(600, 900)],
+        format="JPEG",
+        options={"quality": 85},
+    )
+
+    image_large = ImageSpecField(
+        source="image",
+        processors=[ResizeToFill(1200, 1800)],
+        format="JPEG",
+        options={"quality": 90},
+    )
     sold_count = models.PositiveIntegerField(default=0)
 
     # Structured weight/dimensions (better for calculations/shipping)

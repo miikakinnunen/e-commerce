@@ -110,6 +110,7 @@ const qrCode = ref("");
 // On page load, initialize auth (refresh token if cookie exists)
 onMounted(async () => {
   await auth.initializeAuth();
+  auth.twoFAUserId = null;
 });
 
 const errors = reactive<{ email?: string; password?: string }>({});

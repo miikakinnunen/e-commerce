@@ -59,6 +59,7 @@ onMounted(async () => {
   // ]);
   const res = await loadFeaturedBooks()
   const data = res.data
+  console.log("FEATURED RESPONSE: ", data)
 
   newArrivals.value = data.new_arrivals;
   bestSellers.value = data.best_sellers;

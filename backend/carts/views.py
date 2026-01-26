@@ -63,6 +63,7 @@ class AddToCartView(APIView):
         serializer = CartItemSerializer(data=request.data, context={"cart": cart})
         if serializer.is_valid():
             serializer.save()
+            cart.save()
             response = Response(CartSerializer(cart).data, status=status.HTTP_201_CREATED)
 
             # Set cookie if guest and cookie missing
@@ -98,12 +99,15 @@ class UpdateCartItemView(APIView):
         if quantity is not None and int(quantity) > 0:
             item.quantity = int(quantity)
             item.save()
+            item.cart.save()
         return Response(CartSerializer(item.cart).data)
 
     def delete(self, request, pk):
         item = get_object_or_404(CartItem, pk=pk)
         cart = item.cart
         item.delete()
+        item.cart.save()
+        
         return Response(CartSerializer(cart).data, status=status.HTTP_200_OK)
     
 class CartSuggestionsView(APIView):
@@ -161,7 +165,7 @@ class CartSuggestionsView(APIView):
         # Optional limit
         suggestions = suggestions[:10]
 
-        serializer = BookSuggestionSerializer(suggestions, many=True)
+        serializer = BookSuggestionSerializer(suggestions, many=True, context={'request' : request })
         return Response(serializer.data)
 
     

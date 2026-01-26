@@ -80,7 +80,7 @@
 
           <div v-if="auth.user?.is_2fa_enabled">
             <label>
-              <div class="text-sm font-semibold mb-1 text-red-600">2FA Code Required</div>
+              <div class="text-sm font-semibold mb-1 text-gray-600">2FA Code Required for Password Change</div>
               <input v-model="passwordOTP" placeholder="000000" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none text-center tracking-widest" />
             </label>
           </div>
@@ -98,10 +98,17 @@
         <h2 id="twofa-heading" class="text-xl font-semibold mb-4 text-gray-700">
           Two-Factor Authentication
         </h2>
-
+        <div v-if="qrCode" class="space-y-4">
+          <p class="text-sm text-gray-600">
+            Scan this QR code with your authenticator app (e.g., Google Authenticator or Authy):
+          </p>
+          
+          <div class="flex justify-center py-4">
+            <img :src="`data:image/png;base64,${qrCode}`" alt="2FA QR Code" class="border p-2 bg-white shadow-sm" />
+          </div>
+        </div>
         <div v-if="auth.user?.is_2fa_enabled" class="space-y-4">
           <p class="text-green-600 font-semibold">✓ 2FA is currently enabled</p>
-          
           <div class="max-w-xs mx-auto">
             <label for="disable-otp" class="block text-xs font-bold text-gray-500 uppercase mb-1">Confirm code to disable</label>
             <input id="disable-otp" v-model="disable2FAOTP" placeholder="000000" class="border border-gray-300 rounded w-full p-2 mb-2 text-center" />
@@ -121,8 +128,8 @@
       </section>
 
       <div class="pt-4 border-t">
-        <p v-if="error" role="alert" class="text-red-600 text-center font-bold">{{ error }}</p>
-        <p v-if="success" role="status" class="text-green-600 text-center font-bold">{{ success }}</p>
+        <p v-if="disable2FA_error" role="alert" class="text-red-600 text-center font-bold">{{ disable2FA_error }}</p>
+        <p v-if="disable2FA_success" role="status" class="text-green-600 text-center font-bold">{{ disable2FA_success }}</p>
       </div>
     </div>
   </main>
@@ -160,6 +167,11 @@ const address = reactive({
 });
 
 onMounted(() => {
+  error.value = "";
+  password_error.value = "";
+  disable2FA_error.value = "";
+  password_success.value = "";
+  disable2FA_success.value = "";
     console.log("USER DATA: ", auth.user)
   if (auth.user?.default_address) {
     Object.assign(address, auth.user.default_address);
@@ -233,9 +245,12 @@ const qrCode = ref("");
 const otp = ref("");
 
 async function handleShow2FA() {
+  disable2FA_error.value = "";
+  disable2FA_success.value = "";
   try {
     const res = await auth.enable2FA();
     qrCode.value = res.qr_code;
+    console.log("qrCodeValue ", qrCode.value)
   } catch (err: any) {
     error.value = "Failed to enable 2FA";
   }

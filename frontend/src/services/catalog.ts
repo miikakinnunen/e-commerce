@@ -21,6 +21,11 @@ export interface Book {
   category: { id: number; name: string };
   authors: { id: number; name: string }[];
   image?: string;
+  images?: {
+    thumbnail?: string;
+    medium?: string;
+    large?: string;
+  }
   avg_rating: number;
 }
 

@@ -87,83 +87,7 @@ class TestBookViewSet:
         assert res.status_code == status.HTTP_200_OK
 
 
-@pytest.mark.django_db
-class TestReviews:
-    def test_vote_review_not_helpful_success(self, regular_client, review):
-        url = f"/api/catalog/reviews/{review.id}/vote/"
-        payload = {"is_helpful": False}
 
-        res = regular_client.post(url, payload, format="json")
-
-        assert res.status_code == 200
-        review.refresh_from_db()
-
-        assert review.helpful_count == 0
-        assert review.not_helpful_count == 1
-
-
-    def test_vote_review_not_helpful_success(self, regular_client, review):
-        url = f"/api/catalog/reviews/{review.id}/vote/"
-        payload = {"is_helpful": False}
-
-        res = regular_client.post(url, payload, format="json")
-
-        assert res.status_code == 200
-        review.refresh_from_db()
-
-        assert review.helpful_count == 0
-        assert review.not_helpful_count == 1
-
-
-    def test_toggle_review_vote(self, regular_client, review):
-        url = f"/api/catalog/reviews/{review.id}/vote/"
-
-        # First vote: helpful
-        regular_client.post(url, {"is_helpful": True}, format="json")
-
-        # Toggle to not helpful
-        res = regular_client.post(url, {"is_helpful": False}, format="json")
-
-        assert res.status_code == 200
-        review.refresh_from_db()
-
-        assert review.helpful_count == 0
-        assert review.not_helpful_count == 1
-
-    def test_user_cannot_vote_own_review(self, api_client, review):
-        api_client.force_authenticate(user=review.user)
-
-        url = f"/api/catalog/reviews/{review.id}/vote/"
-        res = api_client.post(url, {"is_helpful": True}, format="json")
-
-        assert res.status_code == 400
-        assert "Cannot rate own review" in str(res.data)
-
-    def test_cannot_vote_same_value_twice(self, regular_client, review):
-        url = f"/api/catalog/reviews/{review.id}/vote/"
-
-        # First vote
-        regular_client.post(url, {"is_helpful": True}, format="json")
-
-        # Same vote again
-        res = regular_client.post(url, {"is_helpful": True}, format="json")
-
-        assert res.status_code == 400
-        assert "Already voted review as helpful" in str(res.data)
-
-
-    def test_vote_missing_is_helpful_field(self, regular_client, review):
-        url = f"/api/catalog/reviews/{review.id}/vote/"
-        res = regular_client.post(url, {}, format="json")
-
-        assert res.status_code == 400
-
-
-    def test_vote_requires_authentication(self, api_client, review):
-        url = f"/api/catalog/reviews/{review.id}/vote/"
-        res = api_client.post(url, {"is_helpful": True}, format="json")
-
-        assert res.status_code == 401
 
 
 ## FACETS
@@ -358,7 +282,84 @@ def test_reviews_user_not_eligible_if_already_reviewed(
     assert res.status_code == 200
     assert res.data["is_eligible_to_review"] is False
 
+@pytest.mark.django_db
+class TestReviews:
+    def test_vote_review_not_helpful_success(self, regular_client, review):
+        url = f"/api/catalog/reviews/{review.id}/vote/"
+        payload = {"is_helpful": False}
 
+        res = regular_client.post(url, payload, format="json")
+
+        assert res.status_code == 200
+        review.refresh_from_db()
+
+        assert review.helpful_count == 0
+        assert review.not_helpful_count == 1
+
+
+    def test_vote_review_not_helpful_success(self, regular_client, review):
+        url = f"/api/catalog/reviews/{review.id}/vote/"
+        payload = {"is_helpful": False}
+
+        res = regular_client.post(url, payload, format="json")
+
+        assert res.status_code == 200
+        review.refresh_from_db()
+
+        assert review.helpful_count == 0
+        assert review.not_helpful_count == 1
+
+
+    def test_toggle_review_vote(self, regular_client, review):
+        url = f"/api/catalog/reviews/{review.id}/vote/"
+
+        # First vote: helpful
+        regular_client.post(url, {"is_helpful": True}, format="json")
+
+        # Toggle to not helpful
+        res = regular_client.post(url, {"is_helpful": False}, format="json")
+
+        assert res.status_code == 200
+        review.refresh_from_db()
+
+        assert review.helpful_count == 0
+        assert review.not_helpful_count == 1
+
+    def test_user_cannot_vote_own_review(self, api_client, review):
+        api_client.force_authenticate(user=review.user)
+
+        url = f"/api/catalog/reviews/{review.id}/vote/"
+        res = api_client.post(url, {"is_helpful": True}, format="json")
+
+        assert res.status_code == 400
+        assert "Cannot rate own review" in str(res.data)
+
+    def test_cannot_vote_same_value_twice(self, regular_client, review):
+        url = f"/api/catalog/reviews/{review.id}/vote/"
+
+        # First vote
+        regular_client.post(url, {"is_helpful": True}, format="json")
+
+        # Same vote again
+        res = regular_client.post(url, {"is_helpful": True}, format="json")
+
+        assert res.status_code == 400
+        assert "Already voted review as helpful" in str(res.data)
+
+
+    def test_vote_missing_is_helpful_field(self, regular_client, review):
+        url = f"/api/catalog/reviews/{review.id}/vote/"
+        res = regular_client.post(url, {}, format="json")
+
+        assert res.status_code == 400
+
+
+    def test_vote_requires_authentication(self, api_client, review):
+        url = f"/api/catalog/reviews/{review.id}/vote/"
+        res = api_client.post(url, {"is_helpful": True}, format="json")
+
+        assert res.status_code == 401
+        
 @pytest.mark.django_db
 class TestBookSubmitReviewAction:
 

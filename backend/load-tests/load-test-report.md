@@ -1,8 +1,6 @@
 # Load Testing Report
 
-## Catalog browsing 
-
-### Realistic Usage (`browse.js`)
+## Catalog browsing (`browse.js`)
 
 A load test simulating realistic browsing behavior was done by using k6 (as following tests as well). The platform was tested with up to 100 concurrent users over a 12-minute period, which was double the amount of concurrent users that the task required, generating over 77,000 HTTP requests. The system sustained an average throughput of approximately 107 requests per second with a 0% error rate. Response times remained well below performance targets, with 90% of requests completing in under 30 ms and 99% under 50 ms clearing the task requirement easily which was set to 90% of requests within 2 seconds. No noticeable performance degradation was observed at the required load of 50 nor at 100 concurrent users, and system resource utilization did not exceed critical thresholds. The results indicate that the platform comfortably meets all defined performance objectives and has additional capacity for higher traffic volumes. At approximately 50 concurrent users, the application process reached ~90% utilization of a single CPU core. Total system CPU utilization remained well below 90%.
 
@@ -67,6 +65,44 @@ Next i decided to create a load test for basic authflow, this means `registratio
     * Peak sustained load (~75 users): ~14 requests/sec
 
 
-## Stress Test (`auth-stress.js`)
+### Stress Test (`auth-stress.js`)
 
 Since limits were not found in the realistic test which went even higher than the required 50 users, i created stress test for this as well. In this test i increased the number of users to 400 within the period of 5 minutes, total system CPU usage exceeded 90% around 120 concurrent users while still staying well below the required 2 seconds of p(90) response times. Bottleneck for this test ended up being the same as for the `browse` test, around at 360 concurrent users I/O errors started appearing, maximum response times for the stress test ended up being 802mx with p(90) of 494ms.
+
+
+## Cart Functionalities (`cart.js`)
+
+In this test, i simulated user usage where users first navigate to book detail pages, add the book to cart and then followed up with following scenarios:
+
+* 40% chance to add another book into the cart
+    * if another book is added, 50% chance to remove the previous book from the cart
+* 30% chance to increase the quantity of the initial book
+* finally navigating to cart page and fetching book suggestions for the user from the backend
+
+Sleep time of 2-4seconds were used between individual user interractions where it makes realistically sense.
+
+Test lasted 2 minutes and scaled to 100 users during that time, total of 3668 http_requests were made to the backend with 28 TPS and error rate of 0%, avg response time was 20ms and p(90) was under 26ms. No meaningfull CPU or memory load was noted during the test.
+
+**Summary**
+
+* Reponse Time
+    * Requirement: 90% < 2s
+    * Result: 26ms
+* Concurrent Users
+    * Requirement: 50 users
+    * Result: 100+ users
+* Min Throughput
+    * Requirement: 10 TPS
+    * Result: 28 TPS
+* Success Rate
+    * Requirement: 98%+
+    * Result: 100%
+* Expected Throughput
+    * Normal load (~50 users): ~28 requests/sec
+    * Peak sustained load (~100 users): ~60 requests/sec
+
+### Stress Test (`cart-stress.js`)
+
+For the stress test, i ramped up users by 100 per minute, similarly to previous stress tests the bottleneck ended up I/O errors that started occuring around 490 concurrent users, CPU and Memory loads were good at this stage with overall system CPU load around 30-40% and application CPU load around 2 threads. 
+
+From the tests performed, registering and logging in are by the far most CPU heavy tasks.

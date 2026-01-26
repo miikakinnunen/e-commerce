@@ -79,6 +79,7 @@ export const useCartStore = defineStore("cart", {
 
         // mutate existing reactive cart object
         Object.assign(this.cart, updatedCart);
+        console.log("updated cart ", this.cart)
       } catch (err: any) {
         this.error = err.response?.data || "Failed to update item.";
       } finally {
@@ -106,11 +107,9 @@ export const useCartStore = defineStore("cart", {
       try {
         const suggestions = await fetchCartSuggestions()
         this.suggestions = suggestions
-        console.log("SUGGESTIONS: ", suggestions)
         return suggestions
       } catch (err: any) {
         this.error = err.response?.data
-        console.log("SUGGESTION ERROR: ", err)
       }
     },
 

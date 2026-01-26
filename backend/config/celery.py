@@ -4,7 +4,6 @@ from celery import Celery
 from celery.schedules import crontab
 
 
-# point to your settings module
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 
 app = Celery("config")
@@ -23,6 +22,10 @@ app.conf.beat_schedule = {
     "simulate-processing-and-shipping": {
         "task": "orders.tasks.simulate_shipment",
         "schedule": crontab(minute="*/15")
+    },
+    "cleanup-stale-carts": {
+        "task": "carts.tasks.cleanup_expired_carts",
+        "schedule": crontab(minute="*/30")
     },
 }
 

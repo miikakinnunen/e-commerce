@@ -16,8 +16,8 @@
         <RouterLink :to="`/book/${book.id}`" class="flex-1 flex flex-col outline-none">
           <div class="bg-gray-50 overflow-hidden rounded-t-2xl h-64 flex items-center justify-center p-4">
             <img
-              v-if="book.image || book.image_url"
-              :src="book.image || book.image_url"
+              v-if="book.images?.thumbnail || book.image_url"
+              :src="book.images?.thumbnail || book.image_url"
               :alt="`Cover of ${book.title}`"
               loading="lazy"
               class="max-h-full max-w-full object-contain rounded shadow-sm group-hover:scale-105 transition-transform duration-500"

@@ -3,7 +3,7 @@
     <!-- Product -->
     <td class="p-3 flex items-center gap-4">
       <img
-        :src="item.book.image ? `https://localhost:8000${item.book.image}` : (item.book.image_url || notAvailableImage)"
+        :src="item.book.images?.thumbnail ? `https://localhost:8000${item.book.images?.thumbnail}` : (item.book.image_url || notAvailableImage)"
         :alt="`Cover of ${item.book.title}`"
         class="w-20 h-32 object-cover rounded"
       />

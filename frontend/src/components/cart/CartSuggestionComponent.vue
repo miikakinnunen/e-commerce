@@ -26,7 +26,7 @@
           class="block h-48 overflow-hidden focus:outline-none"
         >
           <img
-            :src="book.image || notAvailableImage"
+            :src="book.images?.medium || notAvailableImage"
             :alt="`Cover of ${book.title}`"
             class="w-full h-full object-cover"
             loading="lazy"

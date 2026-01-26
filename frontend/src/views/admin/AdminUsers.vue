@@ -257,7 +257,7 @@ async function updateRole(user: any) {
   }
 
   try {
-    await admin.updateUserRole(user.id, { is_superuser: isStaff });
+    await admin.updateUserRole(user.id, { is_superuser: isStaff, is_staff: isStaff });
     user.is_superuser = isStaff;
   } catch {
     roleDraft.value = user.is_superuser ? "admin" : "customer";

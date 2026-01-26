@@ -35,23 +35,38 @@ class BookListSerializer(serializers.ModelSerializer):
     category = CategorySerializer(read_only=True)
     weight_oz = serializers.SerializerMethodField()
     dimensions_in = serializers.SerializerMethodField()
+    images = serializers.SerializerMethodField()
 
     class Meta:
         model = Book
         # include "title" even if your model uses "name" (get_title handles it)
         fields = (
             "id", "title", "description", "price", "stock_quantity", "isbn",
-            "image_url", "brand", "category", "authors", "image",
+            "image_url", "brand", "category", "authors", "image", "images",
             "weight_g", "weight_oz", "height_cm", "width_cm", "depth_cm", "dimensions_in", "avg_rating",
         )
 
-        
 
-    def get_image(self, obj):
-        request = self.context.get("request")
-        if obj.image and hasattr(obj.image, "url"):
-            return request.build_absolute_uri(obj.image.url)
-        return None
+    def get_images(self, obj):
+            request = self.context.get("request")
+
+            if not obj.image:
+                return None
+
+            def abs_url(url):
+                return request.build_absolute_uri(url) if request else url
+
+            return {
+                "thumbnail": abs_url(obj.image_thumb.url),
+                "medium": abs_url(obj.image_medium.url),
+                "large": abs_url(obj.image_large.url),
+            }      
+
+    # def get_image(self, obj):
+    #     request = self.context.get("request")
+    #     if obj.image and hasattr(obj.image, "url"):
+    #         return request.build_absolute_uri(obj.image.url)
+    #     return None
     
     def get_title(self, obj):
         return _get_title(obj)
@@ -68,9 +83,10 @@ class BookListSerializer(serializers.ModelSerializer):
 
 class BookSuggestionSerializer(serializers.ModelSerializer):
     authors = AuthorSerializer(many=True, read_only=True)
+    images = serializers.SerializerMethodField()
     
 
-    image = serializers.SerializerMethodField() 
+    #image = serializers.SerializerMethodField() 
     
     class Meta:
         model = Book
@@ -78,7 +94,7 @@ class BookSuggestionSerializer(serializers.ModelSerializer):
             "id", 
             "title", 
             "price", 
-            "image",
+            "images",
             "authors",
             "avg_rating",
             "sold_count",
@@ -87,11 +103,22 @@ class BookSuggestionSerializer(serializers.ModelSerializer):
         )
 
 
-    def get_image(self, obj):
+    def get_images(self, obj):
         request = self.context.get("request")
-        if obj.image and hasattr(obj.image, "url"):
-            return request.build_absolute_uri(obj.image.url)
-        return None
+        print("PRINTING IMAGES")
+
+        if not obj.image:
+            return None
+
+        def abs_url(url):
+            return request.build_absolute_uri(url) if request else url
+
+        return {
+            "thumbnail": abs_url(obj.image_thumb.url),
+            "medium": abs_url(obj.image_medium.url),
+            "large": abs_url(obj.image_large.url),
+            "original": abs_url(obj.image.url),
+        }
 
     def get_avg_rating(self, obj):
         """

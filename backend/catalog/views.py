@@ -306,7 +306,7 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
         paginated_response = None
         book = self.get_object()
         
-        reviews_queryset = Review.objects.filter(book=book, approved=True).select_related("user").order_by('-created_at')
+        reviews_queryset = Review.objects.filter(book=book, approved=True).select_related("user").order_by('-helpful_count', '-created_at')
         page = self.paginate_queryset(reviews_queryset)
 
         if page is not None:

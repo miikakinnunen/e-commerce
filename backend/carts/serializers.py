@@ -8,9 +8,26 @@ logger = logging.getLogger(__name__)
 
 class BookSerializer(serializers.ModelSerializer):
     """Lightweight nested serializer to show book info in cart responses."""
+    images = serializers.SerializerMethodField()
+    
     class Meta:
         model = Book
-        fields = ["id", "title", "price", "image"]
+        fields = ["id", "title", "price", "image", "images"]
+
+    def get_images(self, obj):
+        request = self.context.get("request")
+
+        if not obj.image:
+            return None
+
+        def abs_url(url):
+            return request.build_absolute_uri(url) if request else url
+
+        return {
+            "thumbnail": abs_url(obj.image_thumb.url),
+            "medium": abs_url(obj.image_medium.url),
+            "large": abs_url(obj.image_large.url),
+        }
 
 
 class CartItemSerializer(serializers.ModelSerializer):
