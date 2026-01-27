@@ -104,7 +104,6 @@ class BookSuggestionSerializer(serializers.ModelSerializer):
 
     def get_images(self, obj):
         request = self.context.get("request")
-        print("PRINTING IMAGES")
 
         if not obj.image:
             return None

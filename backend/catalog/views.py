@@ -261,8 +261,8 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
             "categories": list(categories),
             "brands": list(brands),
             ## Uncommenting lines below makes frontend update slider range to match found books, but it feel clunky for the user
-            "price_min": price_agg["min_price"],
-            "price_max": price_agg["max_price"],
+            #"price_min": price_agg["min_price"],
+            #"price_max": price_agg["max_price"],
         }
 
         cache.set(cache_key, data, timeout=60)
