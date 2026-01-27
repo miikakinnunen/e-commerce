@@ -7,7 +7,7 @@
 
     <button
       @click="goBack"
-      class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300
+      class="mb-4 px-3 py-1.5 rounded-lg bg-white border border-gray-300
              text-sm hover:bg-gray-200 transition
              focus-visible:ring-2 focus-visible:ring-blue-500"
     >

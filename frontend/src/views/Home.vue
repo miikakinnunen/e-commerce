@@ -1,10 +1,12 @@
+<!--Home-->
 <template>
-  <main class="home max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <main class="home max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
     
-    <div class="main flex flex-col md:flex-row gap-6 mt-4">
+    <div class="main bg-gray-100 flex flex-col md:flex-row gap-6 mt-4">
       
       <button
-        class="md:hidden mb-4 px-4 py-2 border rounded"
+        class="md:hidden mb-4 px-4 py-2 border rounded-lg
+         bg-white shadow-sm hover:bg-gray-50 transition"
         @click="facetsOpen = !facetsOpen"
         aria-controls="facets-panel"
         :aria-expanded="facetsOpen"
@@ -26,18 +28,18 @@
 
 
 
-      <div class="content flex-1 p-0 sm:p-2">
+      <div class="content flex-1 p-0 sm:p-4 border rounded-xl bg-white border-gray-300 shadow-xl">
         
-        <div 
+        <!-- <div 
           v-if="!route.params.id" 
           class="controls flex justify-end mb-4 min-h-[44px]"
         >
-          </div>
+          </div> -->
 
         <EntryHome v-if="!route.params.id && !isFilterActive"/>
 
         <section v-else-if="!route.params.id && isFilterActive" aria-labelledby="catalog-title">
-          <h1 id="catalog-title" class="text-2xl sm:text-3xl font-bold text-gray-800 mb-6">
+          <h1 id="catalog-title" class="text-2xl sm:text-3xl font-bold text-gray-800 p-6 mb-3 justify-center flex">
             {{ selectedCategory ? `${selectedCategory} Books` : 'Book Catalog' }}
           </h1>
           <CatalogGrid

@@ -5,7 +5,7 @@
       <!-- Navigation -->
       <button
         @click="goBack"
-        class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition"
+        class="mb-4 px-3 py-1.5 rounded-lg bg-white border border-gray-300 text-sm hover:bg-gray-200 transition"
       >
         ← Back to cart
       </button>
@@ -21,7 +21,7 @@
         <form
           v-if="!order"
           @submit.prevent="submitOrder"
-          class="space-y-5 border rounded-md p-3"
+          class="space-y-5 border rounded-xl border-gray-300 p-3 bg-white"
           novalidate
         >
           <h2 class="text-xl font-semibold">

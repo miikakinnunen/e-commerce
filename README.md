@@ -227,31 +227,25 @@ Tests are located at `/backend/tests`, to run the automated tests:
 ## **Student can explain...**
 
 
-### Student can explain the concept of PCI DSS compliance and why sensitive payment data should not be stored on application servers.
+### Student can explain CIA (Confidentiality, Integrity, Availability) principles.
 
-**PCI DSS** stands for **Payment Card Industry Data Security Standard**. It is a mandatory set of security standards designed to ensure that all companies that process, store, or transmit cardholder data maintain a secure environment.
+* **Confidentiality**
 
-**Key Concepts**
+Confidentiality ensures that sensitive information is only accessed by **authorized** individuals. It is about keeping secrets "secret" from those who shouldn't see them. For example limiting access with password or other identity checks.
 
-* **Cardholder Data (CHD):** Generally includes the Primary Account Number (PAN) (the 16-digit card number), cardholder name, and expiration date/service code.
+* **Integrity**
 
-* **Sensitive Authentication Data (SAD):** Includes the full contents of the magnetic stripe (or equivalent data), the Card Verification Value (CVV/CVC), and PIN/PIN block. SAD must NEVER be stored after authorization, even if encrypted.
+Guarantees that data is trustworthy, accurate, and has not been altered or tampered with by unauthorized parties during storage or transmission. Measures include file permissions, hashing, and digital signatures.
 
-* **Scope:** Any system component that processes, stores, or transmits CHD is considered "in scope" for PCI DSS compliance. This includes network devices, servers, applications, and storage.
+* **Availability**
 
-**Why Avoid Storing Payment Data on Application Servers**
+Guarantees that information and systems are accessible to authorized users when needed. This involves maintaining hardware, repairing infrastructure, and using data backups.
 
-The core reason is to reduce risk and minimize compliance burden.
+### Student can explain the importance of semantic HTML for accessibility.
 
-* **Scope Reduction:** Storing CHD on your application server brings that entire system (database, OS, logs) into the full scope of PCI DSS compliance, which is complex and expensive to maintain. By not storing data, you dramatically reduce your compliance scope.
+Semantic HTML is the practice of using HTML tags to describe also their meaning, not just their appearance.
 
-* **Security and Risk:** An application server is a common target for breaches (e.g., SQL injection). If sensitive data is stored there, a successful attack compromises thousands of cards.
-
-* **Tokenization:** The modern, secure approach is to use a third-party payment processor (like Stripe). Your application sends card data directly to the processor, which stores it in a secure vault and returns a useless token to your application for future use. This means your servers never touch the sensitive data.
-
-### Student can explain their approach to testing cart functionality, checkout flows, and payment integration.
-
-Approach was pretty straightforward, i started building things from bottom to up and ensuring each step that the previous steps were working before moving to the next ones, i build backend and frontend pretty simultaneously, so frontend was pretty much my means to verify everything worked as the way i intented.
+Tags like `<header>`, `<nav`, `<main>` act as a map. Screen readers, which are assistive tools primarly for blind people, allow users to jump directly to the "navigation" or "main content". If only `<div>` tags were to be used the map would be blank and users would have to listen the whole page from top to bottom. Also when you use semantig `<button>` tag, the browser automatically makes it clickable via the "Enter" or "Space" keys, if instead `<div>` would be used and just styled to look like a button, a keyboard-only user won't be able to interact with it in the same way.
 
 ## Extras
 

@@ -1,6 +1,6 @@
 <template>
   <section
-    class="max-w-2xl mx-auto bg-white shadow-md rounded-xl p-6"
+    class="max-w-2xl mx-auto bg-white shadow-md rounded-xl p-6 border-gray-300 border"
     aria-labelledby="order-confirmation-title"
   >
     <!-- Section heading (NOT h1) -->

@@ -7,7 +7,7 @@
     <div class="flex justify-center mb-6">
       <button
         @click="mainPage"
-        class="px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition"
+        class="px-3 py-1.5 rounded-lg bg-white border border-gray-300 text-sm hover:bg-gray-200 transition"
       >
         ← Main page
       </button>
@@ -24,7 +24,7 @@
       class="flex justify-center"
       aria-label="Admin sections"
     >
-      <div class="w-full max-w-xs p-4 bg-white rounded-xl shadow-lg border border-gray-200">
+      <div class="w-full max-w-xs p-4 bg-white rounded-xl shadow-lg border border-gray-300">
         <nav class="flex flex-col space-y-2">
           <button
             v-for="item in adminLinks"
@@ -70,8 +70,8 @@ function mainPage() {
 
 <style scoped>
 .admin-btn {
-  @apply bg-gray-100 py-2 px-4 rounded-lg text-gray-700 font-medium text-center
-         hover:bg-indigo-200 hover:text-indigo-700
+  @apply bg-gray-50 py-2 px-4 rounded-lg text-gray-700 font-medium text-center
+         hover:bg-indigo-200 hover:text-indigo-700 border border-gray-300
          transition duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-400;
 }
 </style>

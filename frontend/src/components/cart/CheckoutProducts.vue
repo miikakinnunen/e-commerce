@@ -25,12 +25,12 @@
 
     <!-- Cart table -->
     <div v-else>
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto bg-white border border-gray-200">
         <table
           class="w-full border border-gray-200 rounded-lg overflow-hidden"
           aria-describedby="cart-summary"
         >
-          <thead class="bg-gray-100 text-left text-sm text-gray-600">
+          <thead class="bg-white text-left text-sm text-gray-600 border border-gray-200">
             <tr>
               <th scope="col" class="p-3">Product</th>
               <th scope="col" class="p-3">Price</th>

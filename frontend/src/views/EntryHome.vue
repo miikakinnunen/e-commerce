@@ -1,23 +1,26 @@
+<!--EntryHome-->
 <template>
   <div class="max-w-7xl mx-auto px-4 py-6 sm:py-10">
     
     <section 
-      class="mb-12 rounded-2xl bg-gradient-to-r from-indigo-700 to-purple-700 text-white p-6 sm:p-10 shadow-lg"
+      class="mb-12 rounded-2xl bg-gradient-to-br from-indigo-700 via-purple-700 to-fuchsia-700 text-white p-6 sm:p-10 shadow-lg"
       aria-labelledby="hero-title"
     >
-      <h1 id="hero-title" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold mb-4 leading-tight">
+      <h1 id="hero-title" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold mb-6 leading-tight">
         Discover your next favorite book
       </h1>
       <p class="text-base sm:text-lg opacity-90 mb-8 max-w-2xl">
         Explore our curated selection of new arrivals, best sellers, and top-rated books from authors around the world.
       </p>
-      <button class="browse-all text-xl border font-semibold bg-purple-500 text-white rounded-lg p-3"
+      <button class="text-lg font-semibold bg-white text-purple-700
+         rounded-lg px-6 py-3
+         hover:bg-purple-50 transition shadow-md"
       @click="browseAll()">
         Browse All
       </button>
     </section>
 
-    <div class="space-y-4">
+    <div class="space-y-10">
       <BookCarousel
         title="New Arrivals"
         :books="newArrivals"

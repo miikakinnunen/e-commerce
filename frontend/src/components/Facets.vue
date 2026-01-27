@@ -1,8 +1,8 @@
+<!--Facets-->
 <template>
   <aside
-    class="p-4 bg-slate-200 rounded shadow space-y-6"
-    aria-labelledby="filters-title"
-  >
+  class="p-4 bg-white rounded-xl shadow-xl space-y-6 border border-gray-300"
+>
     <h2 id="filters-title" class="text-lg font-semibold text-gray-900">
       Filters
     </h2>
@@ -32,48 +32,88 @@
 
     <!-- Categories -->
     <section v-if="facets">
-      <h3 class="font-bold mb-2 text-gray-800">Categories</h3>
-      <ul class="space-y-1">
+      <button
+        type="button"
+        class="w-full flex items-center justify-between text-gray-900 font-semibold"
+        @click="categoriesOpen = !categoriesOpen"
+        :aria-expanded="categoriesOpen"
+      >
+        <span>Categories</span>
+        <span
+          class="transition-transform"
+          :class="categoriesOpen ? 'rotate-180' : ''"
+          aria-hidden="true"
+        >
+          ▼
+        </span>
+      </button>
+
+      <ul v-show="categoriesOpen" class="mt-3 space-y-1">
         <li v-for="c in facets.categories" :key="c.category__id">
           <button
             @click="toggleCategory(c.category__name)"
             :class="[
-              'w-full text-left font-semibold text-gray-800 px-2 py-1 rounded-md hover:bg-blue-200 border bg-white',
-              selectedCategory === c.category__name ? 'bg-blue-100 font-medium' : ''
+              'w-full text-left px-3 py-2 rounded-md border text-sm font-semibold transition border-gray-400',
+              selectedCategory === c.category__name
+                ? 'bg-blue-100 border-blue-300 text-blue-900'
+                : 'bg-white border-gray-200 hover:bg-gray-50'
             ]"
           >
-            {{ c.category__name }} ({{ c.count }})
+            {{ c.category__name }}
+            <span class="text-gray-500">({{ c.count }})</span>
           </button>
         </li>
       </ul>
     </section>
 
+
     <!-- Brands -->
     <section v-if="facets">
-      <h3 class="font-semibold mb-2">Brands</h3>
-      <ul class="space-y-1">
+      <button
+        type="button"
+        class="w-full flex items-center justify-between text-gray-900 font-semibold"
+        @click="brandsOpen = !brandsOpen"
+        :aria-expanded="brandsOpen"
+      >
+        <span>Brands</span>
+        <span
+          class="transition-transform"
+          :class="brandsOpen ? 'rotate-180' : ''"
+          aria-hidden="true"
+        >
+          ▼
+        </span>
+      </button>
+
+      <ul v-show="brandsOpen" class="mt-3 space-y-1">
         <li v-for="b in facets.brands" :key="b.brand__id">
           <button
             @click="toggleBrand(b.brand__name)"
             :class="[
-              'w-full text-left px-2 py-1 rounded-md hover:bg-blue-200 bg-white font-semibold text-gray-800',
-              selectedBrand === b.brand__name ? 'bg-blue-100 font-medium' : ''
+              'w-full text-left px-3 py-2 rounded-md border text-sm font-medium transition',
+              selectedBrand === b.brand__name
+                ? 'bg-blue-100 border-blue-300 text-blue-900'
+                : 'bg-white border-gray-200 hover:bg-gray-50'
             ]"
           >
-            {{ b.brand__name }} ({{ b.count }})
+            {{ b.brand__name }}
+            <span class="text-gray-500">({{ b.count }})</span>
           </button>
         </li>
       </ul>
     </section>
+
   </aside>
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useCatalogStore } from "../stores/catalog";
 import PriceSlider from "./PriceSlider.vue";
 import OrderButton from "./OrderButton.vue";
 
+const categoriesOpen = ref(true);
+const brandsOpen = ref(true);
 const catalog = useCatalogStore();
 
 const facets = computed(() => {

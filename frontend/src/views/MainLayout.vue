@@ -1,8 +1,9 @@
+<!--MainLayout-->
 <template>
   <div class="min-h-screen flex flex-col">
     <!-- Header -->
     <header
-      class="sticky top-0 z-40 border-b"
+      class="sticky top-0 z-40 border-b border-white/10 shadow-sm"
       role="banner"
       :style="{
         backgroundImage: `url(${banner})`,
@@ -11,17 +12,18 @@
       }"
     >
       <!-- Overlay -->
-      <div class="bg-black/60">
+      <div class="bg-gradient-to-b from-black/70 via-black/60 to-black/70">
         <div
-          class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4"
+          class="max-w-7xl mx-auto px-4 py-4 flex items-center gap-4"
         >
           <!-- Logo / Brand -->
           <RouterLink
             to="/"
-            class="text-xl font-bold text-white focus:outline-none focus:ring-2 focus:ring-white rounded p-3"
-            aria-label="Go to homepage"
+            class="text-xl sm:text-2xl font-extrabold tracking-tight text-white
+                  focus:outline-none focus:ring-2 focus:ring-white rounded-lg px-3 py-2
+                  hover:opacity-90 transition"
           >
-            Niinuli's Book Shop
+            Niinuli’s Book Shop
           </RouterLink>
 
           <!-- Navigation -->
@@ -39,7 +41,7 @@
     </header>
 
     <!-- Page content -->
-    <main class="flex-1" role="main">
+    <main class="flex-1 bg-neutral-100" role="main">
       <RouterView />
     </main>
   </div>

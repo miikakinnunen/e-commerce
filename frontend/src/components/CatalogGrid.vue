@@ -1,3 +1,4 @@
+<!--CatalogGrid-->
 <template>
   <section aria-labelledby="results-heading">
     <h2 id="results-heading" class="sr-only">
@@ -24,7 +25,7 @@
     <!-- Grid of Books -->
     <ul
       v-else
-      class="grid gap-3 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+      class="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
       role="list"
     >
       <li v-for="b in items" :key="b.id">
@@ -33,10 +34,7 @@
     </ul>
 
     <!-- Status -->
-    <p
-      class="mt-4 text-gray-600 text-sm"
-      aria-live="polite"
-    >
+    <p class="mt-6 text-sm text-gray-600 text-center" aria-live="polite">
       Showing {{ items.length }} of {{ total }}
     </p>
 
@@ -48,9 +46,11 @@
       <button
         @click="catalog.loadMore"
         :disabled="!catalog.next"
-        class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
-        aria-label="Load more books"
-      >
+        class="px-6 py-2 rounded-lg font-semibold
+         bg-gray-900 text-white
+         hover:bg-gray-800 transition
+         disabled:opacity-50 disabled:cursor-not-allowed"
+>
         Load more
       </button>
     </div>

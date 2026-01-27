@@ -1,5 +1,5 @@
 <template>
-  <div class="border rounded-lg p-4 bg-gray-50">
+  <div class="border rounded-lg p-4 bg-white">
     <h2 class="text-lg font-semibold mb-2">Payment</h2>
     <form @submit.prevent="confirmPayment">
       <!-- The payment element container -->

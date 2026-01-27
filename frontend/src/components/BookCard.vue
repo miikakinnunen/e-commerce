@@ -10,7 +10,7 @@
         {{ book.title }}
       </h3>
 
-      <div class="flex gap-2 flex-1 border bg-white rounded-sm">
+      <div class="flex gap-1 flex-1 border bg-white rounded-sm">
         <img
           v-if="book.images?.medium || book.image_url"
           :src="book.images?.medium || book.image_url"

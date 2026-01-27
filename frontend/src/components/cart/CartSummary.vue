@@ -4,7 +4,7 @@
     class="flex justify-end text-gray-800"
     aria-labelledby="cart-summary-heading"
   >
-    <div class="border rounded p-4 w-64 bg-gray-50">
+    <div class="border rounded p-4 w-64 bg-white border-gray-300">
       <h2
         id="cart-summary-heading"
         class="text-lg font-semibold mb-3"

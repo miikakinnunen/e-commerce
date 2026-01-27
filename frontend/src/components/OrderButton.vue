@@ -1,7 +1,7 @@
 <template>
   <div class="order-bar relative font-semibold text-gray-800" ref="dropdownRef">
     <button
-      class="order-button bg-white rounded-md border p-2"
+      class="order-button bg-white rounded-md border p-2 border-gray-400"
       @click="toggleDropdown"
       @keydown.enter.prevent="toggleDropdown"
       @keydown.space.prevent="toggleDropdown"

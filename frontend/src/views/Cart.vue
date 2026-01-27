@@ -7,7 +7,7 @@
     <!-- Back -->
     <button
       @click="goBack"
-      class="mb-6 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition"
+      class="mb-6 px-3 py-1.5 rounded-lg bg-white border border-gray-300 text-sm hover:bg-gray-200 transition"
       aria-label="Return to shop"
     >
       ← Continue shopping
@@ -26,12 +26,12 @@
 
     <!-- Cart table -->
     <div v-else>
-      <table class="w-full border border-gray-200 rounded overflow-hidden">
+      <table class="w-full border border-gray-300 rounded-xl overflow-hidden bg-white">
         <caption class="sr-only">
           Shopping cart items
         </caption>
 
-        <thead class="bg-gray-100 text-left text-gray-700">
+        <thead class="text-left text-gray-700 border border-gray-300 rounded-xl">
           <tr>
             <th scope="col" class="p-3">Product</th>
             <th scope="col" class="p-3">Price</th>
@@ -73,12 +73,12 @@
       class="mt-10"
       aria-labelledby="cart-suggestions-heading"
     >
-      <h2
+      <!-- <h2
         id="cart-suggestions-heading"
         class="text-lg font-semibold mb-4"
       >
         You may also like
-      </h2>
+      </h2> -->
 
       <CartSuggestionComponent />
     </section>

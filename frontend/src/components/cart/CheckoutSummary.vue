@@ -1,7 +1,7 @@
 <!-- src/components/CartSummary.vue -->
 <template>
   <div class="flex justify-end">
-    <div class="border rounded p-4 w-64">
+    <div class="border rounded p-4 w-64 bg-white border-gray-300">
       
       <p class="flex justify-between text-lg font-medium mb-2">
         <span>Items:</span>

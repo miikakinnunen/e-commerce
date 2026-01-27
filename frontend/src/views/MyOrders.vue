@@ -1,5 +1,5 @@
 <template>
-  <main class="max-w-7xl mx-auto p-4 sm:p-6 bg-gray-50 min-h-screen">
+  <main class="max-w-7xl mx-auto p-4 sm:p-6 bg-gray-100 min-h-screen">
     <header class="flex items-center mb-8 border-b pb-2">
       <h1 class="text-3xl font-bold text-gray-800">
         My Orders
@@ -8,7 +8,7 @@
       <button
         @click="goBack"
         aria-label="Go back to homepage"
-        class="px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition ml-5"
+        class="px-3 py-1.5 rounded-lg bg-white border border-gray-300 text-sm hover:bg-gray-200 transition ml-5"
       >
         ← Back
       </button>
@@ -17,7 +17,7 @@
     <div class="flex flex-col lg:flex-row gap-8">
       <!-- FILTERS -->
       <aside
-        class="lg:w-1/4 p-4 bg-white shadow-lg rounded-xl h-fit border border-gray-100"
+        class="lg:w-1/4 p-4 bg-white shadow-lg rounded-xl h-fit border border-gray-300"
         aria-labelledby="filter-heading"
       >
         <h2
@@ -89,7 +89,7 @@
           <article
             v-for="order in pastOrders"
             :key="order.id"
-            class="bg-white shadow-md rounded-xl p-4 border border-gray-200"
+            class="bg-white shadow-md rounded-xl p-4 border border-gray-300"
           >
             <button
               @click="toggleDetails(order.id)"
@@ -120,7 +120,68 @@
               :id="`order-details-${order.id}`"
               class="mt-4 pt-4 border-t border-gray-100"
             >
-              <!-- CONTENT UNCHANGED -->
+               <p class="text-md font-semibold text-gray-700">Items:</p>
+                <ul class="space-y-2 list-none p-0 mb-2">
+                  <li 
+                    v-for="item in order.items" 
+                    :key="item.book_title" 
+                    class="flex justify-between text-sm text-gray-600 border-l-2 border-indigo-200 pl-3 mt-1"
+                  >
+                    <span>{{ item.quantity }} x {{ item.book_title }}</span>
+                    <span class="font-medium">{{ item.unit_price }}€</span>
+                  </li>
+                </ul>
+
+                <p class="text-md font-semibold text-gray-700 mt-2">Shipping:</p>
+                  <div class="flex justify-between text-sm text-gray-600 border-l-2 border-indigo-200 pl-3 mt-1">
+                    <span>{{ order.shipping_option.name }}</span>
+                    <span>{{ order.shipping_option.price }}€</span>
+                  </div>
+
+                <p class="text-md font-semibold text-gray-700 mt-2">Shipping Address:</p>
+                  <div class="text-sm text-gray-600 border-l-2 border-indigo-200 pl-3 mt-1">
+                    <span>
+                      {{ order.shipping_address.address_line1 }}
+                      {{ order.shipping_address.address_line2 ? order.shipping_address.address_line2 : '' }}
+                    </span>
+                    <p>
+                      {{ order.shipping_address.postal_code }} {{ order.shipping_address.city }}
+                    </p>
+
+                  </div>
+
+                 <p v-if=order.tracking_number class="text-md font-semibold text-gray-700 mt-2">Tracking code:</p>
+                  <div v-if=order.tracking_number class="text-sm text-gray-600 border-l-2 border-indigo-200 pl-3 mt-1">
+                    <span>
+                      {{ order.tracking_number }}
+                    </span>
+                  </div>
+
+                <p class="text-md font-semibold text-gray-700 mt-2">Order Cancellation:</p>
+                  <div class="flex text-sm justify-between text-gray-600 border-l-2 border-indigo-200 pl-3 mt-1">
+                    <span v-if="order.status === 'pending' || order.status === 'paid'">
+                      Order that has not been processed yet, can be canceled.
+                    </span>
+                    <span v-else>
+                      Order that is already processed, cannot be canceled.
+                    </span>
+                    <button v-if="(order.status === 'pending' || order.status === 'paid') && cancelResponses[order.id] !== 'success'"
+                     @click="cancelOrder(order.id)"
+                     class="bg-red-500 hover:bg-red-600 text-white font-semibold py-1 px-3 rounded-lg text-xs transition duration-150">
+                      Cancel Order
+                    </button>          
+                  </div>
+
+                  <div v-if="cancelResponses[order.id] === 'success' || cancelResponses[order.id] === 'error'"
+                     class="flex justify-center text-md font-bold mt-4">
+                     <span v-if="cancelResponses[order.id] === 'success'" class="text-sm text-green-500">
+                      Order Canceled Successfully!
+                     </span>
+                     <span v-if="cancelResponses[order.id] === 'error'" class="text-sm text-red-500">
+                      Order Cancellation Failed!
+                     </span>
+                  </div>
+
             </div>
           </article>
         </div>

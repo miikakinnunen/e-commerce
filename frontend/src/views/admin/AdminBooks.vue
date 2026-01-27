@@ -5,7 +5,7 @@
 
     <button
       @click="goBack"
-      class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300
+      class="mb-4 px-3 py-1.5 rounded-lg bg-white border border-gray-300
              text-sm hover:bg-gray-200 transition
              focus-visible:ring-2 focus-visible:ring-blue-500"
     >
@@ -16,7 +16,7 @@
     <div class="flex justify-end mb-4">
       <button
         @click="addNew"
-        class="px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300
+        class="px-3 py-1.5 rounded-lg bg-white border border-gray-300
                text-sm hover:bg-gray-200 transition
                focus-visible:ring-2 focus-visible:ring-blue-500"
       >
@@ -27,7 +27,7 @@
     <!-- CREATE / EDIT FORM -->
     <section
       v-if="editingId !== null"
-      class="border rounded bg-gray-100 shadow mb-6 px-4 py-6 space-y-4"
+      class="border rounded bg-white shadow mb-6 px-4 py-6 space-y-4"
       aria-labelledby="book-form-heading"
     >
       <h2 id="book-form-heading" class="font-semibold text-lg">

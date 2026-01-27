@@ -1,7 +1,7 @@
 <template>
   <aside
     v-if="suggestions.length"
-    class="mt-8 bg-gray-100 p-5 rounded-xl"
+    class="mt-8 bg-white p-5 rounded-xl"
     aria-labelledby="cart-suggestions-heading"
   >
     <h2
@@ -18,7 +18,7 @@
       <li
         v-for="book in suggestions"
         :key="book.id"
-        class="bg-white shadow rounded-xl overflow-hidden hover:shadow-lg transition-shadow focus-within:ring-2 focus-within:ring-blue-500"
+        class="bg-white shadow rounded-xl overflow-hidden border border-gray-200 hover:shadow-lg transition-shadow focus-within:ring-2 focus-within:ring-blue-500"
       >
         <!-- Navigation should be a link -->
         <RouterLink

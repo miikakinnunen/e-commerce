@@ -1,7 +1,7 @@
 <template>
   <main class="flex justify-center items-start min-h-screen p-6 bg-gray-50">
     
-    <div class="w-full max-w-2xl bg-white shadow-lg rounded-xl p-8 space-y-10">
+    <div class="w-full max-w-2xl bg-white shadow-lg rounded-xl p-8 space-y-10 border border-gray-300">
       
       <header class="text-center">
         <h1 class="text-3xl font-bold text-gray-800 mb-4">My Profile</h1>

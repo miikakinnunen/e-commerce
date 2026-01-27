@@ -13,7 +13,7 @@
         :key="book.id"
         class="group relative flex flex-col border border-gray-100 rounded-2xl bg-white shadow-sm hover:shadow-xl transition-all duration-300"
       >
-        <RouterLink :to="`/book/${book.id}`" class="flex-1 flex flex-col outline-none">
+        <RouterLink :to="`/book/${book.id}`" class="flex-1 flex flex-col border border-gray-200 rounded-lg">
           <div class="bg-gray-50 overflow-hidden rounded-t-2xl h-64 flex items-center justify-center p-4">
             <img
               v-if="book.images?.thumbnail || book.image_url"
@@ -26,7 +26,7 @@
               v-else
               :src="notAvailableImage"
               alt="Cover image not available"
-              class="max-h-full opacity-60"
+              class="max-h-full max-w-full object-contain rounded shadow-sm group-hover:scale-105 transition-transform duration-500 opacity-60"
             />
           </div>
 
