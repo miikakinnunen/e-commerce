@@ -38,8 +38,9 @@ interface AuthState {
   user: User | null;
   accessToken: string | null;
   twoFAUserId: number | null;
-  initialized: boolean; // prevent repeated refresh calls
+  initialized: boolean; 
   qr_code: string | null;
+  initPromise: Promise<void> | null;
 }
 
 export const useAuthStore = defineStore("auth", {
@@ -49,22 +50,30 @@ export const useAuthStore = defineStore("auth", {
     twoFAUserId: null,
     initialized: false,
     qr_code: null,
+    initPromise: null,
   }),
 
   actions: {
-    // Call this once on app startup
     async initializeAuth() {
-      if (this.initialized) return; // prevent hammering
-      this.initialized = true;
+      if (this.initialized) return;
 
-      try {
-        const data = await refreshServiceAccessToken();
-        this.accessToken = data.access ?? null;
-        this.user = data.user ?? null;
-      } catch (err) {
-        this.user = null;
-        this.accessToken = null;
-      }
+      if (this.initPromise) return this.initPromise;
+
+      this.initPromise = (async () => {
+        try {
+          const data = await refreshServiceAccessToken();
+          this.accessToken = data.access ?? null;
+          this.user = data.user ?? null;
+        } catch (err) {
+          this.user = null;
+          this.accessToken = null;
+        } finally {
+          this.initialized = true;
+          this.initPromise = null; 
+        }
+      })();
+
+      return this.initPromise;
     },
 
     async register(payload: RegisterPayload) {
@@ -149,7 +158,6 @@ export const useAuthStore = defineStore("auth", {
     },
 
     async logout() {
-    // If we have no token or no user, just clear state, don't call API
     if (!this.accessToken || !this.user) {
       this.user = null;
       this.accessToken = null;
@@ -164,7 +172,6 @@ export const useAuthStore = defineStore("auth", {
       this.twoFAUserId = null;
       return res
     } catch (err) {
-      // You can safely ignore 401 here, means server already considers session gone
       console.warn("Logout failed or already logged out:", err);
     }
 

@@ -23,6 +23,7 @@ import AboutView from "../views/AboutView.vue";
 import NotFoundView from "../views/NotFoundView.vue";
 import EntryHome from "../views/EntryHome.vue";
 import MainLayout from "../views/MainLayout.vue";
+import { useAuthStore } from "../stores/auth";
 
 const routes = [
   { 
@@ -40,15 +41,15 @@ const routes = [
       { path: "/checkout", name: "checkout", component: CheckoutPage },
       { path: "/order-confirmation", name: "OrderConfirmation", component: OrderConfirmationPage },
       { path: "/my-orders", name: "MyOrders", component: MyOrders },
-      { path: "/admin", name: "AdminView", component: AdminView },
-      { path: "/admin/categories", name: "AdminCategories", component: AdminCategories },
-      { path: "/admin/books", name: "AdminBooks", component: AdminBooks },
-      { path: "/admin/orders", name: "AdminOrders", component: AdminOrders },
-      { path: "/admin/users", name: "AdminUsers", component: AdminUsers },
-      { path: "/admin/orders", name: "AdminOrders", component: AdminOrders },
-      { path: "/admin/shipping-options", name: "AdminShippingOptions", component: AdminShippingOptions },
-      { path: "/admin/reviews", name: "AdminReviews", component: AdminReviews},
-      { path: "/admin/bulk-upload", name: "AdminBookBulkUpload", component: AdminBookBulkUpload},
+      { path: "/admin", name: "AdminView", component: AdminView, meta: { requiresAdmin: true }},
+      { path: "/admin/categories", name: "AdminCategories", component: AdminCategories, meta: { requiresAdmin: true } },
+      { path: "/admin/books", name: "AdminBooks", component: AdminBooks, meta: { requiresAdmin: true } },
+      { path: "/admin/orders", name: "AdminOrders", component: AdminOrders, meta: { requiresAdmin: true } },
+      { path: "/admin/users", name: "AdminUsers", component: AdminUsers, meta: { requiresAdmin: true } },
+      { path: "/admin/orders", name: "AdminOrders", component: AdminOrders, meta: { requiresAdmin: true } },
+      { path: "/admin/shipping-options", name: "AdminShippingOptions", component: AdminShippingOptions, meta: { requiresAdmin: true } },
+      { path: "/admin/reviews", name: "AdminReviews", component: AdminReviews, meta: { requiresAdmin: true }},
+      { path: "/admin/bulk-upload", name: "AdminBookBulkUpload", component: AdminBookBulkUpload, meta: { requiresAdmin: true }},
       { path: "/profile", name: "ProfileView", component: ProfileView },
       { path: "/contact", component: ContactView },
       { path: "/about", component: AboutView },
@@ -62,6 +63,27 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+});
+
+
+router.beforeEach(async (to, from, next) => {
+
+  if (!to.meta.requiresAdmin) {
+    next();
+  } else {
+    const authStore = useAuthStore();
+
+    if (!authStore.initialized) {
+      await authStore.initializeAuth();
+    }
+
+    const isAdmin = !!authStore.user?.is_superuser;
+    if (to.meta.requiresAdmin && !isAdmin) {
+      next({ name: "Home" });
+    } else {
+      next();
+    }
+  }
 });
 
 export default router;

@@ -44,7 +44,6 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.throttling import AnonRateThrottle
 
 def is_throttling_disabled():
-    # Looks for the variable in your settings.py
     return getattr(settings, 'DISABLE_THROTTLING', False)
 
 class LoginThrottle(AnonRateThrottle):

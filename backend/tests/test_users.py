@@ -477,7 +477,7 @@ class TestDisable2FAView:
 
         body = res.json()
         assert body["twofaenabled"] is False
-        assert "already disabled" in body["message"].lower()
+        assert "already disabled" in body["error"].lower()
 
     def test_admin_cannot_disable_2fa(self, admin_client, admin_user):
         admin_user.is_2fa_enabled = True
@@ -489,7 +489,7 @@ class TestDisable2FAView:
 
         body = res.json()
         assert body["twofaenabled"] is True
-        assert "admins cannot turn off" in body["message"].lower()
+        assert "admins cannot turn off" in body["error"].lower()
 
         admin_user.refresh_from_db()
         assert admin_user.is_2fa_enabled is True

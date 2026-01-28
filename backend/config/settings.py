@@ -314,7 +314,7 @@ SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 
 # Disable throttling for load testing
-DISABLE_THROTTLING = False
+DISABLE_THROTTLING = True
 
 # Check if we are running tests
 TESTING = 'test' in sys.argv or 'pytest' in sys.modules
