@@ -34,7 +34,7 @@
     <section v-if="facets">
       <button
         type="button"
-        class="w-full flex items-center justify-between text-gray-900 font-semibold"
+        :class="categoriesOpen ? 'w-full flex items-center justify-between text-gray-900 bg-gray-200 rounded-lg p-2 font-semibold border-gray-400 border' : 'w-full flex items-center justify-between text-gray-900 bg-gray-200 rounded-lg p-2 font-semibold'"
         @click="categoriesOpen = !categoriesOpen"
         :aria-expanded="categoriesOpen"
       >
@@ -53,14 +53,14 @@
           <button
             @click="toggleCategory(c.category__name)"
             :class="[
-              'w-full text-left px-3 py-2 rounded-md border text-sm font-semibold transition border-gray-400',
+              'w-full text-left px-3 py-2 rounded-lg border text-sm font-semibold transition',
               selectedCategory === c.category__name
-                ? 'bg-blue-100 border-blue-300 text-blue-900'
-                : 'bg-white border-gray-200 hover:bg-gray-50'
+                ? 'bg-gray-800 border-blue-500 border-4 rounded text-white'
+                : 'bg-gray-800 border-gray-200 hover:bg-gray-950 text-white'
             ]"
           >
             {{ c.category__name }}
-            <span class="text-gray-500">({{ c.count }})</span>
+            <span class="text-white">({{ c.count }})</span>
           </button>
         </li>
       </ul>
@@ -71,7 +71,7 @@
     <section v-if="facets">
       <button
         type="button"
-        class="w-full flex items-center justify-between text-gray-900 font-semibold"
+        :class="brandsOpen ? 'w-full flex items-center justify-between text-gray-900 bg-gray-200 rounded-lg p-2 font-semibold border-gray-400 border' : 'w-full flex items-center justify-between text-gray-900 bg-gray-200 rounded-lg p-2 font-semibold'"
         @click="brandsOpen = !brandsOpen"
         :aria-expanded="brandsOpen"
       >
@@ -90,14 +90,14 @@
           <button
             @click="toggleBrand(b.brand__name)"
             :class="[
-              'w-full text-left px-3 py-2 rounded-md border text-sm font-medium transition',
+              'w-full text-left px-3 py-2 rounded-lg border text-sm font-semibold transition',
               selectedBrand === b.brand__name
-                ? 'bg-blue-100 border-blue-300 text-blue-900'
-                : 'bg-white border-gray-200 hover:bg-gray-50'
+                ? 'bg-gray-800 border-blue-400 border-4 text-white'
+                : 'bg-gray-800 border-gray-200 hover:bg-gray-950 text-white'
             ]"
           >
             {{ b.brand__name }}
-            <span class="text-gray-500">({{ b.count }})</span>
+            <span class="text-white">({{ b.count }})</span>
           </button>
         </li>
       </ul>

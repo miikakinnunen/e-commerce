@@ -1,76 +1,72 @@
 <template>
-  <main class="max-w-2xl mx-auto p-6">
-
-    <h1 class="text-3xl font-bold mb-6 text-center">
-      Contact Support
-    </h1>
-
-    <button
-      @click="goBack"
-      class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300
-             text-sm hover:bg-gray-200 transition
-             focus-visible:ring-2 focus-visible:ring-blue-500"
-    >
-      ← To Main Page
-    </button>
-
-    <form @submit.prevent="submit" class="space-y-4" novalidate>
-
-      <div>
-        <label for="name" class="block text-sm font-medium">
-          Your name
-        </label>
-        <input
-          id="name"
-          v-model="form.name"
-          type="text"
-          class="input"
-          required
-        />
+  <main class="flex justify-center items-start min-h-screen p-6 bg-gray-50">
+    <div class="w-full max-w-md bg-white shadow-lg rounded-xl p-8">
+      <div class="flex justify-center mb-4">
+        <button
+          @click="goBack"
+          class="px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition focus-visible:ring-2 focus-visible:ring-blue-500"
+        >
+          ← Main Page
+        </button>
       </div>
 
-      <div>
-        <label for="email" class="block text-sm font-medium">
-          Your email
-        </label>
-        <input
-          id="email"
-          v-model="form.email"
-          type="email"
-          class="input"
-          required
-        />
-      </div>
+      <h1 class="text-2xl font-bold mb-8 text-center text-gray-800">
+        Contact Support
+      </h1>
 
-      <div>
-        <label for="message" class="block text-sm font-medium">
-          Message
-        </label>
-        <textarea
-          id="message"
-          v-model="form.message"
-          rows="5"
-          class="input"
-          required
-        />
-      </div>
+      <form @submit.prevent="submit" class="grid grid-cols-1 gap-4" novalidate>
+        <div>
+          <label for="name" class="sr-only">Your name</label>
+          <input
+            id="name"
+            v-model="form.name"
+            type="text"
+            placeholder="Your Name"
+            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none"
+            required
+          />
+        </div>
 
-      <button
-        class="btn-primary w-full focus-visible:ring-2 focus-visible:ring-blue-500"
-        :disabled="loading"
-      >
-        {{ loading ? "Sending…" : "Send message" }}
-      </button>
+        <div>
+          <label for="email" class="sr-only">Your email</label>
+          <input
+            id="email"
+            v-model="form.email"
+            type="email"
+            placeholder="Email Address"
+            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none"
+            required
+          />
+        </div>
 
-      <p v-if="success" role="status" class="text-green-600">
-        {{ success }}
-      </p>
+        <div>
+          <label for="message" class="sr-only">Message</label>
+          <textarea
+            id="message"
+            v-model="form.message"
+            rows="4"
+            placeholder="How can we help?"
+            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none"
+            required
+          ></textarea>
+        </div>
 
-      <p v-if="error" role="alert" class="text-red-600">
-        {{ error }}
-      </p>
+        <button
+          type="submit"
+          class="bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition"
+          :disabled="loading"
+        >
+          {{ loading ? "Sending…" : "Send Message" }}
+        </button>
 
-    </form>
+        <p v-if="success" role="status" class="text-green-600 text-center font-semibold text-sm">
+          {{ success }}
+        </p>
+        <p v-if="error" role="alert" class="text-red-600 text-center font-semibold text-sm">
+          {{ error }}
+        </p>
+      </form>
+    </div>
   </main>
 </template>
 

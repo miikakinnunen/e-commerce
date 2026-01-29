@@ -47,9 +47,9 @@
         @click="catalog.loadMore"
         :disabled="!catalog.next"
         class="px-6 py-2 rounded-lg font-semibold
-         bg-gray-900 text-white
-         hover:bg-gray-800 transition
-         disabled:opacity-50 disabled:cursor-not-allowed"
+         bg-gray-800 text-white
+         hover:bg-gray-950 transition
+         disabled:opacity-30 disabled:cursor-not-allowed"
 >
         Load more
       </button>
@@ -61,6 +61,7 @@
 import BookCard from "./BookCard.vue";
 import type { Book } from "../services/catalog";
 import { useCatalogStore } from "../stores/catalog";
+
 
 const catalog = useCatalogStore();
 

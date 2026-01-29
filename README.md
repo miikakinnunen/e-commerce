@@ -11,7 +11,7 @@
 
 ## **Overview**
 
-This is the second task in the **advanced fullstack** specialization, goals of the first task was to create a foundation for a e-commerce platform, this meannt that the task focused primarly on the backend features like:
+This is the third task in the **advanced fullstack** specialization, goals of the first task was to create a foundation for a e-commerce platform, this meant that the task focused primarly on the backend features like:
 
 * Implementing an database
 * Adding features to support user registration, logging in and out
@@ -19,13 +19,19 @@ This is the second task in the **advanced fullstack** specialization, goals of t
 * Creating a product catalog for the database which can be queried with multitude of varying search parameters.
 * Adding automated tests for some of the key elements of the project.
 
-This task focused on mostly on building features like:
+Second task focused on mostly on building features like:
 
 * Adding a shopping cart
 * Creating Order and Checkout processes
 * Implementing Payment system
 
-As the first and second task revolve mostly around functionality of the application, the UI side of things are crude at this stage, the third task is focuses more on the customer facing UI.
+This task's main objectives were to:
+
+* Add user reviews & ratings system
+* Add admin functionality for admin users
+* Finish the frontend side of the task including making sure it adheres SEO and Accessibility requirements
+* Adding automated tests
+* Performing load tests and creating a report from it
 
 ### Project ERD
 

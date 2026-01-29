@@ -1,7 +1,7 @@
 <template>
   <fieldset class="price-slider my-4">
     <legend class="block mb-2 font-semibold text-gray-800">
-      Price range
+      Price range (€)
     </legend>
 
     <!-- Number Inputs -->
