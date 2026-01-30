@@ -3,7 +3,7 @@
   <div class="min-h-screen flex flex-col">
     <!-- Header -->
     <header
-      class="sticky top-0 z-40 border-b border-white/10 shadow-sm"
+      class="sticky top-0 z-40 border-b border-white/10 shadow-sm opacity-100"
       role="banner"
       :style="{
         backgroundImage: `url(${banner})`,

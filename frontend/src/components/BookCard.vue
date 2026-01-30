@@ -12,18 +12,15 @@
 
       <div class="flex gap-1 flex-1 border bg-white rounded-sm">
         <img
-          v-if="book.images?.medium || book.image_url"
-          :src="book.images?.medium || book.image_url"
-          :alt="`Cover of ${book.title}`"
-          class="w-24 h-36 object-cover rounded flex-shrink-0"
-          loading="lazy"
-        />
-        <img
-          v-else
-          :src="notAvailableImage"
-          alt="Cover image not available"
-          class="w-24 h-36 object-cover rounded opacity-70 flex-shrink-0"
-        />
+              :src="book.images?.medium || book.image_url || notAvailableImage"
+              @error="(e) => (e.target as HTMLImageElement).src = notAvailableImage"
+              :alt="`Cover of ${book.title}`"
+              loading="lazy"
+              :class="[
+                'w-24 h-36 object-cover flex-shrink-0 rounded shadow-sm group-hover:scale-105 transition-transform duration-500',
+                { 'opacity-60': !book.images?.medium && !book.image_url }
+              ]"
+            />
 
         <div class="flex-1 flex flex-col justify-between min-w-0 mt-1">
           <div>

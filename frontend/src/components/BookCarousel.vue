@@ -16,17 +16,14 @@
         <RouterLink :to="`/book/${book.id}`" class="flex-1 flex flex-col border border-gray-200 rounded-lg">
           <div class="bg-gray-50 overflow-hidden rounded-t-2xl h-64 flex items-center justify-center p-4">
             <img
-              v-if="book.images?.thumbnail || book.image_url"
-              :src="book.images?.thumbnail || book.image_url"
+              :src="book.images?.medium || book.image_url || notAvailableImage"
+              @error="(e) => (e.target as HTMLImageElement).src = notAvailableImage"
               :alt="`Cover of ${book.title}`"
               loading="lazy"
-              class="max-h-full max-w-full object-contain rounded shadow-sm group-hover:scale-105 transition-transform duration-500"
-            />
-            <img
-              v-else
-              :src="notAvailableImage"
-              alt="Cover image not available"
-              class="max-h-full max-w-full object-contain rounded shadow-sm group-hover:scale-105 transition-transform duration-500 opacity-60"
+              :class="[
+                'max-h-full max-w-full object-contain rounded shadow-sm group-hover:scale-105 transition-transform duration-500',
+                { 'opacity-60': !book.images?.medium && !book.image_url }
+              ]"
             />
           </div>
 

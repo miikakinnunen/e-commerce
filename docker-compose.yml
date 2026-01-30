@@ -24,13 +24,17 @@ services:
   backend:
     build: ./backend
     restart: always
+    environment:
+      - DJANGO_SUPERUSER_EMAIL=admin@admin.com
+      - DJANGO_SUPERUSER_PASSWORD=secureadminpass123
     env_file:
       - ./backend/.env
     command: >
       sh -c "
         python manage.py migrate &&
+        python manage.py createsuperuser --noinput || true &&
         python manage.py populate_books &&
-        python manage.py runserver 0.0.0.0:8000"
+        python manage.py runserver_plus 0.0.0.0:8000 --cert-file /app/certs/cert.pem --key-file /app/certs/key.pem"
     volumes:
       - ./backend:/app
     ports:

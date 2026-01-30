@@ -17,7 +17,8 @@
       <div class="flex justify-center">
         <img
           :src="book.images?.large || book.image_url || notAvailableImage"
-          :alt="book.image ? book.title : 'No image available'"
+          @error="(e) => (e.target as HTMLImageElement).src = notAvailableImage"
+          :alt="book.title || 'Book cover'"
           class="w-full max-w-[260px] rounded-lg border border-gray-200 shadow-sm object-cover"
         />
       </div>

@@ -3,7 +3,7 @@
   <div class="max-w-7xl mx-auto px-4 py-6 sm:py-10">
     
     <section 
-      class="mb-12 rounded-2xl bg-gradient-to-br from-indigo-700 via-purple-700 to-fuchsia-700 text-white p-6 sm:p-10 shadow-lg"
+      class="mb-12 opacity-85 rounded-2xl bg-gradient-to-br from-indigo-700 via-purple-700 to-fuchsia-700 text-white p-6 sm:p-10 shadow-lg"
       aria-labelledby="hero-title"
     >
       <h1 id="hero-title" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold mb-6 leading-tight">

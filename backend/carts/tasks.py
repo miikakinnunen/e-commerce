@@ -1,26 +1,25 @@
 from celery import shared_task
 from django.utils import timezone
-from django.db import transaction
+from django.db.models import Q
 import logging
-
-from .models import Order
 from catalog.models import Book
 from carts.models import Cart
-
-from django.db.models import F
 from datetime import timedelta
 
-import random
-import string
 logger = logging.getLogger(__name__)
 
 @shared_task
 def cleanup_expired_carts():
-    cutoff = timezone.now() - timedelta(minutes=30)
+    now = timezone.now()
+    empty_cutoff = now - timedelta(minutes=30)
+    absolute_cutoff = now - timedelta(hours=48)
     
-    expired_carts_qs = Cart.objects.filter(updated_at__lt=cutoff)
+    condition_empty_and_old = Q(updated_at__lt=empty_cutoff, items__isnull=True)
+    condition_very_old = Q(updated_at__lt=absolute_cutoff)
+    
+    expired_carts_qs = Cart.objects.filter(condition_empty_and_old | condition_very_old)
     
     count, deleted_details = expired_carts_qs.delete()
 
-    logger.info("Cleanup task running: deleted %s carts older than %s", count, cutoff)
+    logger.info("Cleanup: deleted %s carts (Empty > 30m OR Any > 48h)", count)
     return f"Deleted {count} carts."

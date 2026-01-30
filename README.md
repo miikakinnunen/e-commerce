@@ -383,6 +383,10 @@ Tags like `<header>`, `<nav`, `<main>` act as a map. Screen readers, which are a
 
 To test the dockerized version, simply run `docker compose up --build` at the root of the project (where docker-compose.yml is located). As a preparation turn off any previous application related features with `./stop_all.sh` and i also suggest to shut down any local postgres services so the ports wont overlap, `systemctl stop postgresql`, also in the `backend/.env` **comment out** the `POSTGRES_HOST=localhost` and **uncomment** `POSTGRES_HOST=postgres` and `CELERY_BROKER_URL=amqp://guest:guest@rabbitmq:5672//`
 
+For docker there is a premade admin account with following credentials:
+* admin@admin.com
+* secureadminpass123
+
 Testing the stripe payment functionality, you need to run the `Stripe CLI` in another terminal, it is not part of the application itself, rather it is a testing tool for the Stripe which enables us to receive webhooks to dev environment:
 
 * **@backend:**
@@ -396,4 +400,5 @@ Testing the stripe payment functionality, you need to run the `Stripe CLI` in an
 * Both logged in and guest users can cancel created order before payment.
 * Orders that failed payment or are stuck at pending state due to for example creating order but not following through the payment are automatically canceled after a certain period and items are restocked (for testing purposes this is set to couple of minutes).
 * Implemented a task that simulates order shipment, this changes automatically the status of the paid order to `processed` after couple of minutes after successful payment, and again after couple of minutes to `shipped`, at this point the tracking code is generated and added to the my orders page.
+* From time to time carts are cleaned up from the database, this includes carts that have been empty over 30 minutes and carts that havent been updated in 48 hours.
 * Added more status updates via email than the task required.
