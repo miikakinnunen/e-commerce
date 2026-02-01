@@ -14,12 +14,12 @@
       <!-- Overlay -->
       <div class="bg-gradient-to-b from-black/70 via-black/60 to-black/70">
         <div
-          class="max-w-7xl mx-auto px-4 py-4 flex items-center gap-4"
+          class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-y-4"
         >
           <!-- Logo / Brand -->
           <RouterLink
             to="/"
-            class="text-xl sm:text-2xl font-extrabold tracking-tight text-white
+            class="text-4xl sm:text-xl font-extrabold tracking-tight text-white
                   focus:outline-none focus:ring-2 focus:ring-white rounded-lg px-3 py-2
                   hover:opacity-90 transition"
           >

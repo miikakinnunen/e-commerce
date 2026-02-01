@@ -2,7 +2,6 @@
   <div class="relative inline-flex items-center space-x-3" ref="dropdownRef">
     <CartIconButton />
 
-    <!-- Profile Button -->
     <button
       class="p-2 rounded-full bg-white hover:bg-gray-100 focus:ring-2 focus:ring-blue-500"
       @click="toggleDropdown"
@@ -10,7 +9,6 @@
       :aria-expanded="isOpen"
       aria-label="User menu"
     >
-
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 24 24"
@@ -25,15 +23,12 @@
       </svg>
     </button>
 
-    <!-- Dropdown Menu -->
     <div
       v-if="isOpen"
       role="menu"
       class="absolute min-w-48 right-0 top-full mt-2 bg-white border shadow-md rounded-md flex flex-col z-50"
     >
-
-      
-      <div v-if="!auth.user" class="flex flex-col">
+      <div v-if="!auth.user" class="flex flex-col text-neutral-800">
         <router-link
           to="/login"
           @click="closeDropdown"
@@ -46,35 +41,30 @@
         >Register</router-link>
       </div>
 
-      <div v-else class="flex flex-col">
-        <p class="px-4 py-2 text-gray-700 text-sm bg-blue-500 truncate">
+      <div v-else class="flex flex-col text-neutral-800">
+        <p class="px-4 py-2 text-white text-sm bg-blue-500 truncate">
           <strong>{{ auth.user.email }}</strong>
         </p>
         <router-link
           to="/profile"
-          role="menuitem"
           @click="closeDropdown"
           class="px-4 py-2 hover:bg-gray-100"
-        >
-          Profile
-        </router-link>
+        >Profile</router-link>
         <router-link
           to="/my-orders"
           @click="closeDropdown"
           class="px-4 py-2 hover:bg-gray-100"
         >My Orders</router-link>
-        <div v-if="auth.user.is_superuser" class="py-2 hover:bg-gray-100">
+        <div v-if="auth.user.is_superuser" class="hover:bg-gray-100">
           <router-link
             to="/admin"
             @click="closeDropdown"
-            class="px-4 py-2 hover:bg-gray-100"
+            class="px-4 py-2 block"
             >Admin Panel</router-link>
-
         </div>
         <button
-          role="menuitem"
           @click="handleLogout"
-          class="px-4 py-2 text-left hover:bg-gray-100"
+          class="px-4 py-2 text-left hover:bg-gray-100 border-t"
         >
           Logout
         </button>
@@ -84,19 +74,27 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { useAuthStore } from "../stores/auth";
 import { useCartStore } from '../stores/cart';
-import CartIconButton from './cart/CartIconButton.vue';
+import { useUIStore } from "../stores/ui";
 import { onClickOutside } from "@vueuse/core";
+import CartIconButton from './cart/CartIconButton.vue';
 import router from '../router';
-
-const dropdownRef = ref(null);
-onClickOutside(dropdownRef, closeDropdown);
 
 const auth = useAuthStore();
 const cart = useCartStore();
-const isOpen = ref(false);
+const ui = useUIStore();
+const dropdownRef = ref(null);
+
+// Shared UI State
+const isOpen = computed({
+  get: () => ui.activeMenu === 'login',
+  set: (val) => {
+    if (val) ui.openMenu('login');
+    else if (ui.activeMenu === 'login') ui.closeAll();
+  }
+});
 
 function toggleDropdown() {
   isOpen.value = !isOpen.value;
@@ -106,14 +104,16 @@ function closeDropdown() {
   isOpen.value = false;
 }
 
+onClickOutside(dropdownRef, closeDropdown);
+
 const handleLogout = async () => {
   try {
-    const res = await auth.logout();
+    await auth.logout();
     cart.clearCart();
     closeDropdown();
-    router.push("/")
-  } catch (err:any) {
-    console.log("Error logging out")
+    router.push("/");
+  } catch (err: any) {
+    console.log("Error logging out", err);
   }
 };
 </script>
