@@ -7,7 +7,9 @@
 
 3. [Usage Guide](#usage-guide)
 
-4. [Student can explain...](#student-can-explain)
+4. [Load Testing Report](#load-testing-report)
+
+5. [Student can explain...](#student-can-explain)
 
 ## **Overview**
 
@@ -240,6 +242,8 @@ Most relevant tests are:
 * `test_order_flow.py`
 
 `test_throttle.py` will show failed as throttling is disabled from the settings, you can enable this by changing value of `DISABLE_THROTTLING` to `False` from  `/backend/config/settings.py`, then run the throttle test with `pytest tests/test_throttle.py`
+
+
 
 ## Load Testing Report
 

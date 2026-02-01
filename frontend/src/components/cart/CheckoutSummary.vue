@@ -21,7 +21,7 @@
 
 <script setup lang="ts">
 import { useOrderStore } from "../../stores/order";
-import { onMounted, computed, toRaw } from "vue"; // <-- Import computed
+import { onMounted, computed, toRaw } from "vue"; 
 
 
 
@@ -40,13 +40,7 @@ const calculateTotal = computed(() => {
 const props = defineProps<{ itemprices: string }>();
 
 function formatPrice(value: string) {
-    // Your logging shows the problem: orderPrice is an object, not a value.
-    // console.log("koira", orderPrice) 
-    
-    // Logging the computed value's raw state is helpful for debugging:
-    // console.log("Selected Price:", toRaw(orderStore.selectedShippingPrice));
 
-    // Your original total formatting remains here:
     return `${parseFloat(value).toFixed(2)} €`;
 }
 </script>

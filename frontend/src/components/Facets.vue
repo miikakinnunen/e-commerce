@@ -56,7 +56,7 @@
               'w-full text-left px-3 py-2 rounded-lg border text-sm font-semibold transition',
               selectedCategory === c.category__name
                 ? 'bg-gray-800 border-blue-500 border-4 rounded text-white'
-                : 'bg-gray-800 border-gray-200 hover:bg-gray-950 text-white'
+                : 'bg-gray-800 border-gray-200 hover:bg-gray-950 hover:font-extrabold text-white'
             ]"
           >
             {{ c.category__name }}
@@ -93,7 +93,7 @@
               'w-full text-left px-3 py-2 rounded-lg border text-sm font-semibold transition',
               selectedBrand === b.brand__name
                 ? 'bg-gray-800 border-blue-400 border-4 text-white'
-                : 'bg-gray-800 border-gray-200 hover:bg-gray-950 text-white'
+                : 'bg-gray-800 border-gray-200 hover:bg-gray-950 hover:font-extrabold text-white'
             ]"
           >
             {{ b.brand__name }}

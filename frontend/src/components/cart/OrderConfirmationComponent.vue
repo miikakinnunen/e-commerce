@@ -3,7 +3,6 @@
     class="max-w-2xl mx-auto bg-white shadow-md rounded-xl p-6 border-gray-300 border"
     aria-labelledby="order-confirmation-title"
   >
-    <!-- Section heading (NOT h1) -->
     <h2
       id="order-confirmation-title"
       class="text-2xl font-bold text-green-700 mb-3"
@@ -124,7 +123,6 @@ async function cancelOrder(id: number) {
 
     window.location.reload();
   } catch (err) {
-    console.error(err);
     error.value = "Failed to cancel the order.";
   }
 }

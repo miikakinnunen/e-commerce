@@ -23,7 +23,6 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
-// Import necessary types for better type safety
 import { loadStripe, type Stripe, type StripeElements } from "@stripe/stripe-js";
 
 const props = defineProps<{

@@ -7,8 +7,8 @@
       role="banner"
       :style="{
         backgroundImage: `url(${banner})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center'
+        backgroundSize: 'center',
+        backgroundPosition: 'bottom'
       }"
     >
       <!-- Overlay -->
@@ -44,6 +44,9 @@
     <main class="flex-1 bg-neutral-100" role="main">
       <RouterView />
     </main>
+
+    <site-footer />
+
   </div>
 </template>
 
@@ -54,7 +57,8 @@ import SearchBar from "../components/SearchBar.vue";
 //import CartPreview from "../components/CartPreview.vue";
 //import UserMenu from "@/components/UserMenu.vue";
 import LoginBar from "../components/LoginBar.vue";
-import banner from "../assets/banner.png";
+import banner from "../assets/header2.png";
+import SiteFooter from "../components/SiteFooter.vue";
 
 const router = useRouter();
 

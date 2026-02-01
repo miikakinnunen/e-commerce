@@ -89,7 +89,6 @@ const cartStore = useCartStore();
 
 onMounted(async () => {
     suggestions.value = await cartStore.getCartSuggestions();
-    console.log("FRONTEND SUGGESTIONS: ", suggestions.value)
 })
 
 const getAuthorNames = (authors) => {
