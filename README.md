@@ -177,6 +177,9 @@ To fully test the authentication features, reviewees are required to create thei
         * `STRIPE_PUBLIC_KEY=<your-sk-test-key>`
     * `frontend/.env` --->
         * `VITE_STRIPE_PUBLIC_KEY=<your-pk-test-key>`
+5. Stripe CLI:
+    * Navigate to https://docs.stripe.com/stripe-cli/install and follow your OS instructions
+        * perform `stripe login` and pairing between your account and computer
 
 
 
