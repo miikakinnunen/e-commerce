@@ -1,4 +1,19 @@
 <template>
+
+  <div 
+    v-if="loading" 
+    class="flex flex-col items-center justify-center min-h-[70vh] w-full"
+  >
+    <div class="relative">
+      <div class="animate-spin rounded-full h-16 w-16 border-4 border-gray-200"></div>
+      <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-blue-600 absolute top-0 left-0"></div>
+    </div>
+    
+    <p class="mt-4 text-xl font-medium text-gray-600 animate-pulse">
+      Fetching book details...
+    </p>
+  </div>
+
   <main
     v-if="book"
     class="max-w-5xl mx-auto mt-10 p-6 bg-white rounded-xl shadow-md"
@@ -104,9 +119,15 @@
     <ReviewComponent :book-id="book.id" />
   </main>
 
-  <p v-else class="text-center mt-12 text-gray-500 text-lg">
-    Book not found.
-  </p>
+<div v-else class="text-center mt-12">
+    <p class="text-gray-500 text-lg">Book not found.</p>
+    <button 
+      @click="router.push('/')" 
+      class="mt-4 text-blue-600 hover:underline"
+    >
+      Back to Home
+    </button>
+  </div>
 </template>
 
 
@@ -121,7 +142,9 @@ import { useCartStore } from "../stores/cart";
 import LoginBar from "./LoginBar.vue";
 import ReviewComponent from "./ReviewComponent.vue";
 import StarRatingComponent from "./StarRatingComponent.vue";
+import { ref } from "vue"; 
 
+const loading = ref(true);
 const route = useRoute();
 const router = useRouter();
 const catalog = useCatalogStore();
@@ -135,21 +158,25 @@ const authorsText = computed(() =>
 
 
 onMounted(async () => {
-  cartStore.error = ""
-  catalog.currentBook = null
-  console.log("LOGGING BOOKS: ", catalog.books)
-  await catalog.loadCurrentBook(Number(route.params.id));
-  console.log(catalog.currentBook)
-})
+  loading.value = true;
+  cartStore.error = "";
+  catalog.currentBook = null;
+  
+  try {
+    await catalog.loadCurrentBook(Number(route.params.id));
+  } finally {
+    loading.value = false;
+  }
+});
 
+//older implementation
 function starRatings(rating: number) {
   if (typeof rating === 'number') {
-        // Return the percentage as a string with '%;' appended
         const avg = (rating/5 * 100)
         console.log("AVG RATING %: ", avg)
         return `${avg}%`;
     }
-    return '0%'; // Default to 0% width if rating is missing
+    return '0%'; 
 }
 
 // const book = computed(() =>
