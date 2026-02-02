@@ -87,7 +87,7 @@
 
 <script setup lang="ts">
 import { useCartStore } from "../../stores/cart";
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { storeToRefs } from "pinia";
 import {  useRouter } from "vue-router";
 import QuickCartComponent from "./QuickCartComponent.vue";
@@ -109,6 +109,10 @@ const isOpen = computed({
     if (val) ui.openMenu('cart');
     else if (ui.activeMenu === 'cart') ui.closeAll();
   }
+});
+
+onMounted(async () => {
+  await cartStore.loadCart();
 });
 
 function toggleDropdown() {

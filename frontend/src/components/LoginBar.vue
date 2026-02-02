@@ -87,7 +87,6 @@ const cart = useCartStore();
 const ui = useUIStore();
 const dropdownRef = ref(null);
 
-// Shared UI State
 const isOpen = computed({
   get: () => ui.activeMenu === 'login',
   set: (val) => {

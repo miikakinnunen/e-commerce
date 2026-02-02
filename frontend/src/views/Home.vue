@@ -147,7 +147,7 @@ onMounted(async () => {
   catalog.filters = { ...route.query };
   await catalog.loadFacets();
   await catalog.loadBooks();
-  await store.loadCart();
+  //await store.loadCart();
 });
 
 watch(

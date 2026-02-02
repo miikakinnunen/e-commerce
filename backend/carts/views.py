@@ -20,6 +20,10 @@ def get_cart(request):
     """Return existing cart if one exists (no creation)."""
     user = request.user if request.user.is_authenticated else None
     guest_uuid = request.COOKIES.get("guest_uuid")
+    # if guest_uuid:
+    #     print("guest uuid: ", guest_uuid)
+    # else:
+    #     print("no guest uuid")
 
     if user:
         return Cart.objects.filter(user=user).first()
@@ -27,18 +31,39 @@ def get_cart(request):
         return Cart.objects.filter(guest_uuid=guest_uuid).first()
     return None
 
+# def get_or_create_cart(request):
+#     """Return existing cart or create a new one."""
+#     cart = get_cart(request)
+#     if cart:
+#         return cart
+#     user = request.user if request.user.is_authenticated else None
+#     if user:
+#         cart, _ = Cart.objects.get_or_create(user=user)
+#     else:
+#         cart = Cart.objects.create(guest_uuid=uuid.uuid4())
+#     return cart
 
+
+# for some reason the version above created weird edge case once that it failed to find cart even when guest_uuid was present
+# so this works for double layer protection
 def get_or_create_cart(request):
-    """Return existing cart or create a new one."""
     cart = get_cart(request)
     if cart:
         return cart
+
     user = request.user if request.user.is_authenticated else None
+
     if user:
         cart, _ = Cart.objects.get_or_create(user=user)
     else:
-        cart = Cart.objects.create(guest_uuid=uuid.uuid4())
+        guest_uuid = request.COOKIES.get("guest_uuid")
+        if guest_uuid:
+            cart, _ = Cart.objects.get_or_create(guest_uuid=guest_uuid)
+        else:
+            cart = Cart.objects.create(guest_uuid=uuid.uuid4())
+
     return cart
+
 
 
 
@@ -65,6 +90,8 @@ class AddToCartView(APIView):
             serializer.save()
             cart.save()
             response = Response(CartSerializer(cart).data, status=status.HTTP_201_CREATED)
+            guest_uuid = request.COOKIES.get("guest_uuid")
+            #print("ADD TO CART UUID: ", guest_uuid)
 
             # Set cookie if guest and cookie missing
             if not request.user.is_authenticated and not request.COOKIES.get("guest_uuid"):
@@ -100,6 +127,7 @@ class UpdateCartItemView(APIView):
             item.quantity = int(quantity)
             item.save()
             item.cart.save()
+            #print("ITEM UPDATE ID ", item.cart.guest_uuid)
         return Response(CartSerializer(item.cart).data)
 
     def delete(self, request, pk):

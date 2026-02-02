@@ -21,7 +21,7 @@ app.conf.beat_schedule = {
     },
     "simulate-processing-and-shipping": {
         "task": "orders.tasks.simulate_shipment",
-        "schedule": crontab(minute="*/15")
+        "schedule": crontab(minute="*/5")
     },
     "cleanup-stale-carts": {
         "task": "carts.tasks.cleanup_expired_carts",

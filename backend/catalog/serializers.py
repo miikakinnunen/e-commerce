@@ -146,7 +146,7 @@ class ReviewSerializer(serializers.ModelSerializer):
 class ReviewCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Review
-        fields = ["book", "text_review", "rating"]
+        fields = ["book", "text_review", "rating", "created_at", "user", "id"]
         read_only_fields = ["book"]
 
     def create(self, validated_data):

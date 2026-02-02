@@ -50,6 +50,7 @@ export const useCartStore = defineStore("cart", {
       this.error = null;
       try {
         this.cart = await addToCart(book_id, quantity);
+        console.log("add item: ", this.cart)
       } catch (err: any) {
         this.error = err.response?.data[0] || "Failed to add item to cart.";
         setTimeout(() => {
@@ -68,6 +69,7 @@ export const useCartStore = defineStore("cart", {
       this.error = null;
       try {
         const updatedCart = await updateCartItem(item_id, quantity);
+        console.log("UPDATED CART: ", updatedCart)
         // debug log to inspect returned value
         if (updatedCart.items) {
         updatedCart.items.sort((a: any, b: any) => 
@@ -107,6 +109,7 @@ export const useCartStore = defineStore("cart", {
       try {
         const suggestions = await fetchCartSuggestions()
         this.suggestions = suggestions
+        console.log("cart suggestions ", this.suggestions)
         return suggestions
       } catch (err: any) {
         this.error = err.response?.data
