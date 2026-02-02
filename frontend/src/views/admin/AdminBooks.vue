@@ -42,8 +42,12 @@
         <input
           id="book-title"
           v-model="form.title"
-          class="input w-full"
-        />
+          :class="['input w-full', !form.title ? 'border-red-400' : '']"
+            required
+          />
+          <p v-if="!form.price" class="text-xs text-red-400 mt-1">
+            Title is required.
+          </p>
       </div>
 
       <!-- DESCRIPTION -->
@@ -69,8 +73,12 @@
             id="book-price"
             type="number"
             v-model.number="form.price"
-            class="input w-full"
+            :class="['input w-full', !form.price ? 'border-red-400' : '']"
+            required
           />
+          <p v-if="!form.price" class="text-xs text-red-400 mt-1">
+            Price is required.
+          </p>
         </div>
 
         <div>
@@ -127,11 +135,22 @@
         <legend class="block text-sm font-medium mb-1">
           Dimensions
         </legend>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <input type="number" placeholder="Weight (g)" v-model.number="form.weight_g" class="input" />
-          <input type="number" placeholder="Height (cm)" v-model.number="form.height_cm" class="input" />
-          <input type="number" placeholder="Width (cm)" v-model.number="form.width_cm" class="input" />
-          <input type="number" placeholder="Depth (cm)" v-model.number="form.depth_cm" class="input" />
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-1">
+          <input type="number" placeholder="Weight (g)" v-model.number="form.weight_g" :class="['input w-full', !form.weight_g ? 'border-red-400' : '']"
+            required
+          />
+          <input type="number" placeholder="Height (cm)" v-model.number="form.height_cm" :class="['input w-full', !form.height_cm ? 'border-red-400' : '']"
+            required
+          />
+          <input type="number" placeholder="Width (cm)" v-model.number="form.width_cm" :class="['input w-full', !form.width_cm ? 'border-red-400' : '']"
+            required
+          />
+          <input type="number" placeholder="Depth (cm)" v-model.number="form.depth_cm" :class="['input w-full', !form.depth_cm ? 'border-red-400' : '']"
+            required
+          />
+          <span v-if="(!form.weight_g || !form.height_cm || !form.width_cm || !form.depth_cm)" class="text-xs text-red-400">
+            Dimensions are required
+          </span>
         </div>
       </fieldset>
 
@@ -346,6 +365,10 @@ function onImageSelect(e: Event) {
 }
 
 async function save() {
+  if (!form.value.title || !form.value.price || !form.value.weight_g || !form.value.height_cm || !form.value.width_cm || !form.value.depth_cm) {
+    admin.error = "Please check all required fields."
+    return
+  }
   const fd = new FormData();
 
   Object.entries(form.value).forEach(([k, v]) => {
@@ -370,8 +393,9 @@ async function save() {
       await admin.updateBook(editingId.value!, fd);
     }
     cancel();
-  } catch {
-    admin.error = "Failed to save book";
+  } catch (err: any) {
+    console.log("book err: ", err)
+    admin.error = err.response?.data ||"Failed to save book";
   }
 }
 

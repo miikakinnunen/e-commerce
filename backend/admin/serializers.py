@@ -11,6 +11,13 @@ class AdminCategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
         fields = ["id", "name", "description"]
+        extra_kwargs = {
+            "description": {
+                "required": False,
+                "allow_blank": True,
+            }
+        }
+
 
 class AdminShippingOptionSerializer(serializers.ModelSerializer):
     class Meta:

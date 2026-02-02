@@ -38,7 +38,7 @@ class Book(models.Model):
     description = models.TextField(blank=True)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     stock_quantity = models.PositiveIntegerField(default=0)
-    isbn = models.CharField(max_length=20, unique=True, blank=True)  # ISBNs are unique, but may be missing
+    isbn = models.CharField(max_length=20, unique=True, blank=True, null=True)  # ISBNs are unique, but may be missing
     image_url = models.URLField(blank=True, null=True)
     # added later
     image = models.ImageField(upload_to="book_images/", blank=True, null=True)

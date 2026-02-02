@@ -162,7 +162,7 @@ async function addCategory() {
 
   await store.createCategory({
     name: newName.value.trim(),
-    description: newDescription.value || null,
+    description: newDescription.value || "",
   });
 
   newName.value = "";
