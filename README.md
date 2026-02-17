@@ -32,6 +32,7 @@ The platform emphasizes:
     * PostgreSQL
     * Celery (asynchronous task processing)
     * RabbitMQ (message broker)
+    * Redis
 
 * Frontend
     * Vue
