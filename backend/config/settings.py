@@ -228,14 +228,17 @@ GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET")
 
 CACHES = {
     "default": {
-        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
-        "LOCATION": "unique-snowflake",
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": "redis://redis:6379/1",
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+        }
     }
 }
 
-STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")   # sk_test_...
-STRIPE_PUBLIC_KEY = os.getenv("STRIPE_PUBLIC_KEY", "")   # pk_test_...
-STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")  # whsec_...
+STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")   
+STRIPE_PUBLIC_KEY = os.getenv("STRIPE_PUBLIC_KEY", "")   
+STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")  
 
 CRYPTOGRAPHY_KEY = os.getenv("CRYPTOGRAPHY_KEY")
 

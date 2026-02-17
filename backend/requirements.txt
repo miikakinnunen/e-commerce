@@ -43,3 +43,4 @@ werkzeug
 pyOpenSSL
 django-imagekit
 pillow
+django-redis>=5.4.0

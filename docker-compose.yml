@@ -35,6 +35,14 @@ x-frontend-env: &frontend-env
   VITE_STRIPE_PUBLIC_KEY:
 
 services:
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis_cache
+    restart: always
+    ports:
+      - "6379:6379"
+
   postgres:
     image: postgres:15
     restart: always
@@ -70,6 +78,7 @@ services:
     depends_on:
       - postgres
       - rabbitmq
+      - redis
 
   celery:
     build: ./backend
