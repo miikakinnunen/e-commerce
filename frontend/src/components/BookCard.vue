@@ -6,10 +6,10 @@
              hover:shadow-sm transition focus:outline-none focus:ring-2 focus:ring-blue-500"
       :aria-label="`View details for ${book.title}`"
     >
-      <h3 class="text-lg font-semibold mb-3 text-gray-800 line-clamp-2 min-h-14 text-center">
+      <h3 class="text-lg font-semibold mb-3 text-gray-700 line-clamp-2 min-h-14 text-center">
         {{ book.title }}
       </h3>
-
+      
       <div class="flex gap-1 flex-1 border bg-white rounded-sm">
         <img
               :src="book.images?.medium || book.image_url || notAvailableImage"

@@ -1,17 +1,15 @@
 from django.db import models
 from decimal import Decimal
 from users.models import User
-
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db.models import Avg
-
 from imagekit.models import ImageSpecField
 from imagekit.processors import ResizeToFill
 
 
 
 class Author(models.Model):
-    name = models.CharField(max_length=255)  # Allow duplicates (different people, same name)
+    name = models.CharField(max_length=255)
     bio = models.TextField(blank=True)
 
     def __str__(self):
@@ -19,7 +17,7 @@ class Author(models.Model):
 
 
 class Brand(models.Model):
-    name = models.CharField(max_length=255, unique=True)  # Publisher name must be unique
+    name = models.CharField(max_length=255, unique=True)
 
     def __str__(self):
         return self.name
@@ -38,9 +36,8 @@ class Book(models.Model):
     description = models.TextField(blank=True)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     stock_quantity = models.PositiveIntegerField(default=0)
-    isbn = models.CharField(max_length=20, unique=True, blank=True, null=True)  # ISBNs are unique, but may be missing
+    isbn = models.CharField(max_length=20, unique=True, blank=True, null=True)
     image_url = models.URLField(blank=True, null=True)
-    # added later
     image = models.ImageField(upload_to="book_images/", blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -77,29 +74,24 @@ class Book(models.Model):
     brand = models.ForeignKey(Brand, on_delete=models.SET_NULL, null=True, related_name="books")
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, related_name="books")
 
-    # Many-to-Many with explicit through table (BOOK_AUTHORS from ERD)
     authors = models.ManyToManyField('Author', through='BookAuthor', related_name="books")
 
     @property
     def avg_rating(self) -> Decimal:
-        # Use .aggregate() with Avg to calculate the average rating in the database
         avg_result = self.review_set.aggregate(
             avg_rating=Avg('rating')
         )
         
-        # Extract the average rating. Use Decimal(0) if no reviews exist (result is None).
         avg = avg_result['avg_rating']
         
         if avg is None:
             return Decimal(0)
         
-        # Convert the float result from Avg to Decimal, quantizing to two decimal places
         return Decimal(avg).quantize(Decimal("0.01"))
 
     def __str__(self):
         return self.title
 
-    # Convenience methods for conversions
     @property
     def weight_oz(self):
         return (self.weight_g * Decimal("0.035274")).quantize(Decimal("0.01"))
@@ -132,7 +124,7 @@ class Review(models.Model):
     helpful_count = models.PositiveIntegerField(default=0)
     not_helpful_count = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
-    approved = models.BooleanField(default=True)
+    approved = models.BooleanField(default=None, null=True, blank=True)
 
     class Meta:
         # Prevents a user from reviewing the same book twice
@@ -146,7 +138,7 @@ class ReviewVote(models.Model):
     review = models.ForeignKey(
         'Review', 
         on_delete=models.CASCADE, 
-        related_name='votes' # Access votes from a review: review.votes.all()
+        related_name='votes'
     )
     user = models.ForeignKey(
         User, 

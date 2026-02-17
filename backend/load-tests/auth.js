@@ -71,8 +71,6 @@ export default function () {
 
     sleep(Math.random() * 2 + 2);
     // 4. ---- LOGOUT ----
-    // We send the Access Token in headers AND the cookies will be sent automatically
-    // because k6 manages the Cookie Jar for the VU.
         const logoutRes = http.post(`${BASE_URL}/users/logout/`, null, {
         headers: { 
             "Authorization": `Bearer ${token}`,

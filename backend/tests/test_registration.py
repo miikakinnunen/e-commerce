@@ -8,7 +8,7 @@ def api_client():
 
 @pytest.mark.django_db
 def test_user_registration(api_client, monkeypatch):
-    # Mock the verify_recaptcha imported inside users.views
+    # Mocking the verify_recaptcha imported inside users.views
     monkeypatch.setattr(
         "users.views.verify_recaptcha",
         lambda token: True

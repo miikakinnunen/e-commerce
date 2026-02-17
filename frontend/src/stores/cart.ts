@@ -32,7 +32,7 @@ export const useCartStore = defineStore("cart", {
 
   actions: {
     async loadCart() {
-      if (this.cartloaded) return; // added to prevent duplicate loads on main page -> cart -> checkout
+      if (this.cartloaded) return; 
       this.loading = true;
       this.error = null;
       try {
@@ -50,38 +50,29 @@ export const useCartStore = defineStore("cart", {
       this.error = null;
       try {
         this.cart = await addToCart(book_id, quantity);
-        console.log("add item: ", this.cart)
       } catch (err: any) {
         this.error = err.response?.data[0] || "Failed to add item to cart.";
         setTimeout(() => {
           this.error = null;
       }, 10000);
-        console.log("ADD ERROR:", err)
       } finally {
         this.loading = false;
       }
     },
 
-    // stores/cart.ts
 
     async updateItem(item_id: number, quantity: number) {
       this.loading = true;
       this.error = null;
       try {
         const updatedCart = await updateCartItem(item_id, quantity);
-        console.log("UPDATED CART: ", updatedCart)
-        // debug log to inspect returned value
         if (updatedCart.items) {
-        updatedCart.items.sort((a: any, b: any) => 
-          a.book.title.localeCompare(b.book.title)
-        );
-        console.log("updated items: ", updatedCart)
-      }
-        console.debug("updateItem response:", updatedCart);
-
-        // mutate existing reactive cart object
+          updatedCart.items.sort((a: any, b: any) => 
+            a.book.title.localeCompare(b.book.title)
+          );
+        }
         Object.assign(this.cart, updatedCart);
-        console.log("updated cart ", this.cart)
+
       } catch (err: any) {
         this.error = err.response?.data || "Failed to update item.";
       } finally {
@@ -93,13 +84,9 @@ export const useCartStore = defineStore("cart", {
       this.loading = true;
       try {
         const updatedCart = await removeCartItem(item_id);
-        console.debug("removeItem response:", updatedCart);
-
-        // mutate existing reactive cart object
         Object.assign(this.cart, updatedCart);
       } catch (err: any) {
         this.error = "Failed to remove item.";
-        console.error(err);
       } finally {
         this.loading = false;
       }
@@ -109,7 +96,6 @@ export const useCartStore = defineStore("cart", {
       try {
         const suggestions = await fetchCartSuggestions()
         this.suggestions = suggestions
-        console.log("cart suggestions ", this.suggestions)
         return suggestions
       } catch (err: any) {
         this.error = err.response?.data

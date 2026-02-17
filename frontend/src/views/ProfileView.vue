@@ -155,8 +155,6 @@ const passwordOTP = ref("")
 const disable2FAOTP = ref("");
 const disable2FA_error = ref("");
 const disable2FA_success = ref("");
-
-// ================= ADDRESS =================
 const address = reactive({
   address_line1: "",
   address_line2: "",
@@ -172,7 +170,6 @@ onMounted(() => {
   disable2FA_error.value = "";
   password_success.value = "";
   disable2FA_success.value = "";
-    console.log("USER DATA: ", auth.user)
   if (auth.user?.default_address) {
     Object.assign(address, auth.user.default_address);
   }
@@ -197,7 +194,6 @@ async function updateAddress() {
   }
 }
 
-// ================= PASSWORD =================
 const passwordForm = reactive({
   old_password: "",
   new_password: "",
@@ -235,12 +231,10 @@ async function changePassword() {
     passwordForm.confirm_password = "";
     passwordOTP.value = "";
   } catch (err: any) {
-    console.log(err)
     password_error.value = err.response?.data?.error || err.response?.data?.non_field_errors[0] || "Password change failed";
   }
 }
 
-// ================= 2FA =================
 const qrCode = ref("");
 const otp = ref("");
 
@@ -250,20 +244,8 @@ async function handleShow2FA() {
   try {
     const res = await auth.enable2FA();
     qrCode.value = res.qr_code;
-    console.log("qrCodeValue ", qrCode.value)
   } catch (err: any) {
     error.value = "Failed to enable 2FA";
-  }
-}
-
-async function handleVerify2FA() {
-  try {
-    await auth.verify2FA(otp.value);
-    qrCode.value = "";
-    otp.value = "";
-    success.value = "2FA enabled successfully";
-  } catch {
-    error.value = "Invalid OTP";
   }
 }
 
@@ -290,7 +272,6 @@ async function handleDisable2FA() {
     disable2FA_success.value = "2FA disabled";
     disable2FAOTP.value = "";
   } catch (err:any) {
-    console.log(err)
     disable2FA_error.value = err.response?.data?.error || err.response?.data?.non_field_errors[0] || "Failed to disable 2FA";
   }
 }

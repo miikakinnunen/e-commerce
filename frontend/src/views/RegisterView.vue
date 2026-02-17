@@ -1,9 +1,7 @@
 <template>
   <main class="flex justify-center items-start min-h-screen p-6 bg-gray-50">
-    <!-- Card container -->
     <div class="w-full max-w-md bg-white shadow-lg rounded-xl p-8">
 
-      <!-- SEO H1 -->
       <h1 class="text-3xl font-bold text-center mb-6 text-gray-800">
         Register for <p>Niinuli's Book Shop</p>
       </h1>
@@ -105,7 +103,7 @@
           </section>
 
           <!-- reCAPTCHA -->
-          <section class="flex justify-center my-4">
+          <section v-if="hasRECAPTCHAConfig" class="flex justify-center my-4">
             <RecaptchaV2
               @widget-id="handleWidgetId"
               @load-callback="onVerify"
@@ -124,18 +122,16 @@
             Sign Up
           </button>
 
-          <!-- Divider -->
           <div class="flex justify-center items-center text-sm font-semibold my-2 text-gray-500">
             <span class="mx-2">OR</span>
           </div>
 
           <!-- Google Login -->
-          <section class="flex justify-center" aria-label="Sign up with Google">
+          <section v-if="hasGoogleConfig" class="flex justify-center" aria-label="Sign up with Google">
             <GoogleLogin :callback="handleGoogleLogin" />
           </section>
         </form>
 
-        <!-- Global feedback -->
         <p v-if="error" class="text-red-600 mt-4 text-center font-semibold">{{ error }}</p>
         <p v-if="success" class="text-green-600 mt-4 text-center font-semibold">{{ success }}</p>
         <div v-if="registersuccess" class="mt-4 text-center">
@@ -143,7 +139,6 @@
         </div>
       </div>
 
-      <!-- Already registered -->
       <div v-else class="text-center mt-4">
         <h2 class="text-xl font-semibold">You are already registered</h2>
       </div>
@@ -161,11 +156,12 @@ import { useAuthStore } from "../stores/auth";
 import { RecaptchaV2, useRecaptcha } from "vue3-recaptcha-v2";
 import { useRouter } from "vue-router";
 
-// Pinia auth store
-const auth = useAuthStore();
+const hasRECAPTCHAConfig = !!import.meta.env.VITE_RECAPTCHA_SITE_KEY;
+const hasGoogleConfig = !!import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
+const auth = useAuthStore();
 const router = useRouter();
-// Form fields
+
 const email = ref("");
 const password = ref("");
 const password2 = ref("");
@@ -181,10 +177,6 @@ const recaptchaToken = ref("");
 const widgetId = ref<number | null>(null);
 const { handleGetResponse } = useRecaptcha();
 
-// Use your VITE variable for site key
-//const siteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
-
-// Called when widget is created
 const handleWidgetId = (id: number) => {
   widgetId.value = id;
 };
@@ -230,14 +222,14 @@ function validate() {
       errors.password2 = "Passwords do not match.";
     }
 
-  if (!recaptchaToken.value) {
+  if (!recaptchaToken.value && hasRECAPTCHAConfig) {
       errors.recaptcha = "Please complete the reCAPTCHA.";
     }
 
   return !errors.email && !errors.password && !errors.password2 && !errors.recaptcha;
 }
 
-// Submit handler
+
 const handleSubmit = async () => {
   if (!validate()) return;
   registersuccess.value = false
@@ -268,6 +260,10 @@ const handleSubmit = async () => {
 async function handleGoogleLogin(response: any) {
   error.value = "";
   success.value = "";
+  if (!hasGoogleConfig) {
+    error.value = "Google Login is currently unavailable.";
+    return;
+  }
   try {
     const idToken = response.credential;
     const result = await auth.loginWithGoogle(idToken);
@@ -275,7 +271,6 @@ async function handleGoogleLogin(response: any) {
       success.value = "2FA is required. Please check your authenticator app.";
     } else {
       success.value = `Login successful! Welcome ${auth.user?.email}`;
-      // Clear form
       email.value = "";
       password.value = "";
 
@@ -288,7 +283,7 @@ async function handleGoogleLogin(response: any) {
 </script>
 
 <style scoped>
-/* Accessibility / contrast improvements */
+
 .error {
   color: #dc2626;
 }
@@ -296,8 +291,7 @@ async function handleGoogleLogin(response: any) {
   color: #16a34a;
 }
 
-/* Ensure font sizes are relative (rem) */
-h1 { font-size: 1.875rem; } /* 30px */
-h2 { font-size: 1.25rem; }   /* 20px */
-input, button { font-size: 1rem; } /* 16px */
+h1 { font-size: 1.875rem; }
+h2 { font-size: 1.25rem; } 
+input, button { font-size: 1rem; } 
 </style>

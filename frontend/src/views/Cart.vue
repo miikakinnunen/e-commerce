@@ -1,6 +1,6 @@
 <template>
   <main class="cart-page container mx-auto py-8 max-w-4xl">
-    <h1 class="text-2xl font-semibold mb-6">
+    <h1 class="text-2xl font-semibold mb-6 text-gray-800">
       Your Cart
     </h1>
 
@@ -73,13 +73,6 @@
       class="mt-10"
       aria-labelledby="cart-suggestions-heading"
     >
-      <!-- <h2
-        id="cart-suggestions-heading"
-        class="text-lg font-semibold mb-4"
-      >
-        You may also like
-      </h2> -->
-
       <CartSuggestionComponent />
     </section>
   </main>
@@ -105,7 +98,7 @@ function goBack() {
 
 onMounted(async () => {
   store.error = null;
-  await store.loadCart(); // Ensure cart is loaded
+  await store.loadCart(); 
 
 });
 

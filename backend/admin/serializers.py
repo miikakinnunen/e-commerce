@@ -54,12 +54,10 @@ class AdminBookSerializer(serializers.ModelSerializer):
 from django.db import transaction
 
 class AdminBookCreateUpdateSerializer(serializers.ModelSerializer):
-    # Use IntegerField for IDs to avoid complex nested lookups during validation
     brand = serializers.IntegerField(write_only=True, required=False, allow_null=True)
     category = serializers.IntegerField(write_only=True, required=False, allow_null=True)
     new_brand = serializers.CharField(write_only=True, required=False, allow_blank=True)
     
-    # Using simple ListField is often cleaner for flat ID lists
     author_ids = serializers.ListField(
         child=serializers.IntegerField(), write_only=True, required=False
     )
@@ -73,11 +71,10 @@ class AdminBookCreateUpdateSerializer(serializers.ModelSerializer):
             "title", "description", "price", "stock_quantity",
             "isbn", "image_url", "image",
             "weight_g", "height_cm", "width_cm", "depth_cm",
-            "brand_id", "new_brand", "brand",  # Added 'brand'
-            "category_id", "category",        # Added 'category'
+            "brand_id", "new_brand", "brand",
+            "category_id", "category",
             "author_ids", "new_authors", "authors"
         ]
-        # Make the actual model relations read_only so they don't interfere with write_only IDs
         read_only_fields = ["brand", "category", "authors"]
 
     def _resolve_category(self, category_id):
@@ -122,13 +119,11 @@ class AdminBookCreateUpdateSerializer(serializers.ModelSerializer):
         new_brand = validated_data.pop("new_brand", None)
         category_id = validated_data.pop("category", None)
 
-        # Resolve relations
         validated_data["brand"] = self._resolve_brand(brand_id, new_brand)
         validated_data["category"] = self._resolve_category(category_id)
 
         book = Book.objects.create(**validated_data)
 
-        # Handle Authors
         resolved_author_ids = self._resolve_authors(author_ids, new_authors)
         book.authors.set(resolved_author_ids)
 
@@ -136,28 +131,23 @@ class AdminBookCreateUpdateSerializer(serializers.ModelSerializer):
 
     @transaction.atomic
     def update(self, instance, validated_data):
-        # Extract custom fields
         author_ids = validated_data.pop("author_ids", None)
         new_authors = validated_data.pop("new_authors", None)
         brand_id = validated_data.pop("brand", None)
         new_brand = validated_data.pop("new_brand", None)
         category_id = validated_data.pop("category", None)
 
-        # Handle Brand
         if brand_id is not None or new_brand:
             instance.brand = self._resolve_brand(brand_id, new_brand)
 
-        # Handle Category
         if category_id is not None:
             instance.category = self._resolve_category(category_id)
 
-        # Update remaining fields
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
         
         instance.save()
 
-        # Handle Authors
         if author_ids is not None or new_authors is not None:
             resolved_author_ids = self._resolve_authors(author_ids, new_authors)
             instance.authors.set(resolved_author_ids)
@@ -247,7 +237,6 @@ class AdminUserAddressSerializer(serializers.ModelSerializer):
         read_only_fields = ["user"]
 
 class AdminUserSerializer(serializers.ModelSerializer):
-    # This links the 'addresses' related_name from your model to this serializer
     addresses = AdminUserAddressSerializer(many=True, read_only=True)
 
     class Meta:
@@ -261,16 +250,14 @@ class AdminUserSerializer(serializers.ModelSerializer):
             "is_superuser", 
             "is_2fa_enabled", 
             "date_joined",
-            "addresses"  # Include the nested field here
+            "addresses"
         )
     
     def get_addresses(self, instance):
-        # Sorts by is_default (True first), then by ID
         queryset = instance.addresses.all().order_by('-is_default', 'id')
         return AdminUserAddressSerializer(queryset, many=True).data
     
 class AdminReviewSerializer(serializers.ModelSerializer):
-    #user = serializers.StringRelatedField(read_only=True) # returns __self__
     user = serializers.CharField(source='user.id', read_only=True)
     book = serializers.CharField(source='book.title', read_only=True)
 

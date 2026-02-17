@@ -9,7 +9,6 @@ pytestmark = pytest.mark.django_db
 
 # catalog api tests
 def setup_catalog_data():
-    """Helper to set up minimal data for catalog endpoints."""
     category = Category.objects.create(name="Fiction")
     brand = Brand.objects.create(name="Penguin")
     author = Author.objects.create(name="Orwell", bio="Writer")

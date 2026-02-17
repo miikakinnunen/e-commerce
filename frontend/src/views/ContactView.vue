@@ -115,8 +115,6 @@ async function submit() {
 
   try {
     const res = await adminContactService.submitContactForm(form)
-    console.log("RES ", res)
-
     success.value = "Your message has been sent. We'll get back to you shortly.";
     form.name = "";
     form.email = "";

@@ -1,7 +1,7 @@
 <template>
   <div class="p-6 max-w-4xl mx-auto">
 
-    <h1 class="text-2xl font-bold mb-6">Order Management</h1>
+    <h1 class="text-2xl font-bold mb-6 text-gray-800">Order Management</h1>
 
     <button
       @click="goBack"
@@ -12,7 +12,7 @@
 
     <!-- SEARCH -->
     <div class="mb-6">
-      <label for="order-search" class="block font-semibold text-sm mb-1">
+      <label for="order-search" class="block font-semibold text-sm mb-1 text-gray-700">
         Search by Order ID
       </label>
       <input
@@ -32,7 +32,7 @@
 
       <!-- Order Header -->
       <div>
-        <h2 class="text-xl font-semibold mb-2">Order #{{ order.id }}</h2>
+        <h2 class="text-xl font-semibold mb-2 text-gray-800">Order #{{ order.id }}</h2>
         <p class="text-gray-600 text-sm">Created: {{ order.created_at ? new Date(order.created_at).toLocaleDateString() : 'N/A' }}</p>
       </div>
 
@@ -40,7 +40,7 @@
       <div class="grid md:grid-cols-2 gap-4">
         <!-- STATUS -->
         <div>
-          <label class="block font-semibold text-sm mb-1">Status</label>
+          <label class="block font-semibold text-sm mb-1 text-gray-700">Status</label>
           <select
             v-model="status"
             class="w-full p-2 border rounded border-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -58,7 +58,7 @@
 
         <!-- TRACKING -->
         <div>
-          <label class="block font-semibold text-sm mb-1">Tracking Number</label>
+          <label class="block font-semibold text-sm mb-1 text-gray-700">Tracking Number</label>
           <input
             v-model="tracking"
             class="w-full p-2 border rounded border-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -74,13 +74,13 @@
       Update Status & Tracking
     </button>
 
-    <p v-if="error" class="text-red-600 mb-4 font-extrabold">{{ error }}</p>
-    <p v-if="message" class="text-green-600 mb-4 font-extrabold">{{ message }}</p>
+    <p v-if="error" class="text-red-600 mb-4 font-semibold">{{ error }}</p>
+    <p v-if="message" class="text-green-600 mb-4 font-semibold">{{ message }}</p>
 
 
 
             <!-- SHIPPING ADDRESS -->
-      <div class="p-4 bg-gray-50 rounded border">
+      <div class="p-4 bg-gray-50 rounded border text-gray-700">
         <h3 class="font-bold mb-2">Shipping Info</h3>
         <div v-if="order.user" class="text-sm font-semibold">
             User ID: {{ order.user }}
@@ -96,7 +96,7 @@
       </div>
 
       <!-- SHIPPING OPTION -->
-      <div class="p-4 bg-gray-50 rounded border">
+      <div class="p-4 bg-gray-50 rounded border text-gray-700">
         <h3 class="font-bold mb-2">Shipping</h3>
         <p class="font-semibold">{{ order.shipping_option.name }}</p>
         <p class="text-sm font-semibold">{{ order.shipping_option.description }}</p>
@@ -108,12 +108,12 @@
 
       <!-- ORDERED ITEMS -->
       <div>
-    <h3 class="font-bold mb-2">Items</h3>
+    <h3 class="font-bold mb-2 text-gray-700">Items</h3>
 
     <div
       v-for="item in order.items"
       :key="item.id"
-      class="p-4 border rounded bg-gray-50 mb-2 flex items-center justify-between gap-4" 
+      class="p-4 border rounded bg-gray-50 mb-2 flex items-center justify-between gap-4 text-gray-700" 
     >
         <div class="flex-1">
             <span class="font-semibold">{{ item.book_title }}</span>
@@ -151,13 +151,13 @@
     @click="refundSelected()">Refund Selected</button>
     </div>
 
-    <p v-if="admin.refundError" class="text-red-600 mb-4 font-extrabold">{{ admin.refundError}}</p>
-    <p v-if="admin.refundMessage" class="text-green-600 mb-4 font-extrabold">{{ admin.refundMessage }}</p>
+    <p v-if="admin.refundError" class="text-red-600 mb-4 mt-2 font-semibold">{{ admin.refundError}}</p>
+    <p v-if="admin.refundMessage" class="text-green-600 mb-4 mt-2 font-semibold">{{ admin.refundMessage }}</p>
 
 </div>
 
             <!-- TOTAL -->
-      <div class="text-lg font-semibold">
+      <div class="text-lg font-semibold text-gray-800">
         Total: {{ order.total }}€
       </div>
       <div class="text-lg font-semibold text-red-400">
@@ -196,12 +196,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted, reactive } from "vue";
+import { ref, onMounted, reactive } from "vue";
 import { useAdminStore } from "../../stores/admin";
 import router from "../../router";
 import { storeToRefs } from "pinia";
-import { isTemplateExpression } from "typescript";
-import { adminOrderService } from "../../services/admin";
 
 const admin = useAdminStore();
 const { order, error, message } = storeToRefs(admin)
@@ -219,7 +217,6 @@ onMounted(() => {
 
 let timer: any;
 const refundQuantities = reactive<Record<number, number>>({});
-// SEARCH ORDER BY ID
 function onSearch() {
   if (!id.value || typeof id.value !== "number") return;
 
@@ -263,15 +260,6 @@ async function cancelOrder(id: number) {
 
 }
 
-async function refundItem(id: number, initialQuantity: number) {
-  refunding.value = true
-  if (initialQuantity < refundQuantities[id]) {
-    admin.displayError("Items to refund cannot exceed the current number of ordered items.")
-    return
-  }
-
-  admin.cancelItem(id, initialQuantity)
-}
 
 async function refundSelected() {
   if (admin.order?.items) {
@@ -297,7 +285,6 @@ async function refundSelected() {
             }
     }
     if (payload.length) {
-      console.log(total_qty, total_refund_qty)
       if (total_qty === total_refund_qty) {
         admin.displayRefundError("When customer has returned all items, 'Cancel Order' button should be used instead.")
         return

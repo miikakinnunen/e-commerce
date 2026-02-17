@@ -1,7 +1,7 @@
 <template>
   <section class="mb-16" :aria-label="title">
     <div class="flex items-center justify-between mb-6">
-      <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 tracking-tight">
+      <h2 class="text-2xl sm:text-3xl font-bold text-gray-700 tracking-tight">
         {{ title }}
       </h2>
 
@@ -28,7 +28,7 @@
           </div>
 
           <div class="p-4 flex-1 flex flex-col">
-            <h3 class="font-bold text-gray-800 text-lg line-clamp-1 mb-1 group-hover:text-indigo-600 transition-colors">
+            <h3 class="font-bold text-gray-700 text-lg line-clamp-1 mb-1 group-hover:text-indigo-600 transition-colors">
               {{ book.title }}
             </h3>
 

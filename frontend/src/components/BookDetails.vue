@@ -42,7 +42,7 @@
       <section class="flex flex-col gap-3">
         <!-- Title -->
         <header>
-          <h1 class="text-3xl font-semibold text-gray-900 leading-tight">
+          <h1 class="text-3xl font-semibold text-gray-800 leading-tight">
             {{ book.title }}
           </h1>
 
@@ -133,13 +133,12 @@
 
 <script setup lang="ts">
 import { useHead } from "@vueuse/head";
-import { computed, onMounted, watch } from "vue";
+import { computed, onMounted} from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useCatalogStore } from "../stores/catalog";
 import notAvailableImage from "../assets/not-available.png";
 import AddToCartButton from "./cart/AddToCartButton.vue";
 import { useCartStore } from "../stores/cart";
-import LoginBar from "./LoginBar.vue";
 import ReviewComponent from "./ReviewComponent.vue";
 import StarRatingComponent from "./StarRatingComponent.vue";
 import { ref } from "vue"; 
@@ -169,19 +168,6 @@ onMounted(async () => {
   }
 });
 
-//older implementation
-function starRatings(rating: number) {
-  if (typeof rating === 'number') {
-        const avg = (rating/5 * 100)
-        console.log("AVG RATING %: ", avg)
-        return `${avg}%`;
-    }
-    return '0%'; 
-}
-
-// const book = computed(() =>
-//   catalog.books.find((b) => b.id === Number(route.params.id))
-// );
 
 useHead(() => {
   if (!book.value) {

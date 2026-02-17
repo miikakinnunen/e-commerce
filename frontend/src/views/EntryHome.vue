@@ -42,7 +42,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { useCatalogStore } from "../stores/catalog";
-import { useRouter } from "vue-router";
+import { useCartStore } from "../stores/cart";
 import BookCarousel from "../components/BookCarousel.vue";
 import {
   loadFeaturedBooks,
@@ -52,17 +52,13 @@ const newArrivals = ref<any[]>([]);
 const bestSellers = ref<any[]>([]);
 const topRated = ref<any[]>([]);
 const catalogStore = useCatalogStore();
-const route = useRouter();
+const cartStore = useCartStore();
+
 
 onMounted(async () => {
-  // const [na, bs, tr] = await Promise.all([
-  //   getNewArrivals(),
-  //   getBestSellers(),
-  //   getTopRated(),
-  // ]);
   const res = await loadFeaturedBooks()
   const data = res.data
-  console.log("FEATURED RESPONSE: ", data)
+  await cartStore.loadCart();
 
   newArrivals.value = data.new_arrivals;
   bestSellers.value = data.best_sellers;

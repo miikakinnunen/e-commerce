@@ -83,7 +83,6 @@ export const useAuthStore = defineStore("auth", {
 
     async login(email: string, password: string): Promise<{ twoFARequired: boolean }> {
       const data: LoginResponse = await loginUser({ email, password });
-      console.log("data:", data)
 
       if (data.twofa_required && data.user_id) {
         this.twoFAUserId = data.user_id;
@@ -107,14 +106,11 @@ export const useAuthStore = defineStore("auth", {
 
     async loginWithGoogle(idToken: string): Promise<{ twoFARequired: boolean }> {
       const data: LoginResponse = await googleLoginUser(idToken);
-      console.log("AUTH DATA: ", data)
 
       if (data.twofa_required && data.user_id) {
         this.twoFAUserId = data.user_id;
         return { twoFARequired: true };
       }
-      
-
       this.accessToken = data.access ?? null;
       this.user = data.user ?? null;
       this.twoFAUserId = null;
@@ -172,21 +168,17 @@ export const useAuthStore = defineStore("auth", {
       this.twoFAUserId = null;
       return res
     } catch (err) {
-      console.warn("Logout failed or already logged out:", err);
     }
 
     
   },
 
-    // Call once on 401 from API interceptor
     async refreshAccessToken() {
       try {
         const data = await refreshServiceAccessToken();
         this.accessToken = data.access ?? null;
         this.user = data.user ?? null;
-        console.log("data:", data)
       } catch (err) {
-        console.log("loggingout")
         this.user = null;
         this.accessToken = null;
         this.twoFAUserId = null;

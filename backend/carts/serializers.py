@@ -7,7 +7,6 @@ logger = logging.getLogger(__name__)
 
 
 class BookSerializer(serializers.ModelSerializer):
-    """Lightweight nested serializer to show book info in cart responses."""
     images = serializers.SerializerMethodField()
     
     class Meta:
@@ -31,7 +30,6 @@ class BookSerializer(serializers.ModelSerializer):
 
 
 class CartItemSerializer(serializers.ModelSerializer):
-    """Represents a single line in the cart."""
     book = BookSerializer(read_only=True)  # nested
     book_id = serializers.PrimaryKeyRelatedField(
         queryset=Book.objects.all(), source="book", write_only=True
@@ -48,7 +46,6 @@ class CartItemSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         """
         Create or update CartItem if book already in cart.
-        We pull cart instance from serializer context.
         """
         cart = self.context["cart"]
         book = validated_data["book"]

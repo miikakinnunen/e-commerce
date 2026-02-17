@@ -25,21 +25,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
-
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-#SECRET_KEY = 'django-insecure-lqffdbw%az!06c4xj4$gv-zb6*(4ouyum#n15uif6l&a+*r9)*'
 SECRET_KEY = os.environ.get("SECRET_KEY")
-
-# SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
 ALLOWED_HOSTS = ["127.0.0.1", "localhost", "testserver"]
-
-
-# Application definition
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -65,7 +57,7 @@ INSTALLED_APPS = [
     "django_extensions",
 ]
 
-## added for goeapify debug
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -74,22 +66,17 @@ LOGGING = {
         'level': 'DEBUG',
     },
     'handlers': {
-        # Define a handler that sends logs to the console
         'console': {
             'class': 'logging.StreamHandler',
             'level': 'DEBUG'
         },
     },
     'loggers': {
-        # This is the crucial part:
-        # 1. 'django': For general Django events (like HTTP requests)
-        # 2. 'users.serializers': This is the name of the logger instance you created
         'users.serializers': {
             'handlers': ['console'],
-            'level': 'DEBUG',  # Log messages at INFO level and above (DEBUG, WARNING, ERROR)
+            'level': 'DEBUG',
             'propagate': True,
         },
-        # You can also use a simple catch-all root logger:
         '': {
             'handlers': ['console'],
             'level': 'DEBUG',
@@ -97,7 +84,7 @@ LOGGING = {
     },
 }
 
-# Manual addition, defines that we use this authentication class for all views
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
@@ -114,8 +101,8 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.UserRateThrottle",
     ],
     "DEFAULT_THROTTLE_RATES": {
-        "anon": "20/minute",     # unauthenticated users
-        "user": "100/minute",    # logged-in users
+        "anon": "20/minute",
+        "user": "100/minute",
     },
 }
 
@@ -155,17 +142,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-## sqlite3 settings
-## COMMENT THESE OUT IF YOU WANT TO USE POSTGRESQL
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
-#     }
-# }
-
 ## PostgreSQL settings
-## UNCOMMENT THESE IF YOU WANT TO USE POSTGRESQL
 DATABASES = {
   "default": {
     "ENGINE": "django.db.backends.postgresql",
@@ -243,17 +220,12 @@ FRONTEND_PASSWORD_RESET_URL = "http://localhost:5173/reset-confirm"
 
 # geoapicication key
 GEOAPIFY_API_KEY = os.environ.get("GEOAPIFY_API_KEY")
-
-# reCAPTCHA secret key (Google test key)
-# RECAPTCHA_SECRET_KEY = "6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe" accepts all
-#RECAPTCHA_SECRET_KEY = "6LfIRMsrAAAAAEnR1ocCIISn2-iwPlu7coUWJyWC"
 RECAPTCHA_SECRET_KEY = os.environ.get("RECAPTCHA_SECRET_KEY")
 
 #Google OAuth secrets:
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID")
 GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET")
 
-# later switch to redis
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
@@ -272,37 +244,20 @@ CELERY_RESULT_BACKEND = "rpc://"
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
-CELERY_TASK_ACKS_LATE = True  # ack tasks after successful execution
-CELERY_WORKER_PREFETCH_MULTIPLIER = 1  # more predictable task distribution
+CELERY_TASK_ACKS_LATE = True
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TIMEZONE = "UTC"
-# Optionally set result backend if you need results (Redis, DB, etc)
-# CELERY_RESULT_BACKEND = "redis://localhost:6379/0"
+
 
 CORS_ALLOWED_ORIGINS = [
-    # "http://localhost:3000",
-    # "http://127.0.0.1:3000",
      "http://localhost:5173",      
      "http://127.0.0.1:5173",      
-    # "http://localhost:8000",
-    # "http://127.0.0.1:8000",
      "https://localhost:5173",      
      "https://127.0.0.1:5173",
     
 ]
 
 CORS_ALLOW_CREDENTIALS = True
-
-# CORS_ALLOW_HEADERS = [
-#     'accept',
-#     'accept-encoding',
-#     'authorization',
-#     'content-type',
-#     'dnt',
-#     'origin',
-#     'user-agent',
-#     'x-csrftoken',
-#     'x-requested-with',
-# ]
 
 CSRF_TRUSTED_ORIGINS = [
     "https://localhost:5173",      
@@ -313,28 +268,30 @@ CSRF_TRUSTED_ORIGINS = [
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 
-# Disable throttling for load testing
-DISABLE_THROTTLING = True
+
 
 # Check if we are running tests
 TESTING = 'test' in sys.argv or 'pytest' in sys.modules
 
 # Only redirect to HTTPS if we are NOT in a test
-if TESTING or DISABLE_THROTTLING:
+if TESTING:
     SECURE_SSL_REDIRECT = False
-    # These can also cause 301s in tests if set to True
     SECURE_HSTS_SECONDS = 0
     SECURE_FRAME_DENY = False
     # Disable Throttling during tests
+    DISABLE_THROTTLING = True
     REST_FRAMEWORK = {
-        **REST_FRAMEWORK,  # Keep your other DRF settings
+        **REST_FRAMEWORK, 
         'DEFAULT_THROTTLE_CLASSES': [],
         'DEFAULT_THROTTLE_RATES': {},
     }
 else:
-    SECURE_SSL_REDIRECT = True # Your original production setting
+    SECURE_SSL_REDIRECT = True
+    DISABLE_THROTTLING = False
 
-# Protect against protocol downgrade
-SECURE_HSTS_SECONDS = 3600  # 1 hour (increase later)
+SECURE_HSTS_SECONDS = 3600
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
+
+# Disable throttling during testing
+#DISABLE_THROTTLING = True

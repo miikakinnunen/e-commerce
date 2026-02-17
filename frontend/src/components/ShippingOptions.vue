@@ -5,7 +5,7 @@
   >
     <h2
       id="shipping-options-title"
-      class="text-xl font-semibold"
+      class="text-xl font-semibold  text-gray-700"
     >
       Shipping options
     </h2>

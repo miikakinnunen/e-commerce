@@ -256,8 +256,9 @@ def test_category_create_success(admin_client):
         format="json"
     )
 
+    res_data = res.json()
     assert res.status_code == 201
-    assert res.json()["name"] == "Fiction"
+    assert any(category["name"] == "Fiction" for category in res_data)
 
 
 @pytest.mark.django_db
@@ -310,13 +311,13 @@ def test_admin_review_list_only_unapproved(admin_client, book, django_user_model
         user=user,
         text_review="Pending review",
         rating=4,
-        approved=False
+        approved=None
     )
 
     Review.objects.create(
         book=book,
         user=django_user_model.objects.create_user(
-            email="other@example.com",
+            email="other1@example.com",
             password="pass1234"
         ),
         text_review="Approved review",
@@ -324,11 +325,22 @@ def test_admin_review_list_only_unapproved(admin_client, book, django_user_model
         approved=True
     )
 
+    Review.objects.create(
+        book=book,
+        user=django_user_model.objects.create_user(
+            email="other2@example.com",
+            password="pass1234"
+        ),
+        text_review="Denied review",
+        rating=5,
+        approved=False
+    )
+
     res = admin_client.get("/api/admin/reviews/")
 
     assert res.status_code == 200
     assert len(res.json()) == 1
-    assert res.json()[0]["approved"] is False
+    assert res.json()[0]["approved"] is None
 
 @pytest.mark.django_db
 def test_admin_can_approve_review(admin_client, review):

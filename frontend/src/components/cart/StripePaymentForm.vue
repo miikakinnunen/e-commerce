@@ -32,11 +32,9 @@ const props = defineProps<{
 
 const emit = defineEmits(["paymentSuccess", "paymentError"]);
 
-// 1. Declare a reactive reference to hold the resolved Stripe object
 const stripeRef = ref<Stripe | null>(null);
-let elements: StripeElements | null = null; // Also store elements safely
+let elements: StripeElements | null = null; 
 
-// NOTE: We assume VITE_STRIPE_PUBLIC_KEY is correctly defined in your environment
 const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
 
 const loading = ref(false);
@@ -45,16 +43,13 @@ const error = ref("");
 onMounted(async () => {
   const stripe = await stripePromise;
   
-  // 2. Assign the resolved Stripe object to the reactive reference
   if (stripe) {
     stripeRef.value = stripe;
     
-    // Initialize elements using the resolved stripe object
     elements = stripe.elements({ clientSecret: props.clientSecret });
     const paymentElement = elements.create("payment");
     paymentElement.mount("#payment-element");
   } else {
-    // Handle case where loadStripe failed (e.g., bad public key)
     error.value = "Failed to load Stripe library. Check API key.";
     loading.value = false;
   }
@@ -64,19 +59,15 @@ async function confirmPayment() {
   loading.value = true;
   error.value = "";
 
-  // 3. Use the stored reactive reference and perform a null check
   if (!stripeRef.value || !elements) {
     error.value = "Stripe elements not initialized.";
     loading.value = false;
     return;
   }
 
-  // Use the safely accessed stripe object (stripeRef.value)
   const { error: stripeError } = await stripeRef.value.confirmPayment({
     elements,
     confirmParams: {
-      // NOTE: This URL is where the user returns AFTER a bank redirect (like iDEAL).
-      // Stripe then sends the *final* result to your webhook in the background.
       return_url: window.location.origin + "/order-confirmation", 
     },
     redirect: "if_required",
@@ -88,8 +79,6 @@ async function confirmPayment() {
     error.value = stripeError.message || "Payment failed.";
     emit("paymentError", error.value);
   } else {
-    // If stripeError is null, the payment was either successful immediately 
-    // or requires no further action (the user returns to /order-confirmation).
     emit("paymentSuccess"); 
   }
 }

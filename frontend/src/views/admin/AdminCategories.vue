@@ -36,7 +36,7 @@
     >
       <h2
         id="add-category-title"
-        class="text-lg font-semibold mb-3"
+        class="text-lg font-semibold mb-3 text-gray-700"
       >
         Add new category
       </h2>
@@ -80,7 +80,7 @@
 
     <!-- Category list -->
     <section v-else>
-      <h2 class="text-lg font-semibold mb-4">
+      <h2 class="text-lg font-semibold mb-4 text-gray-700">
         Existing categories
       </h2>
 
@@ -133,7 +133,6 @@ const store = useAdminStore();
 const newName = ref("");
 const newDescription = ref("");
 
-// IMPORTANT: do not edit store objects directly
 const editableCategories = ref<
   { id: number; name: string; description: string | null }[]
 >([]);
@@ -144,7 +143,6 @@ onMounted(async () => {
   await store.fetchCategories();
 });
 
-// Sync local editable copy when store updates
 watch(
   () => store.categories,
   (cats) => {

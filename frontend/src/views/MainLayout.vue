@@ -54,8 +54,6 @@
 <script setup lang="ts">
 import { useRouter } from "vue-router";
 import SearchBar from "../components/SearchBar.vue";
-//import CartPreview from "../components/CartPreview.vue";
-//import UserMenu from "@/components/UserMenu.vue";
 import LoginBar from "../components/LoginBar.vue";
 import banner from "../assets/header2.png";
 import SiteFooter from "../components/SiteFooter.vue";

@@ -15,9 +15,8 @@ def geo_feature(city="Kuopio", postcode="70600", country="Finland", confidence=0
                     "postcode": postcode,
                     "country": country,
                     "result_type": result_type,
-                    "street": "Kotkankallionkatu",     # Street name
-                    "housenumber": "6",               # House number
-                    # Structure used in example code:
+                    "street": "Kotkankallionkatu", 
+                    "housenumber": "6",         
                     "rank": {"confidence": confidence},
                     "formatted": f"{city}, {postcode}, {country}",
                 }
@@ -25,7 +24,6 @@ def geo_feature(city="Kuopio", postcode="70600", country="Finland", confidence=0
         ]
     }
 
-# Convenience payload builder
 def base_payload(**overrides):
     payload = {
         "address_line1": "Kotkankallionkatu 6",

@@ -98,7 +98,7 @@
               :aria-controls="`order-details-${order.id}`"
             >
               <div>
-                <p class="text-lg font-bold text-gray-900">
+                <p class="text-lg font-bold text-gray-700">
                   Order #{{ order.id }}
                 </p>
                 <p class="text-sm text-gray-500">
@@ -200,22 +200,17 @@
 
 <script setup lang="ts">
 import { useOrderStore } from "../stores/order";
-import { onMounted, ref, computed, reactive } from "vue"; // <-- Import 'reactive'
+import { onMounted, ref, computed, reactive } from "vue";
 import { VueDatePicker } from "@vuepic/vue-datepicker";
 import "@vuepic/vue-datepicker/dist/main.css";
 import router from "../router"
 
-// --- Existing Logic ---
 const orderStore = useOrderStore();
 const selectedStatus = ref("");
 const dateFrom = ref<Date | null>(getDate30DaysAgo());
 const dateTo = ref<Date | null>(new Date());
 const cancelResponses = reactive<{ [key: number]: string}>({})
-
-
-// The computed property for orders remains the same
 const pastOrders = computed(() => {
-    // NOTE: Keep your null/undefined filter here for stability!
     if (Array.isArray(orderStore.pastOrders)) {
         return orderStore.pastOrders.filter(order => order);
     }
@@ -224,7 +219,7 @@ const pastOrders = computed(() => {
 
 onMounted(() => {
   if (!orderStore.pastOrders) {
-    applyFilters(); // Apply default 30-day filter on mount
+    applyFilters();
   }
 });
 
@@ -256,7 +251,6 @@ async function cancelOrder(id: number) {
 }
 
 function applyFilters() {
-  // ... (date formatting logic remains the same)
   const formattedDateFrom = dateFrom.value ? new Date(dateFrom.value).toISOString().split("T")[0] : undefined;
   const formattedDateTo = dateTo.value ? new Date(dateTo.value).toISOString().split("T")[0] : undefined;
 
@@ -267,20 +261,15 @@ function applyFilters() {
   });
 }
 
-// --- New Logic for Expandable Details ---
-
-// Reactive object to track which order IDs are expanded (e.g., { 123: true, 456: false })
 const expandedOrders = reactive<{ [key: number]: boolean }>({});
 
 
 
 function toggleDetails(orderId: number) {
-  // Toggle the boolean value for the given orderId
   expandedOrders[orderId] = !expandedOrders[orderId];
 }
 
 function getStatusClasses(status: string) {
-  // Utility function to color the status chip dynamically
   const base = "px-3 py-1 text-xs font-semibold rounded-full";
   switch (status.toLowerCase()) {
     case 'paid':
@@ -313,7 +302,7 @@ function getStatusClasses(status: string) {
 .expand-enter-to,
 .expand-leave-from {
   opacity: 1;
-  max-height: 500px; /* Use a value large enough to contain the content */
+  max-height: 500px;
   transform: translateY(0);
 }
 </style>

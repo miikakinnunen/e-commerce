@@ -45,7 +45,7 @@
 
       <div class="divider flex justify-center m-6 font-semibold text-gray-400" aria-hidden="true">OR</div>
 
-      <section class="flex justify-center mb-6">
+      <section v-if="hasGoogleConfig" class="flex justify-center mb-6">
         <GoogleLogin :callback="handleGoogleLogin" />
       </section>
     </section>
@@ -58,7 +58,7 @@
         <label for="otp-input" class="sr-only">Two-Factor Authentication Code</label>
         <input id="otp-input" v-model="otp" placeholder="123456" 
           class="border rounded p-3 w-full text-center text-xl tracking-widest focus:ring-2 focus:ring-blue-500 outline-none"
-          type="text" inputmode="numeric" maxlength="6" pattern="\d{6}" required />
+          type="text" inputmode="numeric" maxlength="6" pattern="\d{6}" required @keydown.enter="handle2FA"/>
 
         <button @click="handle2FA" class="mt-4 w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition">
           Verify Code
@@ -91,6 +91,7 @@ import { GoogleLogin } from "vue3-google-login";
 import { useRouter } from "vue-router";
 import { useCartStore } from "../stores/cart";
 
+const hasGoogleConfig = !!import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
 const auth = useAuthStore();
 const cart = useCartStore();
@@ -101,13 +102,11 @@ const password = ref("");
 
 const error = ref("");
 const success = ref("");
-// 2FA
 const otp = ref("");
-const twofamessage = ref("");
-const qrCode = ref("");
 
 
-// On page load, initialize auth (refresh token if cookie exists)
+
+
 onMounted(async () => {
   await auth.initializeAuth();
   auth.twoFAUserId = null;
@@ -138,7 +137,6 @@ function validate() {
   return !errors.email && !errors.password;
 }
 
-// Login action
 const handleLogin = async () => {
   if (!validate()) return;
   error.value = "";
@@ -150,7 +148,6 @@ const handleLogin = async () => {
       success.value = "2FA is required. Please check your authenticator app.";
     } else {
       success.value = `Login successful! Welcome ${auth.user?.email}`;
-      // Clear form
       email.value = "";
       password.value = "";
 
@@ -165,6 +162,10 @@ const handleLogin = async () => {
 async function handleGoogleLogin(response: any) {
   error.value = "";
   success.value = "";
+  if (!hasGoogleConfig) {
+    error.value = "Google Login is currently unavailable.";
+    return;
+  }
   try {
     const idToken = response.credential;
     const result = await auth.loginWithGoogle(idToken);
@@ -172,7 +173,6 @@ async function handleGoogleLogin(response: any) {
       success.value = "2FA is required. Please check your authenticator app.";
     } else {
       success.value = `Login successful! Welcome ${auth.user?.email}`;
-      // Clear form
       email.value = "";
       password.value = "";
       cart.cartloaded = false
@@ -183,32 +183,6 @@ async function handleGoogleLogin(response: any) {
   }
 }
 
-// Enable 2FA
-const handleShow2FA = async () => {
-  //error.value = "";
-  //success.value = "";
-  try {
-    const response = await auth.enable2FA();
-    qrCode.value = response.qr_code;
-    twofamessage.value = response.message;
-  } catch (err: any) {
-    error.value = err.response?.data?.detail || err.response?.data?.error || err.message || "2FA request error";
-  }
-}
-
-// Disable 2FA
-const handleDisable2FA = async () => {
-  error.value = "";
-  success.value = "";
-  try {
-    const response = await auth.disable2FA();
-    
-    twofamessage.value = response.message;
-    qrCode.value = "";
-  } catch (err: any) {
-    error.value = err.response?.data?.detail || err.response?.data?.error || err.message || "2FA disable error";
-  }
-}
 
 // 2FA verification
 const handle2FA = async () => {
@@ -221,7 +195,6 @@ const handle2FA = async () => {
 
     router.push("/");
   } catch (err: any) {
-    console.log(err)
     error.value = err.response?.data?.error || err.error || err.message || "Invalid OTP";
   }
 };

@@ -1,8 +1,6 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
-
-## `PasswordResetConfirmSerializer` imports (explained at 0.43)
 from django.contrib.auth.tokens import default_token_generator
 from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode
@@ -19,76 +17,17 @@ GEOAPIFY_API_KEY = getattr(settings, "GEOAPIFY_API_KEY", None)
 import logging
 logger = logging.getLogger(__name__)
 
-
-
-"""
-Imports:
-
-1. from rest_framework import serializers
-    * This imports DRFs serializer tools.
-    * We will use ModelSerializer to automatically map our User model to JSON fields.
-    * Example: serializers.CharField() defines a text field, serializers.EmailField() defines an email.
-
-2. from django.contrib.auth import get_user_model
-    * Since we are using a custom User model (instead of Djangos default one), get_user_model() is the safe way to always grab the correct model.
-    * That way our code wont break if we customize further.
-
-from django.contrib.auth.password_validation import validate_password
-    * Django has built-in password validation (minimum length, not too common, etc).
-    * Instead of writing our own rules, we reuse Djangos validators here.
-"""
-#Stores our User model (your users.User) in a variable for easier reference.
 User = get_user_model()
 
-
-"""
-    * We define a serializer called RegisterSerializer.
-    * It extends ModelSerializer which automatically knows how to map our model fields.
-    *This serializer will be used when a new user registers.
-
-    Raw Input Data (data dict)
-        ↓
-    serializer = RegisterSerializer(data=data)
-            ↓
-    .is_valid() → built-in validation
-            ↓
-    .validate(attrs) → custom checks
-            ↓
-    validated_data (clean + safe)
-            ↓
-    .create(validated_data) → save to DB
-            ↓
-    New User object
-"""
 class RegisterSerializer(serializers.ModelSerializer):
-    # Defining "templates" for data fields what the incoming data SHOULD match
-    # w/o=True means the fields are accepted as INPUT but should not be included in the
-    # serialized output when data is returned to the client, so pw can go in, but not out.
     password = serializers.CharField(write_only=True, required=True, validators=[validate_password])
     password2 = serializers.CharField(write_only=True, required=True)
-    
 
-
-    """
-        * The Meta class tells DRF:
-        * Which model (User) we are serializing.
-        * Which fields from that model we will expose in the API.
-        * Here, plus our extra password2 (not part of the model, but part of validation).
-    """
     class Meta:
         model = User
         fields = ('email', 'first_name', 'last_name', 'password', 'password2')
 
-    def validate(self, attrs):
-        ###############
-        # recaptcha_token = attrs.get("recaptcha")
-        # if not recaptcha_token:
-        #     raise serializers.ValidationError({"recaptcha": "reCAPTCHA token is required."})
-
-        # if not verify_recaptcha(recaptcha_token):
-        #     raise serializers.ValidationError({"recaptcha": "Invalid reCAPTCHA."})
-        ###############
-        
+    def validate(self, attrs):      
         if attrs['password'] != attrs['password2']:
             raise serializers.ValidationError({"password": "Passwords do not match."})
         return attrs
@@ -98,17 +37,15 @@ class RegisterSerializer(serializers.ModelSerializer):
         user = User.objects.create_user(
             email=validated_data['email'],
             password=validated_data['password'],
-            first_name=validated_data.get("first_name", ""),  # safe .get()
-            last_name=validated_data.get("last_name", ""),    # safe .get()
+            first_name=validated_data.get("first_name", ""), 
+            last_name=validated_data.get("last_name", ""),   
         )
         return user
 
-######
 
 class PasswordResetRequestSerializer(serializers.Serializer):
     email = serializers.EmailField()
 
-#####
 
 class ChangePasswordSerializer(serializers.Serializer):
     old_password = serializers.CharField(write_only=True, required=True)
@@ -123,8 +60,6 @@ class ChangePasswordSerializer(serializers.Serializer):
 
     def validate_new_password(self, value):
         user = self.context["request"].user
-
-        # Django's built-in password validation
         validate_password(value, user)
 
         return value
@@ -151,22 +86,17 @@ class ChangePasswordSerializer(serializers.Serializer):
         return user
 
 class PasswordResetConfirmSerializer(serializers.Serializer):
-    # Defining "templates" for data fields what the incoming data SHOULD match
-    # w/o=True means the fields are accepted as INPUT but should not be included in the
-    # serialized output when data is returned to the client, so pw can go in, but not out.
     uid = serializers.CharField()
     token = serializers.CharField()
     new_password = serializers.CharField(write_only=True)
     confirm_password = serializers.CharField(write_only=True)
 
-    # Here we check the incoming data against those templates
     def validate(self, attrs):
         uid = attrs.get("uid")
         token = attrs.get("token")
         new_password = attrs.get("new_password")
         confirm_password = attrs.get("confirm_password")
 
-        # Check matching passwords
         if new_password != confirm_password:
             raise serializers.ValidationError("Passwords do not match")
 

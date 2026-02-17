@@ -1,20 +1,14 @@
 from rest_framework import generics, permissions, status
 from .models import Order, ShippingOption
 from .serializers import OrderSerializer, ShippingOptionSerializer
-
 from django.utils.dateparse import parse_date
 from django.db.models import Q
-
 from django.utils import timezone
 from datetime import timedelta
-
 from rest_framework.response import Response
 from rest_framework.views import APIView
-
 import logging
-
 from .utils import send_order_cancellation_email
-
 import stripe
 from django.conf import settings
 from payments.models import Payment
@@ -50,7 +44,6 @@ class PendingOrderView(APIView):
     def get(self, request):
         user = request.user if request.user.is_authenticated else None
         guest_uuid = request.COOKIES.get("guest_uuid")
-        #logger.info("PENDING ORDER guest id: ", guest_uuid)
 
         if user:
             order = Order.objects.filter(user=user, status="pending").order_by('-created_at').first()
@@ -88,33 +81,23 @@ class OrderListCreateView(generics.ListCreateAPIView):
         to_date_str = self.request.query_params.get("to")
 
         if from_date_str:
-            # 1. Parse the 'from' string into a naive date object
             parsed_date = parse_date(from_date_str)
             
-            # 2. Combine the date with a time (00:00:00) and make it timezone aware
-            # This sets the filter to the very beginning of the "from" day.
             from_datetime_aware = timezone.make_aware(
                 timezone.datetime.combine(parsed_date, timezone.datetime.min.time())
             )
             queryset = queryset.filter(created_at__gte=from_datetime_aware)
 
         if to_date_str:
-            # 1. Parse the 'to' string into a naive date object
             parsed_date = parse_date(to_date_str)
 
-            # 2. Convert to aware datetime set to the END of the "to" day
-            # We combine with max time (23:59:59.999...) and make it aware.
-            # A cleaner way is to combine with min time and add one day (less error-prone).
             to_datetime_aware = timezone.make_aware(
                 timezone.datetime.combine(parsed_date, timezone.datetime.min.time())
             ) + timedelta(days=1)
             
-            # Use __lt (less than) the start of the next day, which includes all of the 'to' day.
             queryset = queryset.filter(created_at__lt=to_datetime_aware)
 
         return queryset.order_by("-created_at")
-
-    # ...
 
 
     def perform_create(self, serializer):
@@ -198,7 +181,6 @@ class OrderCancelView(APIView):
                         item.book.sold_count -= item.quantity
                         item.book.save(update_fields=["stock_quantity", "sold_count"])
 
-                    #COMMENTED DURING DEV
                     send_order_cancellation_email(order)
 
                     return Response(
@@ -224,7 +206,6 @@ class OrderCancelView(APIView):
                 item.book.sold_count -= item.quantity
                 item.book.save(update_fields=["stock_quantity", "sold_count"])
 
-            #COMMENTED DURING DEV
             send_order_cancellation_email(order)
 
             return Response({"detail": "Order cancelled successfully."}, status=status.HTTP_200_OK)

@@ -24,13 +24,6 @@ def sample_book(db):
     )
 
 
-# @pytest.mark.django_db
-# def test_get_cart_creates_guest_cart(api_client):
-#     res = api_client.get("/api/cart/")
-#     assert res.status_code == 200
-#     assert "guest_uuid" in res.cookies
-#     assert "items" in res.json()
-
 
 @pytest.mark.django_db
 def test_add_item_to_cart(api_client, sample_book):
@@ -61,18 +54,9 @@ def test_update_and_remove_cart_item(api_client, sample_book):
     assert res.json()["items"][0]["quantity"] == 3
 
 
-    # Remove item
+
     res = api_client.delete(f"/api/cart/item/{item_id}/")
     assert res.status_code == 200
-
-    # Assert 2: Item Count
-    # Assert the cart's overall item count is now 0.
-    assert res.json()["item_count"] == 0
-    
-    # Assert 3: Items List is Empty
-    # Assert the nested 'items' list is empty.
+    assert res.json()["item_count"] == 0   
     assert len(res.json()["items"]) == 0
-    
-    # Assert 4: Total Price
-    # Assert the total price of the cart is now 0.00.
     assert res.json()["total"] == "0.00"

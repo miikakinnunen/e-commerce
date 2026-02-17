@@ -7,17 +7,16 @@ export const options = {
   insecureSkipTLSVerify: true,
 
   stages: [
-    { duration: "1m", target: 10 },  // warm-up
-    { duration: "2m", target: 30 },  // normal load
-    { duration: "2m", target: 50 },  // REQUIRED load
-    { duration: "2m", target: 50 },  // sustain peak
-    { duration: "2m", target: 75 },  // push beyond
-    { duration: "2m", target: 100 }, // find breaking point
-    { duration: "1m", target: 0 },   // cool down
+    { duration: "1m", target: 10 }, 
+    { duration: "2m", target: 30 }, 
+    { duration: "2m", target: 50 },
+    { duration: "2m", target: 50 }, 
+    { duration: "2m", target: 75 },
+    { duration: "2m", target: 100 }, 
+    { duration: "1m", target: 0 },   
   ],
 
   thresholds: {
-    // Task requirements
     http_req_duration: [
       "p(90)<2000",  // 90% < 2s
       "p(99)<5000",  // breaking point definition

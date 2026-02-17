@@ -1,15 +1,15 @@
 import http from "k6/http";
 import { check } from "k6";
 
-const BASE_URL = "https://localhost:8000/api"; // Use http if local to avoid TLS overhead during stress
+const BASE_URL = "https://localhost:8000/api"; 
 
 export const options = {
   insecureSkipTLSVerify: true,
 
   stages: [
-    { duration: "30s", target: 50 },  // Quick ramp to your required load
-    { duration: "2m", target: 300 }, // Aggressive push to find the breaking point
-    { duration: "30s", target: 0 },   // Fast cool down
+    { duration: "30s", target: 50 }, 
+    { duration: "2m", target: 300 }, 
+    { duration: "30s", target: 0 }, 
   ],
 
   thresholds: {

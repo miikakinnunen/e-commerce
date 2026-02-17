@@ -36,7 +36,6 @@ const routes = [
       { path: "/reset-request", name: "RequestReset", component: RequestReset },
       { path: "/reset-confirm", name: "ResetConfirm", component: ResetPassword },
       { path: "/book/:id", name: "BookDetails", component: BookDetails },
-      // router/index.ts
       { path: "/cart", name: "cart", component: Cart },
       { path: "/checkout", name: "checkout", component: CheckoutPage },
       { path: "/order-confirmation", name: "OrderConfirmation", component: OrderConfirmationPage },
@@ -54,7 +53,6 @@ const routes = [
       { path: "/contact", component: ContactView },
       { path: "/about", component: AboutView },
       { path: "/:pathMatch(.*)*", component: NotFoundView },
-      //{ path: "/", name: "EntryHome", component: EntryHome}
     ]
   }
 

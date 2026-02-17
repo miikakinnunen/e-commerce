@@ -50,14 +50,6 @@ export interface AdminBookPayload {
 }
 
 export interface OrderedItem {
-  // book: {
-  //   id: number;
-  //   title: string;
-  //   price: string;
-  //   image_url: string;
-  //   authors: string;
-
-  // };
   id: number // orderitem id
   book: number; //book id
   book_title: string;
@@ -178,7 +170,7 @@ export const adminCategoryService = {
     return res.data;
   },
 
-  async create(payload: AdminCategoryPayload): Promise<AdminCategory> {
+  async create(payload: AdminCategoryPayload): Promise<AdminCategory[]> {
     const res = await api.post("/admin/categories/", payload);
     return res.data;
   },
@@ -203,17 +195,6 @@ export const adminBookService = {
     const res = await api.get(`/admin/books/${id}/`);
     return res.data;
   },
-
-  // async create(payload: AdminBookPayload): Promise<AdminBook> {
-  //   const res = await api.post("/admin/books/", payload);
-  //   return res.data;
-  // },
-
-  // async update(id: number, payload: AdminBookPayload): Promise<AdminBook> {
-  //   const res = await api.put(`/admin/books/${id}/`, payload);
-  //   return res.data;
-  // },
-
 
   async create(payload: FormData) {
     const res = await api.post("/admin/books/", payload, {
@@ -291,6 +272,14 @@ export const adminReviewService = {
   async approveReview(review_id: number) {
     const payload = {
       approved: true
+    }
+    const res = await api.put(`/admin/reviews/${review_id}/`, payload);
+    return res.data
+  },
+
+  async disapproveReview(review_id: number) {
+    const payload = {
+      approved: false
     }
     const res = await api.put(`/admin/reviews/${review_id}/`, payload);
     return res.data

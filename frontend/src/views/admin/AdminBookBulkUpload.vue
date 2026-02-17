@@ -119,7 +119,6 @@ async function uploadJson() {
   try {
     const payload = JSON.parse(jsonInput.value)
     if (!Array.isArray(payload) || payload.length === 0) {
-      console.log("asdfa")
       throw new Error("JSON must be a non-empty array of books");
     }
 

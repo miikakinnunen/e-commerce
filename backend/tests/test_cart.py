@@ -18,17 +18,8 @@ def sample_book(db):
     )
 
 
-# @pytest.mark.django_db
-# def test_get_cart_creates_guest_cart(api_client):
-#     res = api_client.get("/api/cart/")
-#     assert res.status_code == 200
-#     assert "guest_uuid" in res.cookies
-#     assert "items" in res.json()
-
-
 @pytest.mark.django_db
 def test_add_item_to_cart(api_client, sample_book):
-    # Create a cart implicitly by adding
     data = {"book_id": sample_book.id, "quantity": 2}
     res = api_client.post("/api/cart/add/", data, format="json")
 

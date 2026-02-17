@@ -11,7 +11,7 @@
         <span>Shipping:</span>
         <span>{{ shippingPriceDisplay }}€</span> 
       </p>
-      <p class="flex justify-between text-lg font-medium mb-2">
+      <p class="flex justify-between text-lg font-semibold mb-2">
         <span>Total:</span>
         <span>{{ calculateTotal }}€</span> 
       </p>

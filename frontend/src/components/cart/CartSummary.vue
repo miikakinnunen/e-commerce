@@ -31,7 +31,7 @@
 
 
 <script setup lang="ts">
-import { useRouter } from 'vue-router'; // 1. Import useRouter
+import { useRouter } from 'vue-router';
 import { useCartStore } from "../../stores/cart";
 
 const router = useRouter();

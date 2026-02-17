@@ -2,8 +2,6 @@
 import { defineStore } from "pinia";
 import { cancelOrder, createOrder, checkPendingOrder, getShippingOptions, getOrders, type OrderData } from "../services/order";
 import type { PastOrder } from "../services/order";
-// import { server } from "typescript";
-// import type { Book } from "./catalog.ts"
 
 export const useOrderStore = defineStore("order", {
   state: () => ({
@@ -15,7 +13,7 @@ export const useOrderStore = defineStore("order", {
 
     shippingOptions: [] as any[],
     shippingOptionsLoading: false,
-    selectedShippingOption: null as any | null, // full option object, not just id
+    selectedShippingOption: null as any | null, 
     stripe_secret: null as string | null,
   }),
 
@@ -46,7 +44,6 @@ export const useOrderStore = defineStore("order", {
     async clearOrder(timeout?: boolean) {
       if (timeout) {
         const order_id = this.order.id
-        console.log("INITIATING TIMEOUT CLEAR")
 
         setTimeout(() => {
           if (this.order?.id === order_id) {
@@ -56,9 +53,6 @@ export const useOrderStore = defineStore("order", {
       } else {
         this.order = null as any
       }
-      //this.order = null as any,
-      // this.loading = false,
-      // this.error = null as string | null,
       this.selectedShippingOption = null as any | null,
       this.stripe_secret = null as string | null
     },
@@ -83,12 +77,9 @@ export const useOrderStore = defineStore("order", {
       this.loading = true;
       this.error = null;
       try {
-        // only send the ID, not the full object or price
         const payload = { ...data, shipping_option_id: this.selectedShippingOption?.id };
-        console.log("PAYLOAD", payload)
         const response = await createOrder(payload);
         this.order = response;
-        console.log("THIS ORDER RESPONSE: ", this.order)
         return response;
       } catch (err: any) {
         this.error = "Failed to place order.";
@@ -101,7 +92,6 @@ export const useOrderStore = defineStore("order", {
     async cancelOrder(id: number) {
       try {
         const resp = cancelOrder(id);
-        console.log("ORDER CANCELED: ", resp)
         this.clearOrder();
         return resp
       } catch {
@@ -115,7 +105,6 @@ export const useOrderStore = defineStore("order", {
       this.loading = true;
       try {
         this.order = await checkPendingOrder();
-        console.log("RECEIVED EXISTING ORDER: ", this.order)
         this.message = "Existing Order Pending for Payment"
       } catch (err: any) {
         console.log("No existing order exists: ", err)
@@ -129,7 +118,6 @@ export const useOrderStore = defineStore("order", {
       this.error = null;
       try {
         this.pastOrders = await getOrders(filters);
-        console.log("RECEIVED PAST ORDERS: ", this.pastOrders)
       } catch {
         this.error = "Failed to fetch orders.";
       } finally {

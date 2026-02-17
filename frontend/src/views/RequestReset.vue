@@ -4,7 +4,7 @@
     <div class="w-full max-w-md bg-white shadow-lg rounded-xl p-8">
 
       <!-- SEO H1 -->
-      <h1 class="text-3xl font-bold text-center mb-6">
+      <h1 class="text-3xl font-bold text-center mb-6 text-gray-800">
         Reset Your Password
       </h1>
 

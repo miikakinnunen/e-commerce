@@ -1,6 +1,6 @@
 <template>
   <section class="mt-12" aria-labelledby="reviews-heading">
-    <h2 id="reviews-heading" class="text-2xl font-semibold mb-6">
+    <h2 id="reviews-heading" class="text-2xl font-semibold mb-6 text-gray-700">
       Reviews
     </h2>
 
@@ -40,7 +40,7 @@
 
         <!-- Author & date -->
         <p class="text-xs text-gray-500 mt-3">
-          — {{ review.user }},
+          - {{ review.user }},
           <time :datetime="review.created_at">
             {{ new Date(review.created_at).toLocaleDateString() }}
           </time>
@@ -120,9 +120,9 @@
 
 
 <script setup lang="ts">
-import { reactive, onMounted, computed } from "vue";
+import { reactive, onMounted } from "vue";
 import { useCatalogStore } from "../stores/catalog";
-import { submitReview } from "../services/catalog";
+
 
 const props = defineProps<{
   bookId: number;

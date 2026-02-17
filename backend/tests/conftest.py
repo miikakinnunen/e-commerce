@@ -8,9 +8,15 @@ from users.models import User, UserAddress
 from django.contrib.auth import get_user_model
 
 # tests/conftest.py
+
+@pytest.fixture(autouse=True)
+def use_dummy_celery_broker(settings):
+    settings.CELERY_TASK_ALWAYS_EAGER = True
+    settings.CELERY_TASK_EAGER_PROPAGATES = True
+
 @pytest.fixture
 def api_client():
-    print("\n--- FIXTURE USED ---") # You should see this in 'pytest -s' output
+    print("\n--- FIXTURE USED ---") 
     return APIClient(secure=True)
 
 @pytest.fixture

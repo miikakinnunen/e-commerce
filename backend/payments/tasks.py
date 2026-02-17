@@ -57,13 +57,11 @@ def handle_payment_webhook(self, stripe_pi_id: str, event_type: str, payload: Di
             logger.warning("No Payment record found for PI=%s, ignoring.", stripe_pi_id)
             return {"status": "ignored", "reason": "no payment record"}
 
-        # Ensure we have order reference
         order = payment.order
 
-        # Determine new status (prefer payload.status if present)
         new_status = None
         if isinstance(payload, dict):
-            new_status = payload.get("status")  # PaymentIntent has status field
+            new_status = payload.get("status")
         if not new_status:
             # derive from event_type fallback
             new_status = {
@@ -82,11 +80,10 @@ def handle_payment_webhook(self, stripe_pi_id: str, event_type: str, payload: Di
             payment.save(update_fields=["raw_response", "updated_at"])
             return {"status": "ok", "reason": "already_processed"}
 
-        # Save updated raw_response and status atomically and then update order status
+        # Saves updated raw_response and status atomically and then update order status
         with transaction.atomic():
             payment.set_raw_response = payload
             payment.status = new_status
-            # try to record payment method from charges if present
             charges = payload.get("charges", {}).get("data", []) if isinstance(payload, dict) else []
             if charges:
                 pm_details = charges[0].get("payment_method_details", {})
@@ -99,23 +96,18 @@ def handle_payment_webhook(self, stripe_pi_id: str, event_type: str, payload: Di
             if event_type in ("payment_intent.succeeded", "charge.succeeded"):
                 order.status = "paid"
                 order.save(update_fields=["status"])
-                #logger.info("SETTING STATUS %s", event_type)
-                # enqueue email send
                 send_payment_email.delay(order.id, True)
             elif event_type in ("payment_intent.payment_failed", "charge.failed"):
                 order.status = "failed"
                 order.save(update_fields=["status"])
-                #logger.info("SETTING STATUS %s", event_type)
                 send_payment_email.delay(order.id, False)
             elif event_type == "payment_intent.canceled":
                 order.status = "cancelled"
                 order.save(update_fields=["status"])
-                #logger.info("SETTING STATUS %s", event_type)
                 restock_items(order)
             elif event_type == "payment_intent.requires_action":
                 order.status = "pending"
                 order.save(update_fields=["status"])
-                #logger.info("SETTING STATUS %s", event_type)
             else:
                 logger.info("Unhandled event type inside task: %s", event_type)
 
@@ -140,10 +132,6 @@ def restock_items(order):
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
 def send_payment_email(self, order_id: int, success: bool):
-    """
-    Simple background email sender for payment success/failure notifications.
-    """
-
     if success:
         status = "been Received!"
     else:

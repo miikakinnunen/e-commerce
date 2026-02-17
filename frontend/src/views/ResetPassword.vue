@@ -78,7 +78,6 @@ import { useAuthStore } from "../stores/auth";
 const auth = useAuthStore();
 const route = useRoute();
 
-// URL params
 const uid = route.query.uid as string;
 const token = route.query.token as string;
 
@@ -91,7 +90,6 @@ async function handleReset() {
     const res = await auth.confirmPasswordReset(uid, token, password.value, confirmPassword.value);
     message.value = res.message || "Password reset successfully!";
   } catch (err: any) {
-    console.error("Reset error", err);
     message.value = err.response?.data?.detail || "Reset failed.";
   }
 }

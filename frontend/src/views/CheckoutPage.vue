@@ -11,7 +11,7 @@
       </button>
 
       <!-- Heading -->
-      <h1 id="checkout-title" class="text-2xl font-bold mb-6">
+      <h1 id="checkout-title" class="text-2xl font-bold mb-6 text-gray-800">
         Checkout
       </h1>
 
@@ -24,7 +24,7 @@
           class="space-y-5 border rounded-xl border-gray-300 p-3 bg-white"
           novalidate
         >
-          <h2 class="text-xl font-semibold">
+          <h2 class="text-xl font-semibold text-gray-700">
             Shipping information
           </h2>
 
@@ -223,7 +223,6 @@ import { reactive, onMounted, ref, computed } from "vue";
 import { useCartStore } from "../stores/cart";
 import { useAuthStore } from "../stores/auth";
 import { useOrderStore } from "../stores/order";
-import { storeToRefs } from "pinia";
 import { useAddressStore } from "../stores/address";
 import CheckoutProducts from "../components/cart/CheckoutProducts.vue"
 import router from "../router";
@@ -238,14 +237,7 @@ import OrderConfirmationComponent from "../components/cart/OrderConfirmationComp
 const saveAddress = ref(false);
 const setAsDefault = ref(false);
 const message = reactive({ type: "", text: "" });
-
-const isSubmitting = ref(false);
-const clientSecret = ref<string | null>(null);
-const orderId = ref<number | null>(null);
-
 const cartStore = useCartStore();
-//const { cart, loading: cartLoading } = storeToRefs(cartStore);
-//const cart = cartStore.cart
 const authStore = useAuthStore();
 const orderStore = useOrderStore();
 const addressStore = useAddressStore();
@@ -256,13 +248,6 @@ const form = reactive({
   email: "",
   first_name: "",
   last_name: "",
-  // address_line1: "",
-  // address_line2: "",
-  // postal_code: "",
-  // city: "",
-  // country: "",
-  // phone_number: "",
-  //shipping_option_id: null as number | null,
   shipping_option_id: null as number | null,
   shipping_address: {
     address_line1: "",
@@ -277,14 +262,6 @@ const form = reactive({
 const geoapifyKey = import.meta.env.VITE_GEOAPIFY_KEY;
 const suggestions = ref<{ formatted: string }[]>([]);
 const showSuggestions = ref(false);
-
-
-function handleBlur() {
-  window.setTimeout(() => {
-    showSuggestions.value = false;
-  }, 200);
-}
-
 
 async function fetchSuggestions(query: string) {
   if (query.length < 3) {
@@ -320,12 +297,6 @@ function selectSuggestion(suggestion: any) {
 
 
 onMounted(async () => {
-  // if (!cartStore.cartloaded) {
-  //   await cartStore.loadCart();
-  // }
-  // if (!orderStore.shippingOptions) {
-  //   await orderStore.fetchShippingOptions();
-  // }
     if (authStore.user) {
     await addressStore.loadAddress();
     const address = addressStore.defaultAddress;
@@ -354,9 +325,6 @@ function goBack() {
   router.push("/cart")
 }
 
-function mainPage() {
-  router.push("/")
-}
 
 function validate() {
   errors.email = "";
@@ -398,10 +366,8 @@ async function submitOrder() {
   }
   
   if (!orderStore.selectedShippingOption?.id) {
-    console.log("should be logging error")
     message.type = "error";
     message.text = "Please select a shipping option.";
-    //orderStore.displayError("Please select a shipping option.")
     return;
   }
 
@@ -409,51 +375,20 @@ async function submitOrder() {
     const result = await orderStore.placeOrder(form);
     message.type = "success";
     
-    //message.text = "✅ Proceed to payment!";
-
     const stripeIntent = await createPaymentIntent(result.id)
-    console.log("Stripe Intent: ", stripeIntent)
     orderStore.stripe_secret = stripeIntent.client_secret
-    console.log("client secret ", orderStore.stripe_secret)
     orderStore.displayMessage("✅ Proceed to payment!")
-    //const result = await orderStore.placeOrder(form);
     message.type = "success";
-    //message.text = "✅ Proceed to payment!";
-
-    
-
-
-    
-
-    // // Save address if requested
-    // if (saveAddress.value) {
-    //   await addressStore.saveAddress({
-    //     ...form.shipping_address,
-    //     is_default: setAsDefault.value,
-    //     skip_geoapify_check: true,
-    //   });
-    //   message.text += " Address information saved.";
-    // }
-
-    // await cartStore.clearCart();
-    // router.push("/order-confirmation")
-
   } catch (err: any) {
-    console.error("Order failed:", err);
     message.type = "error";
     
     let errorText = "❌ Failed to place order. Please try again.";
     
     if (err.response) {
-        // Backend returned an error response (4xx, 5xx)
-        console.log(err.response)
         errorText = err.response?.data[0] || err.response.data?.shipping_address?.non_field_errors[0] || err.response.data[0] || errorText;
     } else if (err.request) {
-        // Request was made but no response received (Network Error / Server Down)
         errorText = "❌ Network error: Could not connect to the server. Please check your internet connection.";
     } 
-    // Otherwise, it's a generic JS/other error.
-
     orderStore.displayError(errorText);
 }
 }
@@ -469,7 +404,7 @@ async function handlePaymentSuccess() {
     orderStore.displayMessage("Address information saved.")
   }
   cartStore.clearCart();
-  orderStore.clearOrder(true); //clearing cart with the timeout so order confirmation can access the cart
+  orderStore.clearOrder(true); 
   router.push("/order-confirmation");
 }
 

@@ -39,7 +39,6 @@ class BookListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Book
-        # include "title" even if your model uses "name" (get_title handles it)
         fields = (
             "id", "title", "description", "price", "stock_quantity", "isbn",
             "image_url", "brand", "category", "authors", "image", "images",
@@ -62,17 +61,9 @@ class BookListSerializer(serializers.ModelSerializer):
                 "large": abs_url(obj.image_large.url),
             }      
 
-    # def get_image(self, obj):
-    #     request = self.context.get("request")
-    #     if obj.image and hasattr(obj.image, "url"):
-    #         return request.build_absolute_uri(obj.image.url)
-    #     return None
-    
     def get_title(self, obj):
         return _get_title(obj)
 
-
-    #these probably redundant as model already has call properties
     def get_weight_oz(self, obj):
         return getattr(obj, "weight_oz", None)
 
@@ -83,10 +74,7 @@ class BookListSerializer(serializers.ModelSerializer):
 class BookSuggestionSerializer(serializers.ModelSerializer):
     authors = AuthorSerializer(many=True, read_only=True)
     images = serializers.SerializerMethodField()
-    
-
-    #image = serializers.SerializerMethodField() 
-    
+        
     class Meta:
         model = Book
         fields = (
@@ -119,9 +107,6 @@ class BookSuggestionSerializer(serializers.ModelSerializer):
         }
 
     def get_avg_rating(self, obj):
-        """
-        Prefer DB-annotated value if present, fallback to model property
-        """
         value = getattr(obj, "avg_rating_db", None)
         if value is None:
             return obj.avg_rating
@@ -144,15 +129,11 @@ class ReviewSerializer(serializers.ModelSerializer):
 
 
 class ReviewCreateSerializer(serializers.ModelSerializer):
+    user = serializers.CharField(source='user.first_name', read_only=True)
     class Meta:
         model = Review
         fields = ["book", "text_review", "rating", "created_at", "user", "id"]
-        read_only_fields = ["book"]
-
-    def create(self, validated_data):
-        request = self.context["request"]
-        validated_data["user"] = request.user
-        return super().create(validated_data)
+        read_only_fields = ["book", "user", "created_at", "id"]
     
 
 class ReviewVoteSerializer(serializers.ModelSerializer):

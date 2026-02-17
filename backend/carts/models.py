@@ -1,22 +1,13 @@
 from django.db import models
-
-# Create your models here.
-# carts/models.py
 import uuid
 from decimal import Decimal
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
-
-# import Book from catalog app
 from catalog.models import Book
 
 
 class Cart(models.Model):
-    """
-    Cart can be tied to a registered user OR tracked via guest_uuid for guests.
-    Primary key is a UUID so frontend can reference it safely.
-    """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -50,10 +41,6 @@ class Cart(models.Model):
 
 
 class CartItem(models.Model):
-    """
-    Snapshot unit_price so later price changes do not retroactively affect cart totals.
-    Use PROTECT on Book so items remain resolvable or adjust to SET_NULL if you prefer.
-    """
     cart = models.ForeignKey(Cart, related_name="items", on_delete=models.CASCADE)
     book = models.ForeignKey(Book, on_delete=models.PROTECT)
     quantity = models.PositiveIntegerField(default=1)

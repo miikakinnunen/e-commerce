@@ -6,12 +6,9 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from django.core.cache import cache
-
 from .models import Book, Author, Brand, Category, Review
 from .serializers import BookListSerializer, ReviewSerializer, ReviewCreateSerializer, BookSuggestionSerializer
 from .filters import BookFilter
-
-# catalog/views.py (FTS version)
 from django.contrib.postgres.search import SearchVector, SearchQuery, SearchRank
 from django.db.models import F
 from django.db import connection
@@ -39,11 +36,10 @@ from django.conf import settings
 
 def get_cache_key(self, request, view):
         if is_throttling_disabled():
-            return None  # Skipping this throttle entirely
+            return None
         return super().get_cache_key(request, view)
 
-def is_throttling_disabled():
-    # Looks for the variable in your settings.py
+def is_throttling_disabled(): # disabled during load testing
     return getattr(settings, 'DISABLE_THROTTLING', False)
 
 class SearchAnonThrottle(AnonRateThrottle):
@@ -100,7 +96,6 @@ class ReviewVoteView(APIView):
         vote = serializer.save()
 
         review_instance.refresh_from_db()
-        #return Response(ReviewVoteSerializer(vote).data, status=status.HTTP_200_OK)
         return Response(ReviewSerializer(review_instance).data, status=status.HTTP_200_OK)
 
 
@@ -111,7 +106,7 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter, filters.SearchFilter]
     filterset_class = BookFilter
     search_fields = ["title", "description", "authors__name", "brand__name", "category__name"]
-    ordering_fields = ["price", "title"]  # ✅ add "relevance"
+    ordering_fields = ["price", "title"]
     ordering = ["price"]
 
     def get_throttles(self):
@@ -122,25 +117,19 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
             ]
         return super().get_throttles()
 
-    # ------------------------------------------------------
     # Utility: cache key builder
-    # ------------------------------------------------------
     def make_cache_key(self, prefix: str, params: dict) -> str:
         normalized = frozenset(params.items())
         return f"{prefix}:{hash(normalized)}"
 
-    # ------------------------------------------------------
-    # Override get_queryset() to add relevance dynamically
-    # ------------------------------------------------------
     def get_queryset(self):
         qs = self.filter_queryset(super().get_queryset())
         ordering = self.request.query_params.get("ordering")
         search = self.request.query_params.get("search", "").strip()
 
-        # Only annotate when ordering by relevance AND there's a search term
         if ordering and "relevance" in ordering and search:
             if connection.vendor == "postgresql":  
-                print("🔍 Using PostgreSQL Full-Text Search")
+                #print("Using PostgreSQL Full-Text Search")
 
                 vector = (
                     SearchVector("title", weight="A") +
@@ -159,7 +148,7 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
                 qs = qs.order_by(F("relevance").desc()).distinct()
 
             else:
-                print("🔎 Using fallback SQLite relevance simulation")
+                #print("Using fallback SQLite relevance simulation")
 
                 qs = qs.annotate(
                     relevance=Greatest(
@@ -191,9 +180,7 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
 
         return qs
 
-    # ------------------------------------------------------
     # list() with caching
-    # ------------------------------------------------------
     def list(self, request, *args, **kwargs):
         params = request.query_params
 
@@ -208,23 +195,16 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
         if cache_key:
             cached = cache.get(cache_key)
             if cached:
-                print("CACHED BOOKS LIST RESPONSE")
                 return Response(cached)
 
         queryset = self.get_queryset()
 
-        #### Pagination
         page = self.paginate_queryset(queryset)
         
-        # 3. Handle the paginated result
         if page is not None:
-            # Serialize only the objects on the current page
             serializer = self.get_serializer(page, many=True)
-            # Return the response object, including count, next, and previous links
             return self.get_paginated_response(serializer.data)
-        ####
     
-
         serializer = self.get_serializer(queryset, many=True)
         data = serializer.data
 
@@ -233,15 +213,12 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
 
         return Response(data)
 
-    # ------------------------------------------------------
     # facets() for filters
-    # ------------------------------------------------------
     @action(detail=False, methods=["get"], throttle_classes=[SearchAnonThrottle, SearchUserThrottle],)
     def facets(self, request):
         cache_key = self.make_cache_key("facets", request.query_params)
         cached = cache.get(cache_key)
         if cached:
-            print("CACHED FACET RESPONSE")
             return Response(cached)
 
         qs = self.filter_queryset(self.get_queryset())
@@ -268,9 +245,7 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
         cache.set(cache_key, data, timeout=60)
         return Response(data)
 
-    # ------------------------------------------------------
     # suggest() endpoint
-    # ------------------------------------------------------
     @action(detail=False, methods=["get"], throttle_classes=[SuggestAnonThrottle, SuggestUserThrottle])
     def suggest(self, request):
         q = request.query_params.get("q", "").strip()
@@ -280,7 +255,6 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
         cache_key = self.make_cache_key("suggest", {"q": q})
         cached = cache.get(cache_key)
         if cached:
-            print("CACHED SUGGEST RESPONSE")
             return Response({"suggestions": cached})
 
         title_qs = Book.objects.filter(title__icontains=q).values_list("title", flat=True).distinct()[:6]
@@ -297,16 +271,14 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
         cache.set(cache_key, suggestions, timeout=120)
         return Response({"suggestions": suggestions})
     
-    # ---------------------------------------
     # List reviews for a book
     # GET /books/<id>/reviews/
-    # ---------------------------------------
     @action(detail=True, methods=["get"], throttle_classes=[SearchAnonThrottle, SearchUserThrottle],)
     def reviews(self, request, pk=None):
         paginated_response = None
         book = self.get_object()
         
-        reviews_queryset = Review.objects.filter(book=book, approved=True).select_related("user").order_by('-helpful_count', '-created_at')
+        reviews_queryset = Review.objects.filter(book=book).exclude(approved=False).select_related("user").order_by('-helpful_count', '-created_at')
         page = self.paginate_queryset(reviews_queryset)
 
         if page is not None:
@@ -324,11 +296,12 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
                 user=user
             ).exists()
 
+        # we check if current user is eligible for creating a review, if user has bough the book and actually received it
         if user.is_authenticated and not review_exists:
             is_eligible = OrderItem.objects.filter(
-                order__user=user,         # Traverse OrderItem -> Order -> User
-                book=book,                # Link to the current Book
-                order__status="shipped"   # Filter Order status
+                order__user=user,
+                book=book,
+                order__status="shipped" 
             ).exists()
         else:
             is_eligible = False
@@ -337,10 +310,8 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
         
         return Response(data, status=status.HTTP_200_OK)
 
-    # ---------------------------------------
     # Create a new review
     # POST /books/<id>/review/
-    # ---------------------------------------
     @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated], throttle_classes=[SearchAnonThrottle, SearchUserThrottle],)
     def submit_review(self, request, pk=None):
         book = self.get_object()
@@ -348,11 +319,11 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
             data=request.data, context={"request": request}
         )
         serializer.is_valid(raise_exception=True)
-        serializer.save(book=book)
+        serializer.save(book=book, user=request.user)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
     
 
-    # endpoint for new arrivals
+    # endpoint for new arrivals / best sellers / top rated
     @action(detail=False, methods=["get"], throttle_classes=[SearchAnonThrottle, SearchUserThrottle],)
     def load_featured_books(self, request):
         cache_key = "books:home_collections"
@@ -361,21 +332,16 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
         if cached_data:
             return Response(cached_data)
 
-        # Base Queryset to avoid repeating the joins
         base_qs = Book.objects.select_related("brand", "category").prefetch_related("authors")
 
-        # 1. New Arrivals
         new_arrivals_qs = base_qs.order_by("-created_at")[:8]
         
-        # 2. Best Sellers
         best_sellers_qs = base_qs.order_by("-sold_count")[:8]
         
-        # 3. Top Rated (Needs the extra annotation)
         top_rated_qs = base_qs.annotate(
             avg_rating_db=Coalesce(Avg("review__rating"), Value(0.0))
         ).order_by("-avg_rating_db")[:8]
 
-        # Serialize all three
         data = {
             "new_arrivals": BookSuggestionSerializer(new_arrivals_qs, many=True, context={"request": request}).data,
             "best_sellers": BookSuggestionSerializer(best_sellers_qs, many=True, context={"request": request}).data,
@@ -387,49 +353,6 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
         
         return Response(data)
     
-    # # endpoint for best sellers
-    # @action(detail=False, methods=["get"], throttle_classes=[SearchAnonThrottle, SearchUserThrottle],)
-    # def best_sellers(self, request):
-    #     cache_key = "books:best_sellers"
-    #     cached = cache.get(cache_key)
-    #     if cached:
-    #         print("CACHED SUGGEST RESPONSE")
-    #         return Response({"requests": cached})
-    #     qs = (
-    #         Book.objects
-    #         .order_by("-sold_count")
-    #         .select_related("brand", "category")
-    #         .prefetch_related("authors")[:8]
-    #     )
-
-    #     serializer = BookSuggestionSerializer(
-    #         qs, many=True, context={"request": request}
-    #     )
-    #     cache.set(cache_key, serializer.data, timeout=300)
-    #     return Response(serializer.data)
-    
-
-    # # endpoint for top rated
-    # @action(detail=False, methods=["get"], throttle_classes=[SearchAnonThrottle, SearchUserThrottle],)
-    # def top_rated(self, request):
-    #     cache_key = "books:top_rated"
-    #     cached = cache.get(cache_key)
-    #     if cached:
-    #         print("CACHED SUGGEST RESPONSE")
-    #         return Response({"requests": cached})
-    #     qs = (
-    #         Book.objects
-    #         .annotate(avg_rating_db=Coalesce(Avg("review__rating"), Value(0.0)))
-    #         .order_by("-avg_rating_db")
-    #         .select_related("brand", "category")
-    #         .prefetch_related("authors")[:8]
-    #     )
-
-    #     serializer = BookSuggestionSerializer(
-    #         qs, many=True, context={"request": request}
-    #     )
-    #     cache.set(cache_key, serializer.data, timeout=300)
-    #     return Response(serializer.data)
 
 
 

@@ -1,9 +1,7 @@
 <template>
   <div id="app">
-    <!-- Show loading until auth is initialized -->
     <div v-if="loading">Loading...</div>
     
-    <!-- Once loaded, show router -->
     <router-view v-else />
     
   </div>
@@ -20,7 +18,7 @@ const loading = ref(true);
 
 onMounted(async () => {
   try {
-    await auth.initializeAuth(); // fetch access token if refresh cookie exists
+    await auth.initializeAuth(); 
   } catch (err) {
     console.error(err);
   } finally {

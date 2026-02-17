@@ -1,10 +1,9 @@
 import { defineStore } from "pinia";
-import { fetchUserAddresses, saveUserAddress } from "../services/address"; // Assuming this returns UserAddress[]
-import type { UserAddress } from "../services/address"; // Re-using the interface defined in auth.ts (or define it here)
-
+import { fetchUserAddresses, saveUserAddress } from "../services/address"; 
+import type { UserAddress } from "../services/address"; 
 interface AddressState {
-  addresses: UserAddress[]; // Store the array of addresses
-  defaultAddress: UserAddress | null; // A computed/derived property for easy access
+  addresses: UserAddress[]; 
+  defaultAddress: UserAddress | null; 
   loading: boolean;
   loaded: boolean;
   error: string | null;
@@ -21,20 +20,13 @@ export const useAddressStore = defineStore("address", {
 
   actions: {
     async loadAddress() {
-      //if (this.loaded) return;
-
       this.loading = true;
       this.error = null;
       try {
-        const data: UserAddress[] = await fetchUserAddresses(); // Assume returns array
+        const data: UserAddress[] = await fetchUserAddresses(); 
         this.addresses = data;
-        
-        // Find the default address, or use the first one if no default is marked
         this.defaultAddress =
           data.find((a) => a.is_default) || (data.length ? data[0] : null);
-
-        console.log("Default address set:", this.defaultAddress);
-
       } catch (err) {
         this.error = "Failed to load address.";
         this.addresses = [];
@@ -49,7 +41,6 @@ export const useAddressStore = defineStore("address", {
       this.loading = true;
       try {
         const saved = await saveUserAddress(payload);
-        // Optionally reload list
         this.loaded = false;
         await this.loadAddress();
         return saved;

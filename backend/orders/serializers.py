@@ -65,7 +65,6 @@ class OrderSerializer(serializers.ModelSerializer):
 
     def validate(self, data):
         
-        # Ensure shipping address completeness at checkout
         addr_data = data.get("shipping_address")
         if addr_data:
             required = ["address_line1", "city", "postal_code", "country"]
@@ -121,7 +120,6 @@ class OrderSerializer(serializers.ModelSerializer):
             else:
                 address = None
 
-            #order = Order.objects.create(user=user, shipping_address=address, shipping_option=shipping_option, **validated_data)
             order.set_expiration(minutes=3)
             
             # Copy items from cart
@@ -154,27 +152,15 @@ class OrderSerializer(serializers.ModelSerializer):
                     quantity=item.quantity,
                     unit_price=item.unit_price,
                 )
-            ########
-            
-
-            # Handled in stock validation (above)
-            # for item in cart.items.all():
-            #     OrderItem.objects.create(
-            #         order=order,
-            #         book=item.book,
-            #         quantity=item.quantity,
-            #         unit_price=item.unit_price,
-            #     )
 
             order.recalc_total()
             if shipping_option:
                 order.total += shipping_option.price
                 order.save(update_fields=["total"])
 
-            # Optionally clear cart after checkout
+            # clear cart after checkout
             cart.items.all().delete()
         
-        #COMMENTED FOR DEV
         self.send_order_confirmation(order)
 
         return order

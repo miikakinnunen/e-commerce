@@ -18,7 +18,6 @@ from .serializers import (
     AdminReviewUpdateSerializer,
     AdminBookBulkUploadSerializer,
 )
-
 import stripe
 from django.conf import settings
 from payments.models import Payment
@@ -28,22 +27,18 @@ from orders.utils import send_order_cancellation_email
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from decimal import Decimal
-
 import logging
-logger = logging.getLogger(__name__)
-
-stripe.api_key = settings.STRIPE_SECRET_KEY
-
 import csv
 import io
-
 from rest_framework.parsers import MultiPartParser, FormParser
-
 from rest_framework.throttling import AnonRateThrottle
 from django.core.mail import send_mail
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
 from django.utils.html import strip_tags
+
+logger = logging.getLogger(__name__)
+stripe.api_key = settings.STRIPE_SECRET_KEY
 
 class ContactThrottle(AnonRateThrottle):
     rate ="7/minute"
@@ -58,7 +53,6 @@ class ContactSupportView(APIView):
         email = request.data.get("email", "").strip()
         message = request.data.get("message", "").strip()
 
-        # ---- validation ----
         if not name or not email or not message:
             return Response({"detail": "All fields are required."}, status=400)
 
@@ -73,10 +67,8 @@ class ContactSupportView(APIView):
         if len(message) < 10:
             return Response({"detail": "Message too short."}, status=400)
 
-        # ---- send email ----
         subject = f"Support request from {name}"
 
-        # HTML Version (Noticeable formatting)
         html_body = f"""
         <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; border-left: 5px solid #2563eb; padding-left: 15px;">
             <h2 style="color: #2563eb;">New Support Request</h2>
@@ -90,14 +82,13 @@ class ContactSupportView(APIView):
         </div>
         """
 
-        # Plain text version (Fallback for older email clients)
         plain_message = strip_tags(html_body)
 
         send_mail(
             subject,
             plain_message,
             settings.DEFAULT_FROM_EMAIL,
-            [settings.EMAIL_HOST_USER],  # admin inbox
+            [settings.EMAIL_HOST_USER],
             html_message=html_body
         )
 
@@ -116,7 +107,7 @@ class AdminBookBulkUploadView(APIView):
     permission_classes = [AdminBasePermission]
 
     def post(self, request):
-        # ---- CSV upload ----
+        # CSV upload
         if "file" in request.FILES:
             file = request.FILES["file"]
             decoded = file.read().decode("utf-8")
@@ -127,7 +118,7 @@ class AdminBookBulkUploadView(APIView):
                 row["authors"] = [a.strip() for a in row["authors"].split(",")]
                 rows.append(row)
 
-        # ---- JSON upload ----
+        # JSON upload
         else:
             rows = request.data
 
@@ -148,15 +139,23 @@ class AdminBookBulkUploadView(APIView):
 
 
 
-
+from django.db.models.functions import Lower
 # CATEGORY CRUD
 class AdminCategoryListCreateView(generics.ListCreateAPIView):
     pagination_class = None
-    queryset = Category.objects.all().order_by("name")
+    queryset = Category.objects.annotate(name_lower=Lower("name")).order_by("name_lower")
     serializer_class = AdminCategorySerializer
     permission_classes = [AdminBasePermission]
 
-
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        
+        full_list_serializer = self.get_serializer(self.get_queryset(), many=True)
+        
+        return Response(full_list_serializer.data, status=status.HTTP_201_CREATED)
+    
 class AdminCategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
     pagination_class = None
     queryset = Category.objects.all()
@@ -167,7 +166,7 @@ class AdminCategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
 # REVIEW CRUD
 class AdminReviewListView(generics.ListAPIView):
     pagination_class = None
-    queryset = Review.objects.filter(approved=False).order_by("created_at")
+    queryset = Review.objects.filter(approved=None).order_by("created_at")
     serializer_class = AdminReviewSerializer
     permission_classes = [AdminBasePermission]
 
@@ -245,19 +244,6 @@ class AdminBookListCreateView(generics.ListCreateAPIView):
     pagination_class = None
     permission_classes = [AdminBasePermission]
     parser_classes = [MultiPartParser, FormParser]
-    #queryset = Book.objects.all().order_by("title")
-
-    # filter_backends = [filters.SearchFilter]
-
-    # # fields to search through
-    # search_fields = [
-    #     "title",
-    #     "isbn",
-    #     "authors__name",
-    #     "brand__name",
-    #     "category__name",
-    #     "id"
-    # ]
 
     def get_queryset(self):
         qs = Book.objects.all()
@@ -298,14 +284,13 @@ class AdminBookDetailView(generics.RetrieveUpdateDestroyAPIView, generics.Update
 class AdminOrderView(generics.RetrieveUpdateAPIView):
     queryset = Order.objects.all()
     permission_classes = [AdminBasePermission]
-    #serializer_class = AdminOrderSerializer
 
     def get_serializer_class(self):
         if self.request.method in ["PUT", "PATCH"]:
             return AdminOrderUpdateSerializer
         return AdminOrderSerializer
 
-
+# Handles full order cancelation and refund
 class AdminOrderCancelView(APIView):
     permission_classes = [AdminBasePermission]
 
@@ -353,7 +338,6 @@ class AdminOrderCancelView(APIView):
                             item.save(update_fields=["refunded_qty"])
                             item.book.save(update_fields=["stock_quantity"])
 
-                    #COMMENTED DURING DEV
                     send_order_cancellation_email(order)
                     serializer = AdminOrderSerializer(order)
                     return Response(
@@ -379,7 +363,6 @@ class AdminOrderCancelView(APIView):
                 item.book.stock_quantity += item.quantity
                 item.book.save(update_fields=["stock_quantity"])
 
-            #COMMENTED DURING DEV
             send_order_cancellation_email(order)
 
             serializer = AdminOrderSerializer(order)
@@ -387,22 +370,17 @@ class AdminOrderCancelView(APIView):
                              "status": f"{order.status}",
                              "order": serializer.data}, status=status.HTTP_200_OK)
 
-
+# Handles partial order returns / refunds
 class AdminOrderCancelItemsView(APIView):
     permission_classes = [AdminBasePermission]
 
     def post(self, request, pk):
-        # 1. Fetch the order object
         try:
             order = Order.objects.get(pk=pk)
         except Order.DoesNotExist:
             return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
 
-        # 2. Access the payload (the list of dictionaries)
-        # The 'payload' is the second argument you passed, but on the backend,
-        # the *entire* request body is the payload. Assuming your service method
-        # sends the array as the top-level body:
-        refund_items = request.data  # This is the list of items to refund
+        refund_items = request.data
 
         if not isinstance(refund_items, list):
             return Response({"detail": "Invalid data format. Expected a list."},
@@ -459,13 +437,6 @@ class AdminOrderCancelItemsView(APIView):
                         amount=amount_cents
                     )
 
-                    # if (total_refund_amount < order.total):
-                    #     order.status = "partially_refunded"
-                    #     payment.status = "partially_refunded"
-                    # elif (total_refund_amount == order.total):
-                    #     order.status = "refunded"
-                    #     payment.status = "refunded"
-
                     order.status = "partially_refunded"
                     payment.status = "partially_refunded"
                     order.total_refunded += total_refund_amount
@@ -484,11 +455,11 @@ class AdminOrderCancelItemsView(APIView):
                         status=status.HTTP_400_BAD_REQUEST
                     )
                 
-
+# fetches users
 class AdminUserListView(generics.ListAPIView):
     serializer_class = AdminUserSerializer
     permission_classes = [AdminBasePermission]
-    pagination_class = None # Or your specific class
+    pagination_class = None 
 
     def get_queryset(self):
         qs = User.objects.all()
@@ -521,7 +492,6 @@ class AdminUserDetailView(generics.RetrieveUpdateDestroyAPIView):
 
         new_is_superuser = request.data.get("is_superuser")
 
-        # Prevent admin from changing their own role
         if (
             target_user.id == acting_user.id
             and "is_superuser" in request.data

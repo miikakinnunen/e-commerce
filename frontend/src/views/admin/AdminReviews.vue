@@ -1,7 +1,7 @@
 <template>
   <main class="p-6 max-w-5xl mx-auto">
 
-    <h1 class="text-2xl font-bold mb-6">
+    <h1 class="text-2xl font-bold mb-6 text-gray-800">
       Reviews
     </h1>
 
@@ -51,7 +51,7 @@
       <article
         v-for="review in admin.reviews"
         :key="review.id"
-        class="p-4 border rounded-lg bg-gray-50"
+        class="p-4 border rounded-lg bg-gray-50 text-gray-700"
       >
         <header class="mb-2">
           <span class="font-semibold">
@@ -140,8 +140,9 @@ async function approve(id: number) {
     await admin.approveReview(id)
 }
 
-function goBack() {
-  router.push("/admin");
+async function disapprove(id: number) {
+    admin.error = ""
+    await admin.approveReview(id)
 }
 
 function remove(id: number) {
@@ -149,5 +150,11 @@ function remove(id: number) {
   admin.error = "";
   admin.removeReview(id);
 }
+
+function goBack() {
+  router.push("/admin");
+}
+
+
 
 </script>

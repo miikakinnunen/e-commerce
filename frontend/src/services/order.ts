@@ -1,6 +1,5 @@
 // src/services/order.ts
 import api from "./api"; 
-import type { Book } from "./catalog.ts"
 
 export interface OrderData {
   email: string;

@@ -1,14 +1,45 @@
 version: '3.9'
 
+x-postgres-env: &postgres-env
+  POSTGRES_DB: book_shop
+  POSTGRES_USER: book_user
+  POSTGRES_PASSWORD: bookpassword123
+  POSTGRES_HOST: postgres
+
+## BACKEND CONTAINER KEYS
+x-backend-env: &backend-env
+  DJANGO_SUPERUSER_EMAIL: admin@admin.com
+  DJANGO_SUPERUSER_PASSWORD: secureadminpass123
+  SECRET_KEY: "django-insecure-lqffdbw%az!06c4xj4$gv-zb6*(4ouyum#n15uif6l&a+*r9)*"
+  POSTGRES_DB: book_shop
+  POSTGRES_USER: book_user
+  POSTGRES_PASSWORD: bookpassword123
+  POSTGRES_HOST: postgres
+  CELERY_BROKER_URL: amqp://guest:guest@rabbitmq:5672//
+  CRYPTOGRAPHY_KEY: verysecretcryptokey9000
+  EMAIL_HOST_PASSWORD:
+  EMAIL_HOST_USER:
+  RECAPTCHA_SECRET_KEY:
+  GOOGLE_CLIENT_ID:
+  GOOGLE_CLIENT_SECRET:
+  GEOAPIFY_API_KEY:
+  STRIPE_SECRET_KEY:
+  STRIPE_PUBLIC_KEY:
+  STRIPE_WEBHOOK_SECRET:
+  
+## FRONTEND CONTAINER KEYS
+x-frontend-env: &frontend-env
+  VITE_RECAPTCHA_SITE_KEY:
+  VITE_GOOGLE_CLIENT_ID:
+  VITE_GEOAPIFY_KEY:
+  VITE_STRIPE_PUBLIC_KEY:
+
 services:
   postgres:
     image: postgres:15
     restart: always
     environment:
-      POSTGRES_DB: book_shop
-      POSTGRES_USER: book_user
-      POSTGRES_PASSWORD: bookpassword123
-      POSTGRES_HOST: postgres
+      <<: *postgres-env
     ports:
       - "5432:5432"
     volumes:
@@ -25,10 +56,7 @@ services:
     build: ./backend
     restart: always
     environment:
-      - DJANGO_SUPERUSER_EMAIL=admin@admin.com
-      - DJANGO_SUPERUSER_PASSWORD=secureadminpass123
-    env_file:
-      - ./backend/.env
+      <<: *backend-env
     command: >
       sh -c "
         python manage.py migrate &&
@@ -46,8 +74,8 @@ services:
   celery:
     build: ./backend
     restart: always
-    env_file:
-      - ./backend/.env
+    environment:
+      <<: *backend-env
     command: celery -A config worker --loglevel=info
     volumes:
       - ./backend:/app
@@ -59,8 +87,8 @@ services:
   celery_beat:
     build: ./backend
     restart: always
-    env_file:
-      - ./backend/.env
+    environment:
+      <<: *backend-env
     command: celery -A config beat --loglevel=info
     volumes:
       - ./backend:/app
@@ -72,6 +100,8 @@ services:
   frontend:
     build: ./frontend
     restart: always
+    environment:
+      <<: *frontend-env
     volumes:
       - ./frontend:/app
     ports:

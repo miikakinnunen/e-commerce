@@ -7,7 +7,7 @@ export interface Book {
   id: number;
   title: string;
   description: string;
-  price: string; // DecimalField comes as string in DRF
+  price: string; 
   stock_quantity: number;
   isbn: string;
   image_url?: string;
@@ -104,7 +104,6 @@ export async function fetchDetails(id: number) {
 }
 
 export async function submitReview(payload: CreateReviewPayload): Promise<Review> {
-  console.log("API ID: ", payload.book)
   const res = await api.post(`books/${payload.book}/submit_review/`,  payload )
   return res.data
 }
@@ -130,14 +129,3 @@ export const getBestSellers = () =>
 export const getTopRated = () =>
   api.get("/books/top_rated/");
 
-//   static async submitReview(payload: CreateReviewPayload): Promise<Review> {
-//     const res = await fetch(`/api/reviews`, {
-//       method: "POST",
-//       headers: { "Content-Type": "application/json" },
-//       body: JSON.stringify(payload),
-//     });
-//     if (!res.ok) throw new Error("Failed to submit review");
-
-//     return await res.json();
-//   }
-// }

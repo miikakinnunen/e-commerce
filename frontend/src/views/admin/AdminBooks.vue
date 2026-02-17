@@ -1,7 +1,7 @@
 <template>
   <main class="p-6 max-w-4xl mx-auto">
 
-    <h1 class="text-2xl font-bold mb-6">Manage Books</h1>
+    <h1 class="text-2xl font-bold mb-6 text-gray-800">Manage Books</h1>
 
     <button
       @click="goBack"
@@ -30,7 +30,7 @@
       class="border rounded bg-white shadow mb-6 px-4 py-6 space-y-4"
       aria-labelledby="book-form-heading"
     >
-      <h2 id="book-form-heading" class="font-semibold text-lg">
+      <h2 id="book-form-heading" class="font-semibold text-lg text-gray-800">
         {{ editingId === -1 ? "New Book" : "Edit Book" }}
       </h2>
 
@@ -394,7 +394,6 @@ async function save() {
     }
     cancel();
   } catch (err: any) {
-    console.log("book err: ", err)
     admin.error = err.response?.data ||"Failed to save book";
   }
 }

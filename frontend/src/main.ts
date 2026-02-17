@@ -15,14 +15,10 @@ app.use(createPinia());
 app.use(router);
 app.use(head)
 
-
-
-// 👇 Get the client ID from the environment variable
 app.use(vue3GoogleLogin, {
   clientId: import.meta.env.VITE_GOOGLE_CLIENT_ID,
 });
 
-// Install recaptcha
 app.use(VueRecaptchaInstall, {
   sitekey: import.meta.env.VITE_RECAPTCHA_SITE_KEY,
   cnDomains: false,

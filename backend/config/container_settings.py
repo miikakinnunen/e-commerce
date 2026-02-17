@@ -28,11 +28,7 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-#SECRET_KEY = 'django-insecure-lqffdbw%az!06c4xj4$gv-zb6*(4ouyum#n15uif6l&a+*r9)*'
 SECRET_KEY = os.environ.get("SECRET_KEY")
-
-# SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
 ALLOWED_HOSTS = ["127.0.0.1", "localhost", "testserver", "backend"]
@@ -62,7 +58,6 @@ INSTALLED_APPS = [
     "django_cryptography",
 ]
 
-## added for goeapify debug
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -71,22 +66,17 @@ LOGGING = {
         'level': 'DEBUG',
     },
     'handlers': {
-        # Define a handler that sends logs to the console
         'console': {
             'class': 'logging.StreamHandler',
             'level': 'DEBUG'
         },
     },
     'loggers': {
-        # This is the crucial part:
-        # 1. 'django': For general Django events (like HTTP requests)
-        # 2. 'users.serializers': This is the name of the logger instance you created
         'users.serializers': {
             'handlers': ['console'],
-            'level': 'DEBUG',  # Log messages at INFO level and above (DEBUG, WARNING, ERROR)
+            'level': 'DEBUG', 
             'propagate': True,
         },
-        # You can also use a simple catch-all root logger:
         '': {
             'handlers': ['console'],
             'level': 'DEBUG',
@@ -144,17 +134,6 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-## sqlite3 settings
-## COMMENT THESE OUT IF YOU WANT TO USE POSTGRESQL
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
-#     }
-# }
-
-## PostgreSQL settings
-## UNCOMMENT THESE IF YOU WANT TO USE POSTGRESQL
 DATABASES = {
   "default": {
     "ENGINE": "django.db.backends.postgresql",
@@ -213,10 +192,10 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_USER_MODEL = 'users.User'
 
 SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),   # short-lived
-    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),      # longer-lived
-    "ROTATE_REFRESH_TOKENS": True,                    # ✅ rotation enabled
-    "BLACKLIST_AFTER_ROTATION": True,                 # old refresh tokens blacklisted
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),  
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),      
+    "ROTATE_REFRESH_TOKENS": True,                  
+    "BLACKLIST_AFTER_ROTATION": True,                
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
@@ -234,15 +213,12 @@ FRONTEND_PASSWORD_RESET_URL = "http://localhost:5173/reset-confirm"
 GEOAPIFY_API_KEY = os.environ.get("GEOAPIFY_API_KEY")
 
 # reCAPTCHA secret key (Google test key)
-# RECAPTCHA_SECRET_KEY = "6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe" accepts all
-#RECAPTCHA_SECRET_KEY = "6LfIRMsrAAAAAEnR1ocCIISn2-iwPlu7coUWJyWC"
 RECAPTCHA_SECRET_KEY = os.environ.get("RECAPTCHA_SECRET_KEY")
 
 #Google OAuth secrets:
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID")
 GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET")
 
-# later switch to redis
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
@@ -261,41 +237,18 @@ CELERY_RESULT_BACKEND = "rpc://"
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
-CELERY_TASK_ACKS_LATE = True  # ack tasks after successful execution
-CELERY_WORKER_PREFETCH_MULTIPLIER = 1  # more predictable task distribution
+CELERY_TASK_ACKS_LATE = True  
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1 
 CELERY_TIMEZONE = "UTC"
-# Optionally set result backend if you need results (Redis, DB, etc)
-# CELERY_RESULT_BACKEND = "redis://localhost:6379/0"
+
 
 CORS_ALLOWED_ORIGINS = [
-    # "http://localhost:3000",
-    # "http://127.0.0.1:3000",
      "http://localhost:5173",      
      "http://127.0.0.1:5173",      
-    # "http://localhost:8000",
-    # "http://127.0.0.1:8000",
-     "http://frontend:5173", #container version
+     "http://frontend:5173", 
 ]
 
 CORS_ALLOW_CREDENTIALS = True
 
-# CORS_ALLOW_HEADERS = [
-#     'accept',
-#     'accept-encoding',
-#     'authorization',
-#     'content-type',
-#     'dnt',
-#     'origin',
-#     'user-agent',
-#     'x-csrftoken',
-#     'x-requested-with',
-# ]
-
-# CSRF_TRUSTED_ORIGINS = [
-#     "http://localhost:3000",
-#     "http://127.0.0.1:3000",
-#     "http://localhost:5173",      
-#     "http://127.0.0.1:5173",      
-# ]
 
 

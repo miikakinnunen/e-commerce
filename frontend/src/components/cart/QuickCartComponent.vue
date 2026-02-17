@@ -2,11 +2,6 @@
   <div class="grid grid-cols-12 sm:grid-cols-5 gap-2 items-center  border-b border-gray-100 hover:bg-gray-50 transition-colors">
     
     <div class="col-span-12 sm:col-span-2 flex items-center  justify-between">
-      <!-- <img
-        :src="item.book.image || notAvailableImage"
-        alt="Book cover"
-        class="w-16 h-20 sm:w-20 sm:h-28 object-cover rounded shadow-sm"
-      /> -->
       <div class="flex flex-col">
         <p class="font-medium text-gray-800 leading-tight">{{ item.book.title }}</p>
         <span class="sm:hidden text-sm text-gray-500 mt-1">{{ formatPrice(item.unit_price) }} each</span>
@@ -44,7 +39,6 @@
 
 <script setup lang="ts">
 import type { CartItem } from "../../services/cart";
-import notAvailableImage from "../../assets/not-available.png";
 
 const props = defineProps<{ item: CartItem }>();
 const emit = defineEmits(["update", "remove"]);

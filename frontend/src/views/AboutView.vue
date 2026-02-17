@@ -20,16 +20,14 @@
         <section>
           <h2 class="text-lg font-semibold mb-2 text-gray-800">Our Mission</h2>
           <p class="text-gray-600 text-sm leading-relaxed">
-            We aim to spread the good word of Overlord Thzek'Adur through hidden
-            subconscious messages spread across our wide collection of books!
+            Placeholder....
           </p>
         </section>
 
         <section>
           <h2 class="text-lg font-semibold mb-2 text-gray-800">Who We Are</h2>
           <p class="text-gray-600 text-sm leading-relaxed">
-            We are professional space aliens who are most definitely NOT here
-            to take over the world!
+            Placeholder....
           </p>
         </section>
 
