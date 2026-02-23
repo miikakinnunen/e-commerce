@@ -101,8 +101,8 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.UserRateThrottle",
     ],
     "DEFAULT_THROTTLE_RATES": {
-        "anon": "20/minute",
-        "user": "100/minute",
+        "anon": "80/minute",
+        "user": "120/minute",
     },
 }
 
@@ -292,6 +292,7 @@ else:
     SECURE_SSL_REDIRECT = True
     DISABLE_THROTTLING = False
 
+DISABLE_THROTTLING = True
 SECURE_HSTS_SECONDS = 3600
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True

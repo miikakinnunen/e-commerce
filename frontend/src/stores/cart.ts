@@ -38,7 +38,7 @@ export const useCartStore = defineStore("cart", {
       try {
         this.cart = await fetchCart();
       } catch (err: any) {
-        this.error = "Failed to load cart.";
+        //this.error = "Failed to load cart.";
       } finally {
         this.cartloaded = true;
         this.loading = false;

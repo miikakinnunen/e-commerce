@@ -1354,6 +1354,9 @@ BOOKS_DATA = [
         "width_cm": Decimal("15.5"),
         "depth_cm": Decimal("4.2"),
         "author_name": ["Walter Isaacson"],
+        "review": {
+            "rating": 5,
+            "text_review": "An engaging biography that delves into the life of a pioneering scientist and the ethical implications of gene editing. Isaacson's storytelling brings the science to life, though some readers may find the technical details overwhelming. Overall, a compelling read for those interested in science and innovation."}
     },
     {
         "name": "A Promised Land",
@@ -1414,6 +1417,10 @@ BOOKS_DATA = [
         "width_cm": Decimal("14.2"),
         "depth_cm": Decimal("3.6"),
         "author_name": ["Yuval Noah Harari"],
+        "review": {
+            "rating": 2,
+            "text_review": "This evolution thingy does not sound believable..."
+        }
     },
     {
         "name": "The Splendid and the Vile",
@@ -1459,6 +1466,11 @@ BOOKS_DATA = [
         "width_cm": Decimal("14.0"),
         "depth_cm": Decimal("3.2"),
         "author_name": ["Elizabeth Kolbert"],
+        "image": "sixth.png",
+        "review": {
+            "rating": 5,
+            "text_review": "A compelling and sobering account of the ongoing mass extinction caused by human activity. Kolbert's research is both thorough and accessible, making this an essential read for anyone concerned about the future of our planet.",
+        }
     },
     {
         "name": "The Hidden Life of Trees",
@@ -1474,6 +1486,7 @@ BOOKS_DATA = [
         "width_cm": Decimal("13.8"),
         "depth_cm": Decimal("3.1"),
         "author_name": ["Peter Wohlleben"],
+        "image": "hiddenlife.png",
     },
     {
         "name": "Braiding Sweetgrass",
@@ -1489,6 +1502,7 @@ BOOKS_DATA = [
         "width_cm": Decimal("14.2"),
         "depth_cm": Decimal("3.4"),
         "author_name": ["Robin Wall Kimmerer"],
+        "image": "braiding.png",
     },
     {
         "name": "The Overstory",
@@ -1504,6 +1518,11 @@ BOOKS_DATA = [
         "width_cm": Decimal("14.8"),
         "depth_cm": Decimal("3.8"),
         "author_name": ["Richard Powers"],
+        "image": "overstory.png",
+        "review": {
+            "rating": 4,
+            "text_review": "A masterful and deeply moving novel that intertwines human lives with the natural world, revealing the profound connections we share with trees. Powers' prose is both poetic and powerful, making this a truly unforgettable reading experience.",
+        }
     },
     {
         "name": "The Three-Body Problem",
@@ -1519,6 +1538,11 @@ BOOKS_DATA = [
         "width_cm": Decimal("13.5"),
         "depth_cm": Decimal("3.0"),
         "author_name": ["Cixin Liu"],
+        "image": "threebody.png",
+        "review": {
+            "rating": 1,
+            "text_review": "I didnt get it....",
+        }
     },
     {
         "name": "All the Light We Cannot See",
@@ -1534,6 +1558,11 @@ BOOKS_DATA = [
         "width_cm": Decimal("14.0"),
         "depth_cm": Decimal("3.3"),
         "author_name": ["Anthony Doerr"],
+        "image": "allthelight.png",
+        "review": {
+            "rating": 3,
+            "text_review": "A beautifully written and emotionally powerful novel that masterfully weaves together the lives of its characters against the backdrop of war. Doerr's prose is lyrical and evocative, making this a truly unforgettable read.",
+        }
     },
     {
         "name": "The Goldfinch",
@@ -1549,6 +1578,11 @@ BOOKS_DATA = [
         "width_cm": Decimal("15.8"),
         "depth_cm": Decimal("4.2"),
         "author_name": ["Donna Tartt"],
+        "image": "goldfinch.png",
+        "review": {
+            "rating": 2,
+            "text_review": "I did not like the story telling and characters were unlikeable",
+        }
     },
     {
         "name": "The Nightingale",
@@ -1564,5 +1598,6 @@ BOOKS_DATA = [
         "width_cm": Decimal("14.2"),
         "depth_cm": Decimal("3.6"),
         "author_name": ["Kristin Hannah"],
+        "image": "nightingale.png",
     },
 ]

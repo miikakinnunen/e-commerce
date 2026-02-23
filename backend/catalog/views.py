@@ -330,7 +330,6 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
         cached_data = cache.get(cache_key)
         
         if cached_data:
-            print("Returning cached_data")
             return Response(cached_data)
 
         base_qs = Book.objects.select_related("brand", "category").prefetch_related("authors")
