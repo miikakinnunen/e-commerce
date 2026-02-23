@@ -1,7 +1,7 @@
 <template>
   <main class="cart-page container mx-auto py-8 max-w-4xl">
-    <h1 class="text-2xl font-semibold mb-6 text-gray-800">
-      Your Cart
+    <h1 class="text-2xl font-bold mb-6 text-gray-800">
+      Cart
     </h1>
 
     <!-- Back -->

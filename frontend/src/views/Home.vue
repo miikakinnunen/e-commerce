@@ -39,8 +39,8 @@
         <EntryHome v-if="!route.params.id && !isFilterActive"/>
 
         <section v-else-if="!route.params.id && isFilterActive" aria-labelledby="catalog-title">
-          <h1 id="catalog-title" class="text-2xl sm:text-3xl font-bold text-gray-800 p-6 mb-3 justify-center flex">
-            {{ selectedCategory ? `${selectedCategory} Books` : 'Book Catalog' }}
+          <h1 id="catalog-title" class="text-2xl sm:text-3xl font-bold text-gray-700 p-6 mb-3 justify-center flex">
+            {{ selectedCategory ? `${selectedCategory} Books` : 'All Books' }}
           </h1>
           <CatalogGrid
             :items="books"

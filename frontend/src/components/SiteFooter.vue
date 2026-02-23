@@ -1,5 +1,5 @@
 <template>
-  <footer class="mt-12 border-t pt-6 text-sm text-white bg-gray-800 opacity-95">
+  <footer class=" border-t pt-6 text-sm text-white bg-gray-800 opacity-95">
     <nav class="flex justify-center gap-6">
       <RouterLink
         to="/about"

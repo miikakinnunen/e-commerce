@@ -11,6 +11,8 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         admin_user = User.objects.filter(is_superuser=True).first()
+        admin_user.first_name = "Miika"
+        admin_user.save()
         for entry in BOOKS_DATA:
             # Get or create Category
             category, _ = Category.objects.get_or_create(name=entry["category_name"])
@@ -58,7 +60,7 @@ class Command(BaseCommand):
 
             if admin_user and "review" in entry:
                 review = entry["review"]
-                Review.objects.create(
+                Review.objects.get_or_create(
                     book=book,
                     user=admin_user,
                     rating=review["rating"],
