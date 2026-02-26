@@ -37,6 +37,9 @@
                 required
                 class="input"
               />
+              <p v-if="errors.first_name" id="first-name-error" class="text-sm text-red-600 mt-1">
+                {{ errors.first_name }}
+              </p>
             </div>
 
             <div>
@@ -46,6 +49,9 @@
                 required
                 class="input"
               />
+              <p v-if="errors.last_name" id="last-name-error" class="text-sm text-red-600 mt-1">
+                {{ errors.last_name }}
+              </p>
             </div>
           </div>
 
@@ -242,7 +248,7 @@ const authStore = useAuthStore();
 const orderStore = useOrderStore();
 const addressStore = useAddressStore();
 const order = computed(() => orderStore.order)
-const errors = reactive<{ email?: string; phone_number?: string }>({});
+const errors = reactive<{ email?: string; phone_number?: string; first_name?: string; last_name?: string }>({});
 
 const form = reactive({
   email: "",
@@ -341,14 +347,31 @@ function validate() {
   }
 
   const phone = form.shipping_address.phone_number.trim();
+  const first_name = form.first_name.trim();
+  const last_name = form.last_name.trim();
   
   if (!phone) {
     errors.phone_number = "Phone number is required";
     isValid = false;
   } 
 
+  if (!first_name) {
+    errors.first_name = "First name is required";
+    isValid = false;
+  }
+
+  if (!last_name) {
+    errors.last_name = "Last name is required";
+    isValid = false;
+  }
+
   else if (!/^\+[\d\s-]{7,15}$/.test(phone)) { 
     errors.phone_number = "Invalid phone format. Please include country code and only use digits, spaces, or hyphens.";
+    isValid = false;
+  }
+
+  if (!form.shipping_address.address_line1 || !form.shipping_address.address_line2 || !form.shipping_address.city || !form.shipping_address.postal_code || !form.shipping_address.country || !form.shipping_address.phone_number || !form.first_name || !form.last_name) {
+    orderStore.displayError("Please fill in all required fields.");
     isValid = false;
   }
 

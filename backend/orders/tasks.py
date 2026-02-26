@@ -9,6 +9,9 @@ from datetime import timedelta
 import random
 import string
 from .utils import send_tracking_number_email
+from django.template.loader import render_to_string
+from django.conf import settings
+from django.core.mail import EmailMultiAlternatives
 
 logger = logging.getLogger(__name__)
 
@@ -86,3 +89,25 @@ def simulate_shipment():
     logger.info(f"{paid_to_processed_count} orders moved to 'processed'.")
     logger.info(f"{shipped_count} orders moved to 'shipped' with tracking codes.")
 
+
+
+@shared_task(bind=True, max_retries=3, default_retry_delay=10)
+def send_order_confirmation(self, order_id: int):
+    try:
+        order = Order.objects.get(pk=order_id)
+    except Order.DoesNotExist:
+        logger.warning(f"Order with ID {order_id} does not exist.")
+        return
+
+    subject = f"Your Order Confirmation (#{order.id})"
+    from_email = settings.DEFAULT_FROM_EMAIL
+    to = [order.email]
+
+    context = {"order": order}
+
+    text_content = render_to_string("emails/order_confirmation.txt", context)
+    html_content = render_to_string("emails/order_confirmation.html", context)
+
+    email = EmailMultiAlternatives(subject, text_content, from_email, to)
+    email.attach_alternative(html_content, "text/html")
+    email.send()

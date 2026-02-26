@@ -4,7 +4,7 @@ from users.models import UserAddress
 from users.serializers import UserAddressSerializer
 from catalog.models import Book
 from carts.models import Cart
-
+from .tasks import send_order_confirmation
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.conf import settings
@@ -67,7 +67,7 @@ class OrderSerializer(serializers.ModelSerializer):
         
         addr_data = data.get("shipping_address")
         if addr_data:
-            required = ["address_line1", "city", "postal_code", "country"]
+            required = ["address_line1", "city", "postal_code", "country", "first_name", "last_name", "address_line2"]
             missing = [f for f in required if not addr_data.get(f)]
             if missing:
                 raise serializers.ValidationError(
@@ -161,6 +161,7 @@ class OrderSerializer(serializers.ModelSerializer):
             # clear cart after checkout
             cart.items.all().delete()
         
-        self.send_order_confirmation(order)
+        #self.send_order_confirmation(order)
+        send_order_confirmation.delay(order.id)
 
         return order
