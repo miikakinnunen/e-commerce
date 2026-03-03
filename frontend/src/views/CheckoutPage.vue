@@ -81,36 +81,38 @@
               Street address
             </label>
 
-            <input
-              v-model="form.shipping_address.address_line1"
-              required
-              aria-autocomplete="list"
-              aria-expanded="showSuggestions"
-              aria-controls="address-suggestions"
-              @input="fetchSuggestions(form.shipping_address.address_line1)"
-              @focus="showSuggestions = suggestions.length > 0"
-              class="input w-2/3"
-              placeholder="Building address e.g Maaherrantie 5"
-            />
+            <div ref="addressWrapper" class="relative">
+              <input
+                v-model="form.shipping_address.address_line1"
+                required
+                aria-autocomplete="list"
+                aria-expanded="showSuggestions"
+                aria-controls="address-suggestions"
+                @input="fetchSuggestions(form.shipping_address.address_line1)"
+                @focus="showSuggestions = suggestions.length > 0"
+                class="input w-2/3"
+                placeholder="Building address e.g Maaherrantie 5"
+              />
 
-            <ul
-              v-if="showSuggestions"
-              id="address-suggestions"
-              role="listbox"
-              class="absolute z-10 bg-white border rounded shadow w-full max-h-48 overflow-auto mt-1"
-            >
-              <li
-                v-for="(s, i) in suggestions"
-                :key="i"
-                role="option"
-                tabindex="0"
-                @click="selectSuggestion(s)"
-                @keydown.enter.prevent="selectSuggestion(s)"
-                class="p-2 hover:bg-gray-100 cursor-pointer text-sm"
+              <ul
+                v-if="showSuggestions"
+                id="address-suggestions"
+                role="listbox"
+                class="absolute z-10 bg-white border rounded shadow w-full max-h-48 overflow-auto mt-1"
               >
-                {{ s.formatted }}
-              </li>
-            </ul>
+                <li
+                  v-for="(s, i) in suggestions"
+                  :key="i"
+                  role="option"
+                  tabindex="0"
+                  @click="selectSuggestion(s)"
+                  @keydown.enter.prevent="selectSuggestion(s)"
+                  class="p-2 hover:bg-gray-100 cursor-pointer text-sm"
+                >
+                  {{ s.formatted }}
+                </li>
+              </ul>
+            </div>
           </div>
 
           <!-- Address line 2 -->
@@ -225,6 +227,7 @@
 
 
 <script setup lang="ts">
+import { onClickOutside } from "@vueuse/core";
 import { reactive, onMounted, ref, computed } from "vue";
 import { useCartStore } from "../stores/cart";
 import { useAuthStore } from "../stores/auth";
@@ -239,7 +242,7 @@ import OrderConfirmationComponent from "../components/cart/OrderConfirmationComp
 
 
 
-
+const addressWrapper = ref(null)
 const saveAddress = ref(false);
 const setAsDefault = ref(false);
 const message = reactive({ type: "", text: "" });
@@ -268,6 +271,10 @@ const form = reactive({
 const geoapifyKey = import.meta.env.VITE_GEOAPIFY_KEY;
 const suggestions = ref<{ formatted: string }[]>([]);
 const showSuggestions = ref(false);
+
+onClickOutside(addressWrapper, () => {
+  showSuggestions.value = false;
+});
 
 async function fetchSuggestions(query: string) {
   if (query.length < 3) {
@@ -408,7 +415,8 @@ async function submitOrder() {
     let errorText = "❌ Failed to place order. Please try again.";
     
     if (err.response) {
-        errorText = err.response?.data[0] || err.response.data?.shipping_address?.non_field_errors[0] || err.response.data[0] || errorText;
+      console.log("error", err.response)
+        errorText = err.response.data?.non_field_errors?.[0] || err.response?.data ||  err.response.data[0] || err.response.data?.first_name || err.response.data?.last_name || errorText;
     } else if (err.request) {
         errorText = "❌ Network error: Could not connect to the server. Please check your internet connection.";
     } 

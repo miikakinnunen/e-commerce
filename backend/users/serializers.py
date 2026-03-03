@@ -20,27 +20,35 @@ logger = logging.getLogger(__name__)
 User = get_user_model()
 
 class RegisterSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True, required=True, validators=[validate_password])
+    password = serializers.CharField(write_only=True, required=True)
     password2 = serializers.CharField(write_only=True, required=True)
+    recaptcha = serializers.CharField(write_only=True, required=False)
 
     class Meta:
         model = User
-        fields = ('email', 'first_name', 'last_name', 'password', 'password2')
+        fields = ('email', 'first_name', 'last_name', 'password', 'password2', 'recaptcha')
 
-    def validate(self, attrs):      
+    def validate(self, attrs):
         if attrs['password'] != attrs['password2']:
             raise serializers.ValidationError({"password": "Passwords do not match."})
+
+        recaptcha_secret = getattr(settings, 'RECAPTCHA_SECRET_KEY', None)
+        if recaptcha_secret:
+            token = attrs.get('recaptcha')
+            if not token:
+                raise serializers.ValidationError({"recaptcha": "reCAPTCHA token is missing."})
+            
+            if not verify_recaptcha(token):
+                raise serializers.ValidationError({"recaptcha": "reCAPTCHA verification failed."})
+        
         return attrs
 
     def create(self, validated_data):
+        # Remove the fields that don't belong to the User model
         validated_data.pop('password2')
-        user = User.objects.create_user(
-            email=validated_data['email'],
-            password=validated_data['password'],
-            first_name=validated_data.get("first_name", ""), 
-            last_name=validated_data.get("last_name", ""),   
-        )
-        return user
+        validated_data.pop('recaptcha', None) 
+        
+        return User.objects.create_user(**validated_data)
 
 
 class PasswordResetRequestSerializer(serializers.Serializer):
@@ -111,7 +119,6 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
         if not default_token_generator.check_token(user, token):
             raise serializers.ValidationError("Invalid or expired token")
 
-        # Save user for later in .save()
         attrs["user"] = user
         return attrs
 
@@ -149,12 +156,8 @@ class UserAddressSerializer(serializers.ModelSerializer):
       
         skip_check = data.pop("skip_geoapify_check", False)
 
-        # required fields
-        if skip_check:
-           
-            
-            # Since the data will be used to create a model instance, 
-            # we must ensure required fields are still checked.
+
+        if skip_check:         
             for field in ["address_line1", "city", "postal_code", "country"]:
                 if not data.get(field):
                     raise serializers.ValidationError({field: f"{field.replace('_',' ').title()} is required."})
@@ -216,7 +219,6 @@ class UserAddressSerializer(serializers.ModelSerializer):
             input_postcode = norm(str(data["postal_code"]))
             input_country = norm(data["country"])
 
-##### not tested yet this portion, problem is invalid addresses not declined
             if not match_city or not match_postcode:
                 raise serializers.ValidationError("Geoapify could not determine a city/postcode for this address.")
 
@@ -224,7 +226,7 @@ class UserAddressSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(
                     f"Provided city/postcode ({input_city} {input_postcode}) does not match validated location ({match_city} {match_postcode})."
                 )
-####
+
             if match_city and match_city != input_city:
                 raise serializers.ValidationError("Provided city does not match validated location.")
 

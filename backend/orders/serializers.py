@@ -64,14 +64,15 @@ class OrderSerializer(serializers.ModelSerializer):
         read_only_fields = ["status", "total", "created_at", "user"]
 
     def validate(self, data):
-        
+
+
         addr_data = data.get("shipping_address")
         if addr_data:
-            required = ["address_line1", "city", "postal_code", "country", "first_name", "last_name", "address_line2"]
+            required = ["address_line1", "city", "postal_code", "country", "phone_number"]
             missing = [f for f in required if not addr_data.get(f)]
             if missing:
                 raise serializers.ValidationError(
-                    {"shipping_address": f"Incomplete: missing {', '.join(missing)}"}
+                    f"Address Incomplete: missing {', '.join(missing)}"
                 )
             
         shipping_option = data.get("shipping_option")

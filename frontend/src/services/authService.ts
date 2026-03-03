@@ -55,7 +55,7 @@ export interface UserAddress {
 }
 
 // Register
-export async function registerUser(payload: RegisterPayload): Promise<RegisterResponse> {
+export async function registerUser(payload: RegisterPayload): Promise<LoginResponse> {
   const response = await api.post("/users/register/", payload, { withCredentials: true });
   return response.data;
 }

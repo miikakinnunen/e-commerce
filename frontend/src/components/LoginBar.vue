@@ -77,12 +77,14 @@
 import { ref, computed } from 'vue';
 import { useAuthStore } from "../stores/auth";
 import { useCartStore } from '../stores/cart';
+import { useOrderStore } from '../stores/order';
 import { useUIStore } from "../stores/ui";
 import { onClickOutside } from "@vueuse/core";
 import CartIconButton from './cart/CartIconButton.vue';
 import router from '../router';
 
 const auth = useAuthStore();
+const orderStore = useOrderStore();
 const cart = useCartStore();
 const ui = useUIStore();
 const dropdownRef = ref(null);
@@ -108,11 +110,12 @@ onClickOutside(dropdownRef, closeDropdown);
 const handleLogout = async () => {
   try {
     await auth.logout();
-    cart.clearCart();
-    closeDropdown();
-    router.push("/");
   } catch (err: any) {
-    console.log("Error logging out", err);
+    console.error("Server logout failed, forcing local cleanup", err);
+  } finally {
+    cart.clearCart();
+    orderStore.clearOrderStoreState();
+    window.location.href = "/";
   }
 };
 </script>

@@ -246,12 +246,13 @@ const handleSubmit = async () => {
       recaptcha: recaptchaToken.value,
     });
 
-    success.value = result.message || "Registration successful! You can now log in.";
+    success.value = "Registration successful! You can now log in.";
     registersuccess.value = true
+    router.push("/");
   } catch (err: any) {
     error.value = err.response?.data?.recaptcha
-    || err.response?.data?.email
-    || err.response?.data?.password
+    || err.response?.data?.email?.[0]
+    || err.response?.data?.password?.[0]  
     || err.response?.data?.error 
     || "Registration failed";
   }

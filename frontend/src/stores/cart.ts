@@ -112,6 +112,7 @@ export const useCartStore = defineStore("cart", {
             total: "0.00", 
             item_count: 0 
         } as Cart;
+        this.cartloaded = false;
     }
   },
 });

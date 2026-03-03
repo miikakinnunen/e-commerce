@@ -1,6 +1,14 @@
 <template>
   <div id="app">
-    <div v-if="loading">Loading...</div>
+      <div 
+        v-if="loading" 
+        class="flex flex-col items-center justify-center min-h-[70vh] w-full"
+      >
+        <div class="relative">
+          <div class="animate-spin rounded-full h-16 w-16 border-4 border-gray-200"></div>
+          <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-blue-600 absolute top-0 left-0"></div>
+        </div>
+  </div>
     
     <router-view v-else />
     

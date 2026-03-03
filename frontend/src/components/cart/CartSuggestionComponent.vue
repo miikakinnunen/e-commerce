@@ -20,7 +20,7 @@
         :key="book.id"
         class="bg-white shadow rounded-xl overflow-hidden border border-gray-200 hover:shadow-lg transition-shadow focus-within:ring-2 focus-within:ring-blue-500"
       >
-        <!-- Navigation should be a link -->
+        
         <RouterLink
           :to="`/book/${book.id}`"
           class="block h-48 overflow-hidden focus:outline-none"

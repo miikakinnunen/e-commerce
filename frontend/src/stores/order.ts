@@ -22,6 +22,13 @@ export const useOrderStore = defineStore("order", {
   },
 
   actions: {
+    async clearOrderStoreState() {
+      this.order = null as any;
+      this.selectedShippingOption = null as any | null;
+      this.stripe_secret = null as string | null;
+      this.pastOrders = [];
+    },
+
     async fetchShippingOptions() {
       this.shippingOptionsLoading = true;
       this.error = null;

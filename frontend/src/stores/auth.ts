@@ -77,8 +77,16 @@ export const useAuthStore = defineStore("auth", {
     },
 
     async register(payload: RegisterPayload) {
-      const result = await registerUser(payload);
-      return result;
+      try {
+        const data = await registerUser(payload);
+        console.log("Registration result:", data);
+        this.accessToken = data.access ?? null;
+        this.user = data.user ?? null;
+        console.log("User after registration:", this.user);
+      } catch (err: any) {
+        console.error("Registration error:", err);
+        throw err;
+      }
     },
 
     async login(email: string, password: string): Promise<{ twoFARequired: boolean }> {
@@ -168,6 +176,9 @@ export const useAuthStore = defineStore("auth", {
       this.twoFAUserId = null;
       return res
     } catch (err) {
+      this.user = null;
+      this.accessToken = null;
+      this.twoFAUserId = null;
     }
 
     

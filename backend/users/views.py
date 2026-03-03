@@ -14,6 +14,7 @@ from django.core.mail import send_mail  # or EmailMessage
 from .serializers import PasswordResetRequestSerializer
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.db import transaction
 
 # 2FA imports:
 import pyotp
@@ -87,33 +88,41 @@ class RegisterThrottle(AnonRateThrottle):
 
 User = get_user_model()
 
+
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
     throttle_classes = [RegisterThrottle]
 
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
-        recaptcha_secret = getattr(settings, 'RECAPTCHA_SECRET_KEY', None)
-
-        #reCAPTCHA validation if recaptcha is configured
-        if recaptcha_secret:
-            recaptcha_token = request.data.get("recaptcha")
-            if not recaptcha_token:
-                return Response({"error": "reCAPTCHA is required"}, status=status.HTTP_400_BAD_REQUEST)
-
-            if not verify_recaptcha(recaptcha_token):
-                return Response({"error": "Invalid reCAPTCHA"}, status=status.HTTP_400_BAD_REQUEST)
-        
         serializer = self.get_serializer(data=request.data)
-        
         serializer.is_valid(raise_exception=True)
         
-        serializer.save()
-        
-        return Response(
-            {"message": "User created successfully"},
-            status=status.HTTP_201_CREATED
-        )
+        user = serializer.save()
 
+        refresh = RefreshToken.for_user(user)
+        
+        response = Response({
+            "access": str(refresh.access_token),
+            "user": {
+                "id": user.id,
+                "email": user.email,
+                "first_name": user.first_name,
+                "last_name": user.last_name,
+                "is_2fa_enabled": user.is_2fa_enabled,
+                "is_superuser": user.is_superuser,
+            },
+        }, status=status.HTTP_201_CREATED)
+
+        response.set_cookie(
+            key="refresh_token",
+            value=str(refresh),
+            httponly=True,
+            secure=True, 
+            samesite="Lax",
+            max_age=7*24*60*60,
+        )
+        return response
 
 class LogoutView(APIView):
     permission_classes = [permissions.IsAuthenticated]

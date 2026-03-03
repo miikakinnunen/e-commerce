@@ -27,7 +27,7 @@
           Filter Orders
         </h2>
 
-        <label for="status-select" class="block text-sm font-medium text-gray-700 mb-1">
+        <label for="status-select" class="block text-sm font-semibold text-gray-700 mb-1">
           Status
         </label>
         <select
@@ -44,7 +44,7 @@
           <option value="refunded">Refunded</option>
         </select>
 
-        <label class="block text-sm font-medium text-gray-700 mb-1">
+        <label class="block text-sm font-semibold text-gray-700 mb-1">
           From Date
         </label>
         <VueDatePicker
@@ -55,7 +55,7 @@
           class="mb-4"
         />
 
-        <label class="block text-sm font-medium text-gray-700 mb-1">
+        <label class="block text-sm font-semibold text-gray-700 mb-1">
           To Date
         </label>
         <VueDatePicker
@@ -217,9 +217,9 @@ const pastOrders = computed(() => {
     return [];
 });
 
-onMounted(() => {
-  if (!orderStore.pastOrders) {
-    applyFilters();
+onMounted(async () => {
+  if (!orderStore.pastOrders.length) {
+    await applyFilters();
   }
 });
 
@@ -250,7 +250,7 @@ async function cancelOrder(id: number) {
   }
 }
 
-function applyFilters() {
+async function applyFilters() {
   const formattedDateFrom = dateFrom.value ? new Date(dateFrom.value).toISOString().split("T")[0] : undefined;
   const formattedDateTo = dateTo.value ? new Date(dateTo.value).toISOString().split("T")[0] : undefined;
 
