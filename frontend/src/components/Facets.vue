@@ -1,18 +1,22 @@
 <!--Facets-->
 <template>
-  <aside
-  class="p-4 bg-white rounded-xl shadow-xl space-y-6 border border-gray-300"
->
-    <h2 id="filters-title" class="text-lg font-semibold text-gray-900">
-      Filters
-    </h2>
+  <aside class="p-5 bg-white rounded-2xl shadow-sm space-y-5 border border-gray-100">
+    <div class="flex items-center gap-2 pb-1 border-b border-gray-100">
+      <svg class="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18M7 8h10M11 12h4" />
+      </svg>
+      <h2 id="filters-title" class="text-sm font-semibold tracking-widest text-gray-700 uppercase">
+        Filters
+      </h2>
+    </div>
+
     <!-- Price Slider -->
     <PriceSlider
       v-if="facets"
       :min="Number(facets.price_min)"
       :max="Number(facets.price_max)"
       @change="updatePriceRange"
-      class="mb-4"
+      class="mb-1"
     />
 
     <!-- Order Button -->
@@ -24,85 +28,84 @@
       type="button"
       aria-label="Clear all filters"
       @click="clearAll"
-      class="mt-2 px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-400"
+      class="w-full mt-1 px-3 py-2 text-xs font-semibold tracking-wide text-red-500 border border-red-200 bg-red-50 rounded-lg hover:bg-red-100 hover:border-red-300 transition-colors focus:outline-none focus:ring-2 focus:ring-red-300"
     >
-      Clear filters
+      ✕ Clear all filters
     </button>
 
-
     <!-- Categories -->
-    <section v-if="facets">
+    <section v-if="facets" class="space-y-2">
       <button
         type="button"
-        :class="categoriesOpen ? 'w-full flex items-center justify-between text-gray-900 bg-gray-200 rounded-lg p-2 font-semibold border-gray-400 border' : 'w-full flex items-center justify-between text-gray-900 bg-gray-200 rounded-lg p-2 font-semibold'"
+        class="w-full flex items-center justify-between px-1 py-1 text-md font-semibold tracking-widest text-gray-800 uppercase hover:text-gray-600 transition-colors"
         @click="categoriesOpen = !categoriesOpen"
         :aria-expanded="categoriesOpen"
       >
         <span>Categories</span>
         <span
-          class="transition-transform"
+          class="text-gray-800 transition-transform duration-200"
           :class="categoriesOpen ? 'rotate-180' : ''"
           aria-hidden="true"
         >
-          ▼
+          ▾
         </span>
       </button>
 
-      <ul v-show="categoriesOpen" class="mt-3 space-y-1">
+      <ul v-show="categoriesOpen" class="space-y-1">
         <li v-for="c in facets.categories" :key="c.category__id">
           <button
             @click="toggleCategory(c.category__name)"
             :class="[
-              'w-full text-left px-3 py-2 rounded-lg border text-sm font-semibold transition',
+              'w-full text-left px-3 py-2 rounded-lg text-md transition-all duration-150 flex justify-between items-center',
               selectedCategory === c.category__name
-                ? 'bg-gray-800 border-blue-500 border-4 rounded text-white'
-                : 'bg-gray-800 border-gray-200 hover:bg-gray-950 hover:font-extrabold text-white'
+                ? 'bg-gray-900 text-white font-semibold shadow-sm'
+                : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
             ]"
           >
-            {{ c.category__name }}
-            <span class="text-white">({{ c.count }})</span>
+            <span>{{ c.category__name }}</span>
+            <span :class="selectedCategory === c.category__name ? 'text-white' : 'text-gray-500'" class="text-md tabular-nums">{{ c.count }}</span>
           </button>
         </li>
       </ul>
     </section>
 
+    <div v-if="facets" class="border-t border-gray-100" />
 
     <!-- Brands -->
-    <section v-if="facets">
+    <section v-if="facets" class="space-y-2">
       <button
         type="button"
-        :class="brandsOpen ? 'w-full flex items-center justify-between text-gray-900 bg-gray-200 rounded-lg p-2 font-semibold border-gray-400 border' : 'w-full flex items-center justify-between text-gray-900 bg-gray-200 rounded-lg p-2 font-semibold'"
+        class="w-full flex items-center justify-between px-1 py-1 text-md font-semibold tracking-widest text-gray-800 uppercase hover:text-gray-600 transition-colors"
         @click="brandsOpen = !brandsOpen"
         :aria-expanded="brandsOpen"
       >
         <span>Brands</span>
         <span
-          class="transition-transform"
+          class="text-gray-800 transition-transform duration-200"
           :class="brandsOpen ? 'rotate-180' : ''"
           aria-hidden="true"
         >
-          ▼
+          ▾
         </span>
       </button>
 
-      <ul v-show="brandsOpen" class="mt-3 space-y-1">
+      <ul v-show="brandsOpen" class="space-y-1">
         <li v-for="b in facets.brands" :key="b.brand__id">
           <button
             @click="toggleBrand(b.brand__name)"
             :class="[
-              'w-full text-left px-3 py-2 rounded-lg border text-sm font-semibold transition',
+              'w-full text-left px-3 py-2 rounded-lg text-md transition-all duration-150 flex justify-between items-center',
               selectedBrand === b.brand__name
-                ? 'bg-gray-800 border-blue-400 border-4 text-white'
-                : 'bg-gray-800 border-gray-200 hover:bg-gray-950 hover:font-extrabold text-white'
+                ? 'bg-gray-900 text-white font-semibold shadow-sm'
+                : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
             ]"
           >
-            {{ b.brand__name }}
-            <span class="text-white">({{ b.count }})</span>
+            <span>{{ b.brand__name }}</span>
+            <span :class="selectedBrand === b.brand__name ? 'text-white' : 'text-gray-500'" class="text-md tabular-nums">{{ b.count }}</span>
           </button>
         </li>
       </ul>
     </section>
-
   </aside>
 </template>
 

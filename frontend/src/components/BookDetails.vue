@@ -1,23 +1,19 @@
 <template>
-
-  <div 
-    v-if="loading" 
-    class="flex flex-col items-center justify-center min-h-[70vh] w-full"
+  <!-- Loading -->
+  <div
+    v-if="loading"
+    class="flex flex-col items-center justify-center min-h-[70vh] w-full gap-4 text-gray-500"
   >
-    <div class="relative">
-      <div class="animate-spin rounded-full h-16 w-16 border-4 border-gray-200"></div>
-      <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-blue-600 absolute top-0 left-0"></div>
-    </div>
-    
-    <p class="mt-4 text-xl font-medium text-gray-600 animate-pulse">
-      Fetching book details...
-    </p>
+    <svg class="w-7 h-7 animate-spin" fill="none" viewBox="0 0 24 24">
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+    </svg>
+    <p class="text-sm">Fetching book details…</p>
   </div>
 
-  <main
-    v-if="book"
-    class="max-w-5xl mx-auto mt-10 p-6 bg-white rounded-xl shadow-md"
-  >
+  <!-- Book -->
+  <main v-else-if="book" class="max-w-5xl mx-auto px-4 py-10">
+
     <!-- Back -->
     <button
       @click="goBack"
@@ -27,113 +23,129 @@
       ← Back
     </button>
 
-    <article class="grid md:grid-cols-[280px_1fr] gap-8">
-      <!-- Image -->
-      <div class="flex justify-center">
-        <img
-          :src="book.images?.large || book.image_url || notAvailableImage"
-          @error="(e) => (e.target as HTMLImageElement).src = notAvailableImage"
-          :alt="book.title || 'Book cover'"
-          class="w-full max-w-[260px] rounded-lg border border-gray-200 shadow-sm object-cover"
-        />
-      </div>
+    <article class="bg-white border border-gray-100 rounded-3xl shadow-sm overflow-hidden">
+      <div class="grid md:grid-cols-[260px_1fr]">
 
-      <!-- Info -->
-      <section class="flex flex-col gap-3">
-        <!-- Title -->
-        <header>
-          <h1 class="text-3xl font-semibold text-gray-800 leading-tight">
-            {{ book.title }}
-          </h1>
+        <!-- Cover panel -->
+        <div class="bg-gray-50 border-r border-gray-100 flex items-start justify-center p-8 pt-10">
+          <img
+            :src="book.images?.large || book.image_url || notAvailableImage"
+            @error="(e) => (e.target as HTMLImageElement).src = notAvailableImage"
+            :alt="book.title || 'Book cover'"
+            class="w-full max-w-[200px] rounded-xl shadow-lg object-cover"
+          />
+        </div>
 
-          <div class="mt-1 flex items-center gap-2">
-            <StarRatingComponent :avg_rating="book.avg_rating" />
-            <span class="text-sm text-gray-600">
-              {{ book.avg_rating.toFixed(1) }} / 5
+        <!-- Info panel -->
+        <section class="p-8 flex flex-col gap-5">
+
+          <header class="space-y-2">
+            <h1 class="text-3xl font-bold text-gray-900 leading-tight tracking-tight">
+              {{ book.title }}
+            </h1>
+            <div class="flex items-center gap-2">
+              <StarRatingComponent :avg_rating="book.avg_rating" />
+              <span class="text-sm text-gray-500 tabular-nums">{{ book.avg_rating.toFixed(1) }} / 5</span>
+            </div>
+          </header>
+
+          <!-- Authors & Publisher -->
+          <div class="space-y-1 text-sm">
+            <p class="text-gray-500">
+              <span class="font-medium text-gray-700">Authors</span>
+              <span class="mx-2 text-gray-200">|</span>
+              {{ authorsText || "Unknown author" }}
+            </p>
+            <p class="text-gray-500">
+              <span class="font-medium text-gray-700">Publisher</span>
+              <span class="mx-2 text-gray-200">|</span>
+              {{ book.brand?.name || "No publisher" }}
+            </p>
+          </div>
+
+          <!-- Description -->
+          <div class="border-t border-gray-100 pt-5">
+            <h2 class="text-xs font-semibold tracking-widest text-gray-500 uppercase mb-2">Description</h2>
+            <p class="text-gray-600 leading-relaxed text-sm">
+              {{ book.description || "No description available." }}
+            </p>
+          </div>
+
+          <!-- Price, stock, CTA -->
+          <div class="border-t border-gray-100 pt-5 flex flex-wrap items-center gap-4">
+            <span class="text-3xl font-bold text-gray-900">{{ book.price }} €</span>
+            <span
+              :class="[
+                'text-sm font-semibold px-2.5 py-1 rounded-full',
+                book.stock_quantity > 5
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : 'bg-red-100 text-red-700'
+              ]"
+              aria-live="polite"
+            >
+              {{ book.stock_quantity > 0 ? `${book.stock_quantity} in stock` : 'Out of stock' }}
             </span>
           </div>
-        </header>
 
-        <!-- Authors & publisher -->
-        <p class="text-gray-700">
-          <strong>Authors:</strong> {{ authorsText || "Unknown author" }}
-        </p>
+          <div v-if="book.stock_quantity > 0">
+            <AddToCartButton :book-id="book.id" :quantity="1" />
+          </div>
 
-        <p class="text-gray-700">
-          <strong>Publisher:</strong> {{ book.brand?.name || "No publisher" }}
-        </p>
-
-        <!-- Description -->
-        <section aria-labelledby="description-heading" class="mt-3">
-          <h2 id="description-heading" class="text-lg font-medium text-gray-800">
-            Description
-          </h2>
-          <p class="text-gray-600 mt-1 leading-relaxed">
-            {{ book.description || "No description available." }}
-          </p>
+          <!-- Specs -->
+          <div class="border-t border-gray-100 pt-4">
+            <h2 class="text-xs font-semibold tracking-widest text-gray-500 uppercase mb-3">Specifications</h2>
+            <dl class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+              <div>
+                <dt class="text-gray-500">Weight</dt>
+                <dd class="text-gray-700 font-medium">{{ book.weight_g }}g / {{ book.weight_oz }}oz</dd>
+              </div>
+              <div>
+                <dt class="text-gray-500">Size (cm)</dt>
+                <dd class="text-gray-700 font-medium">{{ book.height_cm }} × {{ book.width_cm }} × {{ book.depth_cm }}</dd>
+              </div>
+              <div>
+                <dt class="text-gray-500">Size (in)</dt>
+                <dd class="text-gray-700 font-medium">{{ book.dimensions_in }}</dd>
+              </div>
+            </dl>
+          </div>
         </section>
-
-        <!-- Price & stock -->
-        <div class="mt-4 space-y-1">
-          <p class="text-xl font-semibold text-green-700">
-            {{ book.price }} €
-          </p>
-
-          <p
-            :class="book.stock_quantity > 0 ? 'text-gray-600' : 'text-red-600'"
-            aria-live="polite"
-          >
-            {{ book.stock_quantity > 0
-              ? `In stock: ${book.stock_quantity}`
-              : "Out of stock" }}
-          </p>
-        </div>
-
-        <!-- Add to cart -->
-        <div v-if="book.stock_quantity > 0" class="mt-3">
-          <AddToCartButton :book-id="book.id" :quantity="1" />
-        </div>
-
-        <!-- Specs -->
-        <section class="mt-4 text-sm text-gray-700 space-y-1">
-          <p><strong>Weight:</strong> {{ book.weight_g }} g / {{ book.weight_oz }} oz</p>
-          <p>
-            <strong>Size (cm):</strong>
-            {{ book.height_cm }} × {{ book.width_cm }} × {{ book.depth_cm }}
-          </p>
-          <p><strong>Size (in):</strong> {{ book.dimensions_in }}</p>
-        </section>
-      </section>
+      </div>
     </article>
 
-    <!-- Errors -->
+    <!-- Cart error -->
     <div
       v-if="cartStore.error"
       role="alert"
-      class="mt-6 p-3 bg-red-100 text-red-600 font-medium rounded text-center"
+      class="mt-4 px-4 py-3 bg-red-50 border border-red-100 text-red-500 text-sm rounded-xl text-center"
     >
       {{ cartStore.error }}
     </div>
 
     <!-- Reviews -->
-    <ReviewComponent :book-id="book.id" />
+    <div class="mt-6">
+      <ReviewComponent :book-id="book.id" />
+    </div>
   </main>
 
-<div v-else class="text-center mt-12">
-    <p class="text-gray-500 text-lg">Book not found.</p>
-    <button 
-      @click="router.push('/')" 
-      class="mt-4 text-blue-600 hover:underline"
+  <!-- Not found -->
+  <div v-else class="flex flex-col items-center justify-center min-h-[50vh] gap-3 text-gray-500">
+    <svg class="w-12 h-12 text-gray-200" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+    </svg>
+    <p class="text-sm font-medium">Book not found.</p>
+    <button
+      @click="router.push('/')"
+      class="text-sm text-violet-500 hover:text-violet-700 transition-colors"
     >
       Back to Home
     </button>
   </div>
 </template>
 
-
 <script setup lang="ts">
 import { useHead } from "@vueuse/head";
-import { computed, onMounted} from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useCatalogStore } from "../stores/catalog";
 import notAvailableImage from "../assets/not-available.png";
@@ -141,7 +153,6 @@ import AddToCartButton from "./cart/AddToCartButton.vue";
 import { useCartStore } from "../stores/cart";
 import ReviewComponent from "./ReviewComponent.vue";
 import StarRatingComponent from "./StarRatingComponent.vue";
-import { ref } from "vue"; 
 
 const loading = ref(true);
 const route = useRoute();
@@ -154,13 +165,11 @@ const authorsText = computed(() =>
   book.value ? book.value.authors.map((a) => a.name).join(", ") : ""
 );
 
-
-
 onMounted(async () => {
   loading.value = true;
   cartStore.error = "";
   catalog.currentBook = null;
-  
+
   try {
     await catalog.loadCurrentBook(Number(route.params.id));
   } finally {
@@ -168,35 +177,22 @@ onMounted(async () => {
   }
 });
 
-
 useHead(() => {
-  if (!book.value) {
-    return {
-      title: `Loading book… | Niinuli's book shop`
-    }
-  }
-
+  if (!book.value) return { title: `Loading book… | Niinuli's book shop` };
   return {
     title: `${book.value.title} | Niinuli's book shop`,
     meta: [
       {
-        name: 'description',
-        content:
-          book.value.description?.slice(0, 155) ||
-          `Buy ${book.value.title} online.`
+        name: "description",
+        content: book.value.description?.slice(0, 155) || `Buy ${book.value.title} online.`
       }
     ],
-    link: [
-      {
-        rel: 'canonical',
-        href: `https://localhost:5173/book/${route.params.id}`
-      }
-    ]
-  }
-})
+    link: [{ rel: "canonical", href: `https://localhost:5173/book/${route.params.id}` }]
+  };
+});
 
 function goBack() {
-  cartStore.error = null
+  cartStore.error = null;
   router.back();
 }
 </script>
