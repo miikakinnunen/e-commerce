@@ -84,10 +84,10 @@
     <!-- Submit review form -->
     <div
       v-if="catalogStore.reviewResponse?.is_eligible_to_review"
-      class="bg-gray-50 border border-gray-100 rounded-2xl p-6 max-w-lg"
+      class="bg-white border border-gray-100 rounded-2xl p-6 max-w-lg"
       aria-labelledby="review-form-heading"
     >
-      <h3 id="review-form-heading" class="text-sm font-semibold tracking-widest text-gray-500 uppercase mb-5">
+      <h3 id="review-form-heading" class="text-sm font-semibold tracking-widest text-gray-600 uppercase mb-5">
         Write a review
       </h3>
 

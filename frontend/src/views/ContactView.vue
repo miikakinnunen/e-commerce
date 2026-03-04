@@ -4,13 +4,13 @@
       <div class="flex justify-center mb-4">
         <button
           @click="goBack"
-          class="px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition focus-visible:ring-2 focus-visible:ring-blue-500"
+          class="px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition focus-visible:ring-2 focus-visible:ring-gray-500"
         >
           ← Main Page
         </button>
       </div>
 
-      <h1 class="text-2xl font-bold mb-8 text-center text-gray-800">
+      <h1 class="text-2xl font-bold mb-8 text-center text-gray-700">
         Contact Support
       </h1>
 
@@ -22,7 +22,7 @@
             v-model="form.name"
             type="text"
             placeholder="Your Name"
-            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none"
+            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 outline-none"
             required
           />
         </div>
@@ -34,7 +34,7 @@
             v-model="form.email"
             type="email"
             placeholder="Email Address"
-            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none"
+            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 outline-none"
             required
           />
         </div>
@@ -46,14 +46,14 @@
             v-model="form.message"
             rows="4"
             placeholder="How can we help?"
-            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none"
+            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 outline-none"
             required
           ></textarea>
         </div>
 
         <button
           type="submit"
-          class="bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition"
+          class="bg-gray-700 text-white py-2 rounded hover:bg-gray-900 transition"
           :disabled="loading"
         >
           {{ loading ? "Sending…" : "Send Message" }}
@@ -129,7 +129,7 @@ async function submit() {
 
 <style scoped>
 .input {
-  @apply w-full border rounded p-3 focus:ring-2 focus:ring-blue-500 outline-none;
+  @apply w-full border rounded p-3 focus:ring-2 focus:ring-gray-500 outline-none;
 }
 .btn-primary {
   @apply bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition;

@@ -23,7 +23,7 @@
         inputmode="numeric"
         placeholder="e.g. 12345"
         class="w-full p-2 border border-gray-300 rounded
-               focus-visible:ring-2 focus-visible:ring-blue-500"
+               focus-visible:ring-2 focus-visible:ring-gray-500 focus:outline-none transition"
       />
     </div>
 
@@ -43,7 +43,7 @@
           <label class="block font-semibold text-sm mb-1 text-gray-700">Status</label>
           <select
             v-model="status"
-            class="w-full p-2 border rounded border-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            class="w-full p-2 border rounded border-gray-300 focus:outline-none focus:ring-1 focus:ring-gray-500 focus:outline-none transition"
           >
             <option value="pending">Pending</option>
             <option value="paid">Payment Received</option>
@@ -61,7 +61,7 @@
           <label class="block font-semibold text-sm mb-1 text-gray-700">Tracking Number</label>
           <input
             v-model="tracking"
-            class="w-full p-2 border rounded border-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            class="w-full p-2 border rounded border-gray-300 focus:outline-none focus:ring-1 focus:ring-gray-500 focus:outline-none transition"
             placeholder="Optional"
           />
         </div>
@@ -160,7 +160,7 @@
       <div class="text-lg font-semibold text-gray-800">
         Total: {{ order.total }}€
       </div>
-      <div class="text-lg font-semibold text-red-400">
+      <div class="text-lg font-semibold text-red-500">
         Total Refunded: {{ order.total_refunded }}€
       </div>
 

@@ -136,7 +136,7 @@
     <p class="text-sm font-medium">Book not found.</p>
     <button
       @click="router.push('/')"
-      class="text-sm text-violet-500 hover:text-violet-700 transition-colors"
+      class="text-sm text-gray-700 hover:text-gray-900 transition-colors"
     >
       Back to Home
     </button>

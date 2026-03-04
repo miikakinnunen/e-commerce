@@ -18,7 +18,7 @@
       </p>
 
       <button
-        class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:opacity-50"
+        class="w-full bg-gray-700 text-white py-2 rounded hover:bg-gray-900 disabled:opacity-25 disabled:bg-red-600"
         @click="goToCheckout"
         :disabled="!!cartStore.error"
         aria-disabled="cartStore.error ? 'true' : 'false'"

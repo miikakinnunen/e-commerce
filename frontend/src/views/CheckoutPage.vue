@@ -183,7 +183,7 @@
           <button
             type="submit"
             :disabled="orderStore.loading || !orderStore.selectedShippingOption"
-            class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:opacity-50"
+            class="w-full bg-gray-700 text-white py-2 rounded hover:bg-gray-900 disabled:opacity-50"
           >
             {{ orderStore.loading ? "Processing…" : "Place order" }}
           </button>
@@ -447,6 +447,6 @@ function handlePaymentError(errMsg: string) {
 
 <style scoped>
 .input {
-  @apply border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none;
+  @apply border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 focus:outline-none;
 }
 </style>

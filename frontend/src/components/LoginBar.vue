@@ -3,7 +3,7 @@
     <CartIconButton />
 
     <button
-      class="p-2 rounded-full bg-white hover:bg-gray-100 focus:ring-2 focus:ring-blue-500"
+      class="p-2 rounded-full bg-white hover:bg-gray-100 focus:ring-2 focus:ring-gray-500"
       @click="toggleDropdown"
       aria-haspopup="menu"
       :aria-expanded="isOpen"
@@ -13,7 +13,7 @@
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 24 24"
         fill="currentColor"
-        class="w-7 h-7 text-gray-700 hover:text-blue-700"
+        class="w-7 h-7 text-gray-700 hover:text-gray-700"
       >
         <path
           fill-rule="evenodd"
@@ -42,7 +42,7 @@
       </div>
 
       <div v-else class="flex flex-col text-neutral-800">
-        <p class="px-4 py-2 text-white text-sm bg-blue-500 truncate">
+        <p class="px-4 py-2 text-white text-sm bg-gray-700 truncate">
           <strong>{{ auth.user.email }}</strong>
         </p>
         <router-link

@@ -34,7 +34,7 @@
         <div class="flex justify-center">
           <button
             type="submit"
-            class="w-3/5 bg-blue-600 text-white py-2 rounded hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 transition"
+            class="w-3/5 bg-gray-700 text-white py-2 rounded hover:bg-gray-900 focus:ring-2 focus:ring-gray-500 transition"
           >
             Send Reset Link
           </button>

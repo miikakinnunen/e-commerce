@@ -41,7 +41,7 @@
         :class="[
           'flex items-center justify-between gap-4 p-4 border rounded-lg cursor-pointer transition',
           currentSelectedId === option.id
-            ? 'border-blue-500 ring-2 ring-blue-200 bg-blue-50'
+            ? 'border-gray-900 ring-2 ring-gray-100 bg-gray-50'
             : 'border-gray-300 hover:border-gray-400'
         ]"
       >
@@ -51,7 +51,7 @@
             name="shipping_option"
             :value="option.id"
             :checked="currentSelectedId === option.id"
-            class="mt-1 accent-blue-600"
+            class="mt-1 accent-gray-800"
             @change="selectOption(option)"
           />
 

@@ -10,7 +10,7 @@
       @click="goBack"
       class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300
              text-sm hover:bg-gray-200 transition
-             focus-visible:ring-2 focus-visible:ring-blue-500"
+             focus-visible:ring-2 focus-visible:ring-gray-500 focus:outline-none"
     >
       ← Main Page
     </button>
@@ -23,27 +23,27 @@
         <label>
           <span class="sr-only">Email address</span>
           <input v-model="email" type="email" placeholder="Email" required
-            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 focus:outline-none outline-none" />
         </label>
         <p v-if="errors.email" role="alert" class="text-red-600 text-sm">{{ errors.email }}</p>
 
         <label>
           <span class="sr-only">Password</span>
           <input v-model="password" type="password" placeholder="Password" required
-            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 focus:outline-none outline-none" />
         </label>
         <p v-if="errors.password" role="alert" class="text-red-600 text-sm">{{ errors.password }}</p>
 
-        <button type="submit" class="bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition">
+        <button type="submit" class="bg-gray-700 text-white py-2 rounded hover:bg-gray-900 transition">
           Login
         </button>
 
-        <router-link to="/reset-request" class="text-center block text-blue-600 hover:underline text-sm">
+        <router-link to="/reset-request" class="text-center block text-gray-600 hover:underline text-sm">
           Forgot password?
         </router-link>
       </form>
 
-      <div class="divider flex justify-center m-6 font-semibold text-gray-400" aria-hidden="true">OR</div>
+      <div class="divider flex justify-center m-2 font-semibold text-gray-500" aria-hidden="true">OR</div>
 
       <section v-if="hasGoogleConfig" class="flex justify-center mb-6">
         <GoogleLogin :callback="handleGoogleLogin" />
@@ -57,7 +57,7 @@
 
         <label for="otp-input" class="sr-only">Two-Factor Authentication Code</label>
         <input id="otp-input" v-model="otp" placeholder="123456" 
-          class="border rounded p-3 w-full text-center text-xl tracking-widest focus:ring-2 focus:ring-blue-500 outline-none"
+          class="border rounded p-3 w-full text-center text-xl tracking-widest focus:ring-2 focus:ring-gray-500 focus:outline-none outline-none"
           type="text" inputmode="numeric" maxlength="6" pattern="\d{6}" required @keydown.enter="handle2FA"/>
 
         <button @click="handle2FA" class="mt-4 w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition">

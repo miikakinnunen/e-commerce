@@ -47,8 +47,8 @@
         @click="catalog.loadMore"
         :disabled="!catalog.next"
         class="px-6 py-2 rounded-lg font-semibold
-         bg-gray-800 text-white
-         hover:bg-gray-950 transition
+         bg-gray-700 text-white
+         hover:bg-gray-900 transition
          disabled:opacity-30 disabled:cursor-not-allowed"
 >
         Load more

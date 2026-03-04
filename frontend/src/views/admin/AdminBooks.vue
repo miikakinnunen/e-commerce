@@ -7,7 +7,7 @@
       @click="goBack"
       class="mb-4 px-3 py-1.5 rounded-lg bg-white border border-gray-300
              text-sm hover:bg-gray-200 transition
-             focus-visible:ring-2 focus-visible:ring-blue-500"
+             focus-visible:ring-2 focus-visible:ring-gray-500"
     >
       ← Back
     </button>
@@ -18,7 +18,7 @@
         @click="addNew"
         class="px-3 py-1.5 rounded-lg bg-white border border-gray-300
                text-sm hover:bg-gray-200 transition
-               focus-visible:ring-2 focus-visible:ring-blue-500"
+               focus-visible:ring-2 focus-visible:ring-gray-500"
       >
         + New Book
       </button>
@@ -258,7 +258,7 @@
         @input="onSearch"
         placeholder="Search by title, ISBN or ID"
         class="w-full p-2 border rounded
-               focus-visible:ring-2 focus-visible:ring-blue-500"
+               focus-visible:ring-2 focus-visible:ring-gray-500 focus:outline-none"
       />
     </div>
 
@@ -276,7 +276,7 @@
         >
           <button
             class="flex justify-between w-full p-3 text-left hover:bg-gray-50
-                   focus-visible:ring-2 focus-visible:ring-blue-500"
+                   focus-visible:ring-2 focus-visible:ring-gray-500"
             @click="openEditor(book)"
           >
             <div>
@@ -431,7 +431,8 @@ function goBack() {
 
 <style scoped>
 .input {
-  @apply border rounded bg-white p-2 shadow-sm;
+  @apply border rounded bg-white p-2 shadow-sm
+         focus:outline-none focus:ring-2 focus:ring-gray-500;
 }
 .btn {
   @apply px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition;

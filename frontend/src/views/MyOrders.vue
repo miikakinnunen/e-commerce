@@ -68,7 +68,7 @@
 
         <button
           @click="applyFilters"
-          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition"
+          class="w-full bg-gray-700 hover:bg-gray-900 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition"
         >
           Apply Filters
         </button>
@@ -80,7 +80,7 @@
           v-if="orderStore.loading"
           role="status"
           aria-live="polite"
-          class="text-center p-8 text-indigo-600 font-semibold"
+          class="text-center p-8 text-gray-700 font-semibold"
         >
           Loading orders…
         </div>

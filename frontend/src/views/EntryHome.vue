@@ -11,12 +11,12 @@
         style="background-image: radial-gradient(circle at 20% 50%, #a78bfa 0%, transparent 50%), radial-gradient(circle at 80% 20%, #f472b6 0%, transparent 40%);"
       />
       <div class="relative z-10 max-w-2xl">
-        <p class="text-xs font-semibold tracking-widest text-gray-400 uppercase mb-4">Curated for you</p>
+        <p class="text-xs font-semibold tracking-widest text-gray-200 uppercase mb-4">Curated for you</p>
         <h1 id="hero-title" class="text-4xl sm:text-5xl lg:text-6xl font-extrabold mb-5 leading-tight tracking-tight">
           Discover your next<br/>
           <span class="text-violet-400">favorite book.</span>
         </h1>
-        <p class="text-base sm:text-lg text-gray-400 mb-10 leading-relaxed">
+        <p class="text-base sm:text-lg text-gray-200 mb-10 leading-relaxed">
           Explore our curated selection of new arrivals, best sellers, and top-rated books from authors around the world.
         </p>
         <button

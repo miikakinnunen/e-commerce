@@ -18,9 +18,9 @@
     <div class="flex justify-end mb-4">
       <button
         @click="addNew"
-        class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium
-               hover:bg-blue-700 transition
-               focus-visible:ring-2 focus-visible:ring-blue-500"
+        class="px-4 py-2 rounded-lg bg-gray-800 text-white text-sm font-medium
+               hover:bg-gray-900 transition
+               focus-visible:ring-2 focus-visible:ring-gray-400"
       >
         + New Shipping Option
       </button>
@@ -330,7 +330,7 @@ async function remove(id: number) {
 <style scoped>
 .input {
   @apply w-full px-3 py-2 border border-gray-300 rounded-lg bg-white
-         focus:outline-none focus:ring-2 focus:ring-blue-500;
+         focus:outline-none focus:ring-2 focus:ring-gray-500;
 }
 
 .label {
@@ -338,8 +338,8 @@ async function remove(id: number) {
 }
 
 .btn-primary {
-  @apply px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium
-         hover:bg-blue-700 transition;
+  @apply px-4 py-2 bg-gray-800 text-white rounded-lg text-sm font-medium
+         hover:bg-gray-900 transition;
 }
 
 .btn-danger {
