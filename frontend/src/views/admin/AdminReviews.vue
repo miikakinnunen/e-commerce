@@ -9,7 +9,7 @@
       @click="goBack"
       class="mb-4 px-4 py-2 rounded-lg bg-white border border-gray-300
              text-sm font-medium hover:bg-gray-50 transition shadow-sm
-             focus-visible:ring-2 focus-visible:ring-blue-500"
+             focus-visible:ring-2 focus-visible:ring-gray-500"
     >
       ← Back
     </button>
@@ -82,9 +82,9 @@
             <button
               :disabled="admin.processingReview === review.id"
               @click="approve(review.id)"
-              class="disabled:opacity-50 px-3 py-1 bg-green-600 text-white rounded
-                     hover:bg-green-700 transition
-                     focus-visible:ring-2 focus-visible:ring-green-500"
+              class="disabled:opacity-50 px-3 py-1 bg-gray-700 text-white rounded
+                     hover:bg-gray-900 transition
+                     focus-visible:ring-2 focus-visible:ring-gray-500"
             >
               {{ admin.processingReview === review.id ? "Saving…" : "Approve" }}
             </button>

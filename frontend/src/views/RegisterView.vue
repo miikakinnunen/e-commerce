@@ -11,7 +11,7 @@
         @click="goBack"
         class="mb-4 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300
               text-sm hover:bg-gray-200 transition
-              focus-visible:ring-2 focus-visible:ring-blue-500"
+              focus-visible:ring-2 focus-visible:ring-gray-500"
       >
         ← Main Page
       </button>
@@ -35,7 +35,7 @@
               type="email"
               placeholder="you@example.com"
               required
-              class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 focus:outline-none"
               aria-describedby="email-error"
             />
             <p v-if="errors.email" id="email-error" class="text-red-600 text-sm mt-1">
@@ -54,7 +54,7 @@
               type="password"
               placeholder="Enter password"
               required
-              class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 focus:outline-none"
               aria-describedby="password-error"
             />
             <p v-if="errors.password" id="password-error" class="text-red-600 text-sm mt-1">
@@ -73,7 +73,7 @@
               type="password"
               placeholder="Confirm password"
               required
-              class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 focus:outline-none"
               aria-describedby="password2-error"
             />
             <p v-if="errors.password2" id="password2-error" class="text-red-600 text-sm mt-1">
@@ -88,7 +88,7 @@
               id="firstName"
               v-model="firstName"
               placeholder="First Name"
-              class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 focus:outline-none"
             />
           </section>
 
@@ -98,7 +98,7 @@
               id="lastName"
               v-model="lastName"
               placeholder="Last Name"
-              class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 focus:outline-none"
             />
           </section>
 
@@ -117,7 +117,7 @@
           <!-- Submit -->
           <button
             type="submit"
-            class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 transition"
+            class="w-full bg-gray-700 text-white py-2 rounded hover:bg-gray-900 focus:ring-2 focus:ring-gray-500 transition"
           >
             Sign Up
           </button>

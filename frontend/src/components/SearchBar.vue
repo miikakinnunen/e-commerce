@@ -14,12 +14,13 @@
       :aria-expanded="open"
       aria-controls="search-suggestions"
       class="flex-1 p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+      ref="searchWrapper"
     />
 
     <!-- Search button -->
     <button
       type="submit"
-      class="px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 focus:ring-2 focus:ring-blue-400"
+      class="px-4 py-2 text-md font-semibold bg-white/25 text-white border border-white/20 rounded-xl hover:bg-white/35 focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors"
     >
       Search
     </button>
@@ -50,6 +51,7 @@
 <script setup lang="ts">
 import { ref, watch, onBeforeUnmount, computed } from "vue";
 import { useCatalogStore } from "../stores/catalog";
+import { onClickOutside } from "@vueuse/core";
 
 
 const emit = defineEmits<{
@@ -60,6 +62,7 @@ const q = ref("");
 const open = ref(false);
 const catalog = useCatalogStore();
 const suggestions = computed(() => catalog.suggestions);
+const searchWrapper = ref(null);
 
 let timer: number | null = null;
 const DEBOUNCE_MS = 250;
@@ -86,6 +89,10 @@ function choose(s: string) {
   emit("search", s);
   open.value = false;
 }
+
+onClickOutside(searchWrapper, () => {
+  open.value = false;
+});
 
 watch(
   () => catalog.filters.search,

@@ -18,7 +18,7 @@
         v-if="!route.params.id"
         id="facets-panel"
         :class="[
-          'w-full md:w-64 flex-shrink-0 opacity-90',
+          'w-full md:w-64 flex-shrink-0',
           'md:block',
           facetsOpen ? 'block' : 'hidden'
         ]"

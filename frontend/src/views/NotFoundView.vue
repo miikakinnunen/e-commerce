@@ -7,7 +7,7 @@
 
     <router-link
       to="/"
-      class="bg-blue-600 text-white px-6 py-3 rounded hover:bg-blue-700 transition"
+      class="bg-gray-700 text-white px-6 py-3 rounded hover:bg-gray-900 transition"
     >
       Go back home
     </router-link>

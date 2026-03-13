@@ -24,7 +24,7 @@
             type="password"
             placeholder="Enter new password"
             required
-            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 focus:outline-none"
             aria-describedby="password-feedback"
           />
         </section>
@@ -40,7 +40,7 @@
             type="password"
             placeholder="Confirm new password"
             required
-            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 focus:outline-none"
             aria-describedby="password-feedback"
           />
         </section>
@@ -49,7 +49,7 @@
         <div class="flex justify-center">
           <button
             type="submit"
-            class="w-2/3 bg-blue-600 text-white py-2 rounded hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 transition"
+            class="w-2/3 bg-gray-700 text-white py-2 rounded hover:bg-gray-900 focus:ring-2 focus:ring-gray-500 transition"
           >
             Reset Password
           </button>

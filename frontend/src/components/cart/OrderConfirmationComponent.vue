@@ -5,7 +5,7 @@
   >
     <h2
       id="order-confirmation-title"
-      class="text-2xl font-bold text-green-700 mb-3"
+      class="text-3xl font-bold text-gray-800 mb-8"
     >
       Order pending payment
     </h2>

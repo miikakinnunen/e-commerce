@@ -58,7 +58,7 @@
         <button
           @click="addCategory"
           :disabled="store.loading || !newName.trim()"
-          class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
+          class="bg-gray-700 text-white px-4 py-2 rounded hover:bg-gray-900 disabled:opacity-50"
         >
           Add category
         </button>
@@ -106,14 +106,14 @@
         <div class="flex flex-col gap-2 ml-4">
           <button
             @click="saveCategory(cat)"
-            class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700"
+            class="bg-gray-700 text-white px-3 py-1 rounded hover:bg-gray-900"
           >
             Save
           </button>
 
           <button
             @click="deleteCategory(cat.id)"
-            class="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700"
+            class="bg-red-400  text-white px-3 py-1 rounded hover:bg-red-500"
           >
             Delete
           </button>
@@ -187,6 +187,6 @@ async function deleteCategory(id: number) {
 <style scoped>
 .input {
   @apply w-full border border-gray-300 rounded p-2
-         focus:outline-none focus:ring-2 focus:ring-blue-500;
+         focus:outline-none focus:ring-2 focus:ring-gray-500;
 }
 </style>

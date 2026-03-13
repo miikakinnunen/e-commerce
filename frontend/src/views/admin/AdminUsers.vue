@@ -30,7 +30,7 @@
         type="search"
         placeholder="Search by email or use keywords 'admins' or 'list_all'"
         class="w-full p-3 pl-10 border border-gray-300 rounded-xl shadow-sm
-               focus:ring-2 focus:ring-blue-500 outline-none"
+               focus:ring-2 focus:ring-gray-500 outline-none"
       />
 
       <span
@@ -153,9 +153,9 @@
 
                 <button
                   @click="updateRole(user)"
-                  class="mt-2 px-3 py-1.5 bg-blue-600 text-white
-                         rounded text-xs font-semibold hover:bg-blue-700
-                         focus-visible:ring-2 focus-visible:ring-blue-500"
+                  class="mt-2 px-3 py-1.5 bg-gray-700 text-white
+                         rounded text-xs font-semibold hover:bg-gray-900
+                         focus-visible:ring-2 focus-visible:ring-gray-500"
                 >
                   Update Role
                 </button>

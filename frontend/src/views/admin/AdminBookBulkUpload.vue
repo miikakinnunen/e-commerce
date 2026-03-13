@@ -9,7 +9,7 @@
       @click="goBack"
       class="mb-4 px-4 py-2 rounded-lg bg-white border border-gray-300
              text-sm font-medium hover:bg-gray-50 transition shadow-sm
-             focus-visible:ring-2 focus-visible:ring-blue-500"
+             focus-visible:ring-2 focus-visible:ring-gray-500"
     >
       ← Back
     </button>
@@ -30,15 +30,15 @@
         v-model="jsonInput"
         rows="10"
         class="w-full border rounded p-2 font-mono text-sm
-               focus-visible:ring-2 focus-visible:ring-blue-500"
+               focus-visible:ring-2 focus-visible:ring-gray-500 focus:outline-none"
         placeholder="Paste JSON array here…"
       />
 
       <button
         @click="uploadJson"
-        class="mt-3 px-4 py-2 bg-blue-600 text-white rounded
-               hover:bg-blue-700 transition
-               focus-visible:ring-2 focus-visible:ring-blue-500"
+        class="mt-3 px-4 py-2 bg-gray-700 text-white rounded
+               hover:bg-gray-900 transition
+               focus-visible:ring-2 focus-visible:ring-gray-500 focus:outline-none"
       >
         Upload JSON
       </button>
@@ -60,14 +60,14 @@
         type="file"
         accept=".csv"
         @change="onFileChange"
-        class="focus-visible:ring-2 focus-visible:ring-green-500"
+        class="focus-visible:ring-2 focus-visible:ring-gray-500 focus:outline-none"
       />
 
       <button
         @click="uploadCsv"
-        class="mt-3 px-4 py-2 bg-green-600 text-white rounded
-               hover:bg-green-700 transition
-               focus-visible:ring-2 focus-visible:ring-green-500"
+        class="mt-3 px-4 py-2 bg-gray-700 text-white rounded
+               hover:bg-gray-900 transition
+               focus-visible:ring-2 focus-visible:ring-gray-500 focus:outline-none"
       >
         Upload CSV
       </button>

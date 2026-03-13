@@ -15,7 +15,7 @@
 
     <h1
       id="admin-title"
-      class="text-3xl font-bold text-gray-800 mb-10 text-center font-sans"
+      class="text-3xl font-bold text-gray-800 mb-10 text-center"
     >
       Admin management
     </h1>
@@ -70,8 +70,8 @@ function mainPage() {
 
 <style scoped>
 .admin-btn {
-  @apply bg-gray-50 py-2 px-4 rounded-lg text-gray-700 font-medium text-center
-         hover:bg-indigo-200 hover:text-indigo-700 border border-gray-300
-         transition duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-400;
+  @apply bg-gray-50 py-2 px-4 rounded-lg text-gray-900 font-medium text-center
+         hover:bg-gray-100 hover:text-black border border-gray-300 hover:border-gray-400
+         transition duration-150 focus:outline-none focus:ring-2 focus:ring-gray-700;
 }
 </style>

@@ -2,11 +2,11 @@
   <div class="container mx-auto p-8">
     <div v-if="!order" class="text-center text-gray-600">
       <p>No recent order, check your email for past orders.</p>
-      <router-link to="/" class="text-blue-600 hover:underline">Go back home</router-link>
+      <router-link to="/" class="text-gray-700 hover:underline">Go back home</router-link>
     </div>
 
     <div v-else class="max-w-2xl mx-auto bg-white shadow-md rounded-xl p-6">
-      <h1 class="text-2xl font-bold text-green-700 mb-2">Order Confirmation</h1>
+      <h1 class="text-2xl font-bold text-gray-800 mb-2">Order Confirmation</h1>
       <p class="text-gray-700 mb-6">
         Thank you for your order, <strong>{{ order.first_name }}</strong>!  
         A confirmation email has been sent to <strong>{{ order.email }}</strong>.
@@ -43,7 +43,7 @@
       </div>
 
       <div class="text-center mt-8">
-        <router-link @click="clearOrder" to="/" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+        <router-link @click="clearOrder" to="/" class="bg-gray-700 text-white px-4 py-2 rounded hover:bg-gray-900">
           Continue Shopping
         </router-link>
       </div>

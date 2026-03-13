@@ -20,7 +20,7 @@
       </svg>
       <span
         v-if="cartStore.itemCount > 0"
-        class="absolute -top-1 -right-1 bg-red-600 text-white text-xs rounded-full px-1.5 py-0.5"
+        class="absolute -top-2 -right-2 bg-red-600 text-white text-sm rounded-full px-2.5 py-0.5"
       >
         {{ cartStore.itemCount }}
       </span>
@@ -50,7 +50,7 @@
         </div>
 
         <div class="p-4 bg-gray-50 border-t border-gray-100">
-          <button @click="goToCart" class="w-full rounded-lg bg-blue-600 py-3 text-white font-bold hover:bg-blue-700">
+          <button @click="goToCart" class="w-full rounded-lg text-md bg-gray-700 py-3 text-white font-bold hover:bg-gray-900">
             Proceed to cart
           </button>
 

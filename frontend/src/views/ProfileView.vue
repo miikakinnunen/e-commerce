@@ -9,7 +9,7 @@
         <button
           @click="goBack"
           aria-label="Go back to homepage"
-          class="mt-3 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition focus-visible:ring-2 focus-visible:ring-blue-500"
+          class="mt-3 px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-sm hover:bg-gray-200 transition focus-visible:ring-2 focus-visible:ring-gray-500"
         >
           ← Main Page
         </button>
@@ -23,35 +23,35 @@
         <form @submit.prevent="updateAddress" class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="md:col-span-2">
             <label for="addr1" class="block text-sm font-semibold mb-1 text-gray-600">Building address (e.g. Maaherrantie 5)</label>
-            <input id="addr1" v-model="address.address_line1" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+            <input id="addr1" v-model="address.address_line1" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 outline-none" />
           </div>
 
           <div class="md:col-span-2">
             <label for="addr2" class="block text-sm font-semibold mb-1 text-gray-600">Apartment address (e.g. B 23)</label>
-            <input id="addr2" v-model="address.address_line2" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+            <input id="addr2" v-model="address.address_line2" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 outline-none" />
           </div>
 
           <div>
             <label for="city" class="block text-sm font-semibold mb-1 text-gray-600">City</label>
-            <input id="city" v-model="address.city" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+            <input id="city" v-model="address.city" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 outline-none" />
           </div>
 
           <div>
             <label for="postal" class="block text-sm font-semibold mb-1 text-gray-600">Postal Code</label>
-            <input id="postal" v-model="address.postal_code" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+            <input id="postal" v-model="address.postal_code" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 outline-none" />
           </div>
 
           <div>
             <label for="country" class="block text-sm font-semibold mb-1 text-gray-600">Country</label>
-            <input id="country" v-model="address.country" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+            <input id="country" v-model="address.country" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 outline-none" />
           </div>
 
           <div>
             <label for="phone" class="block text-sm font-semibold mb-1 text-gray-600">Phone number</label>
-            <input id="phone" v-model="address.phone_number" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+            <input id="phone" v-model="address.phone_number" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 outline-none" />
           </div>
 
-          <button class="md:col-span-2 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition font-semibold mt-2">
+          <button class="md:col-span-2 bg-gray-700 text-white py-2 rounded-lg hover:bg-gray-900 transition font-semibold mt-2">
             Save Address
           </button>
         </form>
@@ -65,27 +65,27 @@
         <form @submit.prevent="changePassword" class="grid gap-4 max-w-md mx-auto">
           <label>
             <div class="text-sm font-semibold mb-1 text-gray-600">Current password</div>
-            <input type="password" v-model="passwordForm.old_password" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+            <input type="password" v-model="passwordForm.old_password" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 outline-none" />
           </label>
 
           <label>
             <div class="text-sm font-semibold mb-1 text-gray-600">New password</div>
-            <input type="password" v-model="passwordForm.new_password" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+            <input type="password" v-model="passwordForm.new_password" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 outline-none" />
           </label>
 
           <label>
             <div class="text-sm font-semibold mb-1 text-gray-600">Confirm new password</div>
-            <input type="password" v-model="passwordForm.confirm_password" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+            <input type="password" v-model="passwordForm.confirm_password" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 outline-none" />
           </label>
 
           <div v-if="auth.user?.is_2fa_enabled">
             <label>
               <div class="text-sm font-semibold mb-1 text-gray-600">2FA Code Required for Password Change</div>
-              <input v-model="passwordOTP" placeholder="000000" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-blue-500 outline-none text-center tracking-widest" />
+              <input v-model="passwordOTP" placeholder="000000" class="border border-gray-300 rounded w-full p-2 focus:ring-2 focus:ring-gray-500 outline-none text-center tracking-widest" />
             </label>
           </div>
 
-          <button class="bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition font-semibold">
+          <button class="bg-gray-700 text-white py-2 rounded-lg hover:bg-gray-900 transition font-semibold">
             Update Password
           </button>
 
@@ -120,8 +120,8 @@
         </div>
 
         <div v-else>
-          <p class="text-gray-500 mb-4">Add an extra layer of security to your account.</p>
-          <button class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition font-semibold" @click="handleShow2FA">
+          <p class="text-white mb-4">Add an extra layer of security to your account.</p>
+          <button class="bg-gray-700 text-white px-6 py-2 rounded-lg hover:bg-gray-900 transition font-semibold" @click="handleShow2FA">
             Setup 2FA
           </button>
         </div>

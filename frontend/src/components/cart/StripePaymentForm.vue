@@ -7,7 +7,7 @@
 
       <button
         type="submit"
-        class="w-full bg-green-600 text-white py-2 rounded hover:bg-green-700 transition"
+        class="w-full bg-gray-700 text-white py-2 rounded hover:bg-gray-900"
         :disabled="loading || !stripeRef"
       >
         {{ loading ? "Processing..." : "Pay Now" }}
