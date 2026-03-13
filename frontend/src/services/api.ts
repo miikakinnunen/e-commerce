@@ -2,7 +2,7 @@ import axios from "axios";
 import { useAuthStore } from "../stores/auth";
 
 const api = axios.create({
-  baseURL: "https://localhost:8000/api",
+  baseURL: import.meta.env.VITE_API_URL || "https://localhost:8000/api",
   withCredentials: true,
 });
 

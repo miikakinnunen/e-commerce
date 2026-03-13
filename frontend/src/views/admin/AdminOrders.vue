@@ -43,7 +43,7 @@
           <label class="block font-semibold text-sm mb-1 text-gray-700">Status</label>
           <select
             v-model="status"
-            class="w-full p-2 border rounded border-gray-300 focus:outline-none focus:ring-1 focus:ring-gray-500 focus:outline-none transition"
+            class="w-full p-2 border rounded border-gray-300 focus:ring-1 focus:ring-gray-500 focus:outline-none transition"
           >
             <option value="pending">Pending</option>
             <option value="paid">Payment Received</option>
@@ -61,7 +61,7 @@
           <label class="block font-semibold text-sm mb-1 text-gray-700">Tracking Number</label>
           <input
             v-model="tracking"
-            class="w-full p-2 border rounded border-gray-300 focus:outline-none focus:ring-1 focus:ring-gray-500 focus:outline-none transition"
+            class="w-full p-2 border rounded border-gray-300 focus:ring-1 focus:ring-gray-500 focus:outline-none transition"
             placeholder="Optional"
           />
         </div>
@@ -207,7 +207,7 @@ const id = ref<number | null>(null);
 
 const status = ref<string>("");
 const tracking = ref<string | null>("");
-const refunding = ref<boolean>(false)
+//const refunding = ref<boolean>(false)
 
 onMounted(() => {
   admin.order = null;
