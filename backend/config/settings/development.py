@@ -54,12 +54,28 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 # =============================================================================
-# Cookies — HTTP is fine locally, no need for HTTPS enforcement
+# Cookies — HTTPS is only used even on dev
 # =============================================================================
-SESSION_COOKIE_SECURE = False
-CSRF_COOKIE_SECURE = False
-SECURE_SSL_REDIRECT = False
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
 SECURE_HSTS_SECONDS = 0
+
+# =============================================================================
+# Testing — disable SSL redirect and frame deny for testing purposes
+# =============================================================================
+TESTING = 'test' in sys.argv or 'pytest' in sys.modules
+if TESTING:
+    SECURE_SSL_REDIRECT = False
+    SECURE_FRAME_DENY = False
+    REST_FRAMEWORK = {
+        **REST_FRAMEWORK, 
+        'DEFAULT_THROTTLE_CLASSES': [],
+        'DEFAULT_THROTTLE_RATES': {},
+    }
+else:
+    SECURE_SSL_REDIRECT = True
+
+DISABLE_THROTTLING = False
 
 # =============================================================================
 # Logging — verbose in dev so you can see everything
