@@ -12,6 +12,8 @@ A containerized, e-commerce system modeling production-grade transactional workf
 
 4. [Testing & Performance](#testing-and-performance)
 
+5. [Cloud Deployment - Microsoft Azure](#cloud-deployment--microsoft-azure)
+
 ## **Overview**
 
 This project is a full-stack e-commerce platform designed and implemented from the ground up. It models a production-style commerce system, covering secure authentication, catalog management, transactional checkout, asynchronous payment processing, administrative tooling, and operational considerations such as background task processing and load testing.
