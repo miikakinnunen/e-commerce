@@ -6,7 +6,14 @@ import sys
 
 def main():
     """Run administrative tasks."""
-    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
+    # ==========================================================================
+    # CHANGED: was 'config.settings' (single file)
+    # Now points to development.py by default for local use.
+    # On the production VM, the .env file sets:
+    #   DJANGO_SETTINGS_MODULE=config.settings.production
+    # which overrides this default before manage.py even runs.
+    # ==========================================================================
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings.development')
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:

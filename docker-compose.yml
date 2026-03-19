@@ -6,7 +6,6 @@ x-postgres-env: &postgres-env
   POSTGRES_PASSWORD: bookpassword123
   POSTGRES_HOST: postgres
 
-## BACKEND CONTAINER KEYS
 x-backend-env: &backend-env
   DJANGO_SUPERUSER_EMAIL: admin@admin.com
   DJANGO_SUPERUSER_PASSWORD: secureadminpass123
@@ -17,6 +16,10 @@ x-backend-env: &backend-env
   POSTGRES_HOST: postgres
   CELERY_BROKER_URL: amqp://guest:guest@rabbitmq:5672//
   CRYPTOGRAPHY_KEY: verysecretcryptokey9000
+  # Added — points Django at development.py settings
+  DJANGO_SETTINGS_MODULE: config.settings.development
+  # Added — base.py reads this instead of hardcoded redis URL
+  REDIS_URL: redis://redis:6379/1
   EMAIL_HOST_PASSWORD:
   EMAIL_HOST_USER:
   RECAPTCHA_SECRET_KEY:
@@ -26,16 +29,16 @@ x-backend-env: &backend-env
   STRIPE_SECRET_KEY:
   STRIPE_PUBLIC_KEY:
   STRIPE_WEBHOOK_SECRET:
-  
-## FRONTEND CONTAINER KEYS
+
 x-frontend-env: &frontend-env
   VITE_RECAPTCHA_SITE_KEY:
   VITE_GOOGLE_CLIENT_ID:
   VITE_GEOAPIFY_KEY:
   VITE_STRIPE_PUBLIC_KEY:
+  # Added — tells axios to use localhost backend in dev
+  VITE_API_URL: https://localhost:8000/api
 
 services:
-
   redis:
     image: redis:7-alpine
     container_name: redis_cache
@@ -65,6 +68,8 @@ services:
     restart: always
     environment:
       <<: *backend-env
+    # Keep runserver_plus for local dev — hot reload works, SSL works
+    # Gunicorn (from Dockerfile CMD) is only used when deploying to cloud
     command: >
       sh -c "
         python manage.py migrate &&
@@ -107,14 +112,25 @@ services:
       - postgres
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
     restart: always
     environment:
       <<: *frontend-env
+    # Override the Dockerfile CMD back to Vite dev server for local dev
+    # The Dockerfile's default CMD (Nginx) is only used when deploying to cloud
+    command: npm run dev -- --host 0.0.0.0
     volumes:
+      # Source mount gives hot reload — changes in ./frontend reflect immediately
+      # This overrides the built /app/dist from the Dockerfile
       - ./frontend:/app
+      # Prevent the host's node_modules from overwriting the container's
+      - /app/node_modules
     ports:
       - "5173:5173"
+    depends_on:
+      - backend
 
 volumes:
   postgres_data:

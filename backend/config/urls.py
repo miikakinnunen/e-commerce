@@ -19,6 +19,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from config.views import health
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -29,6 +30,7 @@ urlpatterns = [
     path("api/payments/", include("payments.urls")),
     path("api/catalog/", include("catalog.urls")),
     path("api/admin/", include("admin.urls")),
+    path("api/health/", health)
 ]
 
 if settings.DEBUG:
