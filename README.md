@@ -43,6 +43,7 @@ The platform emphasizes:
 
 * Infrastructure
     * Docker & Docker Compose
+    * Terraform (Infrastructure as Code)
     * Environment-based configuration
     * Containerized services
     * Stripe Webhooks(decoupled via message queue)
@@ -84,6 +85,13 @@ The platform emphasizes:
     * Compliant with WCAG 2.1 Level A and follows SEO practices
     * Comprehensive automatic tests using PyTest
     * Loadtests performed to simulate realistic usage flow as well as stress scenarios.
+
+* **Cloud Infrastructure**
+    * Provisioned on Microsoft Azure using Terraform across 11 resource files
+    * Application Gateway with SSL termination and path-based routing
+    * Network-isolated managed PostgreSQL and Redis (no public internet exposure)
+    * Multi-stage Docker builds — development and production images separated
+    * Django settings split across base / development / production environments
 
 ### Project ERD
 
