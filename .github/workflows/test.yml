@@ -11,10 +11,13 @@ jobs:
     runs-on: self-hosted
 
     steps:
+      - name: Remove root-owned files from previous run
+        run: sudo rm -rf "$GITHUB_WORKSPACE"
+
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Clean up previous run
+      - name: Clean up previous containers
         run: docker compose down --remove-orphans
 
       - name: Build all images
