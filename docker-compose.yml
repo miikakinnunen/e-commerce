@@ -65,6 +65,7 @@ services:
 
   backend:
     build: ./backend
+    user: "${UID}:${GID}"
     restart: always
     environment:
       <<: *backend-env
@@ -87,6 +88,7 @@ services:
 
   celery:
     build: ./backend
+    user: "${UID}:${GID}"
     restart: always
     environment:
       <<: *backend-env
@@ -100,6 +102,7 @@ services:
 
   celery_beat:
     build: ./backend
+    user: "${UID}:${GID}"
     restart: always
     environment:
       <<: *backend-env
@@ -115,6 +118,7 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile.dev
+    user: "${UID}:${GID}"
     restart: always
     environment:
       <<: *frontend-env

@@ -10,13 +10,20 @@ jobs:
   build:
     runs-on: self-hosted
 
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
     steps:
-      # REPLACED manual rm -rf with a safer checkout
+      - name: Create .env file
+        run: |
+          echo "UID=$(id -u)" > .env
+          echo "GID=$(id -g)" >> .env
+          
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          clean: true  # This is default, but good to be explicit
-          
+          clean: true
+
       - name: Clean up previous containers
         run: docker compose down --remove-orphans
 
