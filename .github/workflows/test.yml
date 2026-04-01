@@ -11,12 +11,12 @@ jobs:
     runs-on: self-hosted
 
     steps:
-      - name: Remove root-owned files from previous run
-        run: sudo rm -rf "$GITHUB_WORKSPACE"
-
+      # REPLACED manual rm -rf with a safer checkout
       - name: Checkout code
         uses: actions/checkout@v4
-
+        with:
+          clean: true  # This is default, but good to be explicit
+          
       - name: Clean up previous containers
         run: docker compose down --remove-orphans
 
