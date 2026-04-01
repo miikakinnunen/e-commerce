@@ -16,7 +16,7 @@
           Discover your next<br/>
           <span class="text-violet-400">favorite book.</span>
         </h1>
-        <p class="text-base sm:text-lg text-red-900 mb-10 leading-relaxed">
+        <p class="text-base sm:text-lg text-gray-200 mb-10 leading-relaxed">
           Explore our curated selection of new arrivals, best sellers, and top-rated books from authors around the world.
         </p>
         <button
