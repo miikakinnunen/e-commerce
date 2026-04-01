@@ -1,0 +1,24 @@
+name: Bookshop CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Clean up previous run
+        run: docker compose down --remove-orphans
+
+      - name: Build all images
+        run: docker compose build
+
+      - name: Start full stack
+        run: docker compose up -d
