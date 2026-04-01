@@ -1,0 +1,9 @@
+# Simple dev Dockerfile — just Node, no build, no Nginx
+# Used by docker-compose for local development
+# The production Dockerfile (multi-stage with Nginx) is used for cloud deployment
+FROM node:20
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm install
+COPY . .
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]

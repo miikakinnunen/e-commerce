@@ -113,7 +113,6 @@ export async function rateReview(is_helpful: boolean, review_id: number): Promis
     "is_helpful": is_helpful
   }
   const res = await api.post(`/catalog/reviews/${review_id}/vote/`, payload)
-  console.log("sending payload: ", payload)
   return res.data
 }
 
