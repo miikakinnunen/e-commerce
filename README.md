@@ -231,7 +231,7 @@ The backend includes a comprehensive suite of Pytest tests covering the followin
     * API Endpoints - Validates correct responses and error handling for all endpoints.
     * Database Operations - ensures proper data persistence and retrieval.
 
-To run the tests: `cd backend && pytest --cov=.`
+To run the tests: `docker compose exec backend pytest`
 
 
 ### Load Testing Analysis (k6)
