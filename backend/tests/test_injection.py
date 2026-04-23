@@ -17,8 +17,8 @@ def test_register_input_validation():
         "recaptcha": "dummy-token",
     }
 
-        # Patch verify_recaptcha to always return True
-    with patch("users.views.verify_recaptcha", return_value=True):
+        # Patch serializer-level verify_recaptcha to always return True
+    with patch("users.serializers.verify_recaptcha", return_value=True):
         resp = client.post("/api/users/register/", data, format="json")
     # Should reject malformed email
     assert resp.status_code == 400
@@ -48,4 +48,3 @@ def test_book_search_injection():
     # API should handle safely, return empty or normal response
     assert resp.status_code == 200
     assert isinstance(resp.json().get("suggestions"), list)
-

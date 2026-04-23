@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.utils.http import urlsafe_base64_encode
 from django.utils.encoding import force_bytes
 from django.contrib.auth.tokens import default_token_generator
+from unittest.mock import patch
 
 User = get_user_model()
 
@@ -27,9 +28,11 @@ def test_register_serializer_success():
         "password": "salasana123",
         "password2": "salasana123",
         "first_name": "Test",
-        "last_name": "User"
+        "last_name": "User",
+        "recaptcha": "dummy-token",
     }
-    serializer = RegisterSerializer(data=data)
+    with patch("users.serializers.verify_recaptcha", return_value=True):
+        serializer = RegisterSerializer(data=data)
     assert serializer.is_valid(), serializer.errors
     user = serializer.save()
     assert user.email == "test2@example.com"

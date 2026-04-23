@@ -7,12 +7,9 @@ def api_client():
     return APIClient()
 
 @pytest.mark.django_db
-def test_user_registration(api_client, monkeypatch):
-    # Mocking the verify_recaptcha imported inside users.views
-    monkeypatch.setattr(
-        "users.views.verify_recaptcha",
-        lambda token: True
-    )
+def test_user_registration(api_client, monkeypatch, settings):
+    settings.RECAPTCHA_SECRET_KEY = "test-secret"
+    monkeypatch.setattr("users.serializers.verify_recaptcha", lambda token: True)
 
     payload = {
         "email": "testuser@example.com",
@@ -26,11 +23,16 @@ def test_user_registration(api_client, monkeypatch):
     res = api_client.post("/api/users/register/", payload, format="json")
 
     assert res.status_code == 201
-    assert res.json() == {"message": "User created successfully"}
+    body = res.json()
+    assert "access" in body
+    assert "user" in body
+    assert body["user"]["email"] == "testuser@example.com"
+    assert "refresh_token" in res.cookies
 
 
 @pytest.mark.django_db
-def test_user_registration_missing_recaptcha(api_client):
+def test_user_registration_missing_recaptcha(api_client, settings):
+    settings.RECAPTCHA_SECRET_KEY = "test-secret"
     payload = {
         "email": "testuser@example.com",
         "password": "StrongPass123!",
@@ -42,15 +44,14 @@ def test_user_registration_missing_recaptcha(api_client):
     res = api_client.post("/api/users/register/", payload, format="json")
 
     assert res.status_code == 400
-    assert res.json() == {"error": "reCAPTCHA is required"}
+    assert "recaptcha" in res.json()
+    assert "missing" in str(res.json()["recaptcha"]).lower()
 
 
 @pytest.mark.django_db
-def test_user_registration_invalid_recaptcha(api_client, monkeypatch):
-    monkeypatch.setattr(
-        "users.views.verify_recaptcha",
-        lambda token: False
-    )
+def test_user_registration_invalid_recaptcha(api_client, monkeypatch, settings):
+    settings.RECAPTCHA_SECRET_KEY = "test-secret"
+    monkeypatch.setattr("users.serializers.verify_recaptcha", lambda token: False)
 
     payload = {
         "email": "testuser@example.com",
@@ -64,15 +65,14 @@ def test_user_registration_invalid_recaptcha(api_client, monkeypatch):
     res = api_client.post("/api/users/register/", payload, format="json")
 
     assert res.status_code == 400
-    assert res.json() == {"error": "Invalid reCAPTCHA"}
+    assert "recaptcha" in res.json()
+    assert "failed" in str(res.json()["recaptcha"]).lower()
 
 
 @pytest.mark.django_db
-def test_user_registration_password_mismatch(api_client, monkeypatch):
-    monkeypatch.setattr(
-        "users.views.verify_recaptcha",
-        lambda token: True
-    )
+def test_user_registration_password_mismatch(api_client, monkeypatch, settings):
+    settings.RECAPTCHA_SECRET_KEY = "test-secret"
+    monkeypatch.setattr("users.serializers.verify_recaptcha", lambda token: True)
 
     payload = {
         "email": "testuser@example.com",
@@ -90,11 +90,9 @@ def test_user_registration_password_mismatch(api_client, monkeypatch):
 
 
 @pytest.mark.django_db
-def test_user_registration_duplicate_email(api_client, monkeypatch, django_user_model):
-    monkeypatch.setattr(
-        "users.views.verify_recaptcha",
-        lambda token: True
-    )
+def test_user_registration_duplicate_email(api_client, monkeypatch, django_user_model, settings):
+    settings.RECAPTCHA_SECRET_KEY = "test-secret"
+    monkeypatch.setattr("users.serializers.verify_recaptcha", lambda token: True)
 
     django_user_model.objects.create_user(
         email="testuser@example.com",
@@ -114,4 +112,3 @@ def test_user_registration_duplicate_email(api_client, monkeypatch, django_user_
 
     assert res.status_code == 400
     assert "email" in res.json()
-

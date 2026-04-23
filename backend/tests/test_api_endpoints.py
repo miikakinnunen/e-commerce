@@ -80,11 +80,23 @@ def create_test_user():
         email="bob@example.com", password="password123"
     )
 
-def test_register_missing_recaptcha():
+def test_register_missing_recaptcha(settings):
+    settings.RECAPTCHA_SECRET_KEY = "test-secret"
     client = APIClient()
-    resp = client.post("/api/users/register/", {"email": "a@b.com", "password": "123"})
+    resp = client.post(
+        "/api/users/register/",
+        {
+            "email": "a@b.com",
+            "password": "StrongPass123!",
+            "password2": "StrongPass123!",
+            "first_name": "A",
+            "last_name": "B",
+        },
+        format="json",
+    )
     assert resp.status_code == 400
-    assert "reCAPTCHA" in resp.json()["error"]
+    assert "recaptcha" in resp.json()
+    assert "missing" in str(resp.json()["recaptcha"]).lower()
 
 def test_login_sets_cookie():
     user = create_test_user()

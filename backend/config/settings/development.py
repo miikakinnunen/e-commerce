@@ -75,7 +75,7 @@ if TESTING:
 else:
     SECURE_SSL_REDIRECT = True
 
-DISABLE_THROTTLING = False
+DISABLE_THROTTLING = True
 
 # =============================================================================
 # Logging — verbose in dev so you can see everything

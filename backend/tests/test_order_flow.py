@@ -1,6 +1,7 @@
 import pytest
 from decimal import Decimal
 from unittest.mock import patch
+from types import SimpleNamespace
 
 from catalog.models import Book, Brand, Category
 from carts.models import Cart, CartItem
@@ -11,6 +12,14 @@ import logging
 import uuid
 
 logger = logging.getLogger(__name__)
+
+
+def mock_payment_intent(*args, **kwargs):
+    return SimpleNamespace(
+        id="pi_test_mocked",
+        client_secret="pi_test_mocked_secret",
+        status="requires_payment_method",
+    )
 
 
 @pytest.fixture
@@ -43,7 +52,7 @@ def shipping_option(db):
 
 
 @pytest.mark.django_db
-def test_checkout_creates_order_and_items(api_client, sample_book, shipping_option):
+def test_checkout_creates_order_and_items(api_client, sample_book, shipping_option, monkeypatch):
     """
     Simulates full checkout:
     - add to cart
@@ -67,6 +76,7 @@ def test_checkout_creates_order_and_items(api_client, sample_book, shipping_opti
             "city": "Kuopio",
             "postal_code": "70600",
             "country": "Finland",
+            "phone_number": "+358401234567",
         }
     }
 
@@ -95,6 +105,7 @@ def test_checkout_creates_order_and_items(api_client, sample_book, shipping_opti
     assert sample_book.stock_quantity == 8
 
     # Create Payment Intent
+    monkeypatch.setattr("payments.views.stripe.PaymentIntent.create", mock_payment_intent)
     intent = api_client.post(
         "/api/payments/create-intent/",
         {"order_id": order_id},
@@ -135,6 +146,7 @@ def test_payment_webhook_success_updates_order():
     payload = {
         "id": "pi_test_123",
         "status": "succeeded",
+        "metadata": {"order_id": str(order.id)},
         "charges": {"data": []}
     }
 
@@ -154,7 +166,7 @@ def test_payment_webhook_success_updates_order():
 
 
 @pytest.mark.django_db
-def test_registered_user_checkout_flow(api_client, sample_book, shipping_option, monkeypatch):
+def test_registered_user_checkout_flow(api_client, sample_book, shipping_option, monkeypatch, settings):
     """
     Same as guest flow — but the user is registered and authenticated.
     Tests:
@@ -170,8 +182,10 @@ def test_registered_user_checkout_flow(api_client, sample_book, shipping_option,
     # ---------------------------------------------------------
     # 1) CREATE USER (mock recaptcha)
     # ---------------------------------------------------------
-    monkeypatch.setattr("users.views.verify_recaptcha", lambda token: True)
+    settings.RECAPTCHA_SECRET_KEY = "test-secret"
+    monkeypatch.setattr("users.serializers.verify_recaptcha", lambda token: True)
     monkeypatch.setattr("orders.views.stripe.Refund.create", lambda *args, **kwargs: {"id": "mock_refund"})
+    monkeypatch.setattr("payments.views.stripe.PaymentIntent.create", mock_payment_intent)
 
 
     reg_payload = {
@@ -230,6 +244,7 @@ def test_registered_user_checkout_flow(api_client, sample_book, shipping_option,
             "city": "Kuopio",
             "postal_code": "70600",
             "country": "Finland",
+            "phone_number": "+358401234567",
         }
     }
 
@@ -275,6 +290,7 @@ def test_registered_user_checkout_flow(api_client, sample_book, shipping_option,
     payload = {
         "id": intent_id,
         "status": "succeeded",
+        "metadata": {"order_id": str(order_id)},
         "charges": {"data": []}
     }
 
@@ -323,6 +339,7 @@ def test_checkout_fails_with_empty_cart(api_client, shipping_option):
             "city": "Kuopio",
             "postal_code": "70600",
             "country": "Finland",
+            "phone_number": "+358401234567",
         }
     }
 
@@ -357,6 +374,7 @@ def test_checkout_fails_when_stock_insufficient(api_client, sample_book, shippin
             "city": "Kuopio",
             "postal_code": "70600",
             "country": "Finland",
+            "phone_number": "+358401234567",
         }
     }
 
@@ -382,6 +400,7 @@ def test_checkout_requires_shipping_option(api_client, sample_book):
             "city": "Kuopio",
             "postal_code": "70600",
             "country": "Finland",
+            "phone_number": "+358401234567",
         }
     }
 
