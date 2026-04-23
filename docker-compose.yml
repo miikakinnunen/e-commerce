@@ -118,19 +118,17 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile.dev
-    user: "1000:1000"
+    # Remove user: "1000:1000" — let container start as root to fix perms
     restart: always
     environment:
       <<: *frontend-env
-    # Override the Dockerfile CMD back to Vite dev server for local dev
-    # The Dockerfile's default CMD (Nginx) is only used when deploying to cloud
-    command: npm run dev -- --host 0.0.0.0
+    command: >
+      sh -c "chown -R node:node /app/node_modules && su node -s /bin/sh -c 'npm run dev -- --host 0.0.0.0'"
     volumes:
-      # Source mount gives hot reload — changes in ./frontend reflect immediately
-      # This overrides the built /app/dist from the Dockerfile
       - ./frontend:/app
-      # Prevent the host's node_modules from overwriting the container's
       - /app/node_modules
+      - /app/node_modules/.vite
+      - /app/node_modules/.vite-temp
     ports:
       - "5173:5173"
     depends_on:

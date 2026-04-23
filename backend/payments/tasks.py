@@ -7,92 +7,89 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Q
 
 from .models import Payment
 from orders.models import Order
+from catalog.models import Book
 
 import json
 
 logger = logging.getLogger(__name__)
 
-
 @shared_task(bind=True, max_retries=3, default_retry_delay=10)
 def handle_payment_webhook(self, stripe_pi_id: str, event_type: str, payload: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    Background worker to process Stripe webhook payloads.
-
-    - stripe_pi_id: PaymentIntent id (or payment_intent id)
-    - event_type: stripe event type string e.g. "payment_intent.succeeded"
-    - payload: the JSON object from Stripe event.data.object (should be JSON-serializable)
-
-    This task is idempotent: it checks current payment.status and avoids re-applying same state.
-    Retries on exceptions are enabled (max_retries).
-    """
     try:
         logger.info("Processing webhook: PI=%s event=%s", stripe_pi_id, event_type)
 
-        # find Payment by stripe_payment_intent
-        payment: Optional[Payment] = Payment.objects.filter(stripe_payment_intent=stripe_pi_id).first()
-        order: Optional[Order] = None
+        with transaction.atomic():
 
-        # fallback: try to obtain order id from metadata if Payment not found
-        if not payment:
             metadata = payload.get("metadata", {}) if isinstance(payload, dict) else {}
             order_id = metadata.get("order_id")
-            if order_id:
-                order = Order.objects.filter(pk=order_id).first()
-                if order:
-                    payment, _ = Payment.objects.get_or_create(
-                        order=order,
-                        defaults={
-                            "stripe_payment_intent": stripe_pi_id,
-                            "amount": order.total,
-                            "currency": getattr(order, "currency", "eur"),
-                            "status": "pending",
-                            "raw_response": json.dumps(payload),
-                        },
-                    )
+            
+            if not order_id:
+                return {"status": "error", "reason": "no order_id"}
 
-        if not payment:
-            logger.warning("No Payment record found for PI=%s, ignoring.", stripe_pi_id)
-            return {"status": "ignored", "reason": "no payment record"}
+            order = Order.objects.select_for_update().get(pk=order_id)
 
-        order = payment.order
+            payment = Payment.objects.filter(
+                Q(stripe_payment_intent=stripe_pi_id) | Q(order=order)
+            ).first()
 
-        new_status = None
-        if isinstance(payload, dict):
-            new_status = payload.get("status")
-        if not new_status:
-            # derive from event_type fallback
-            new_status = {
-                "payment_intent.succeeded": "succeeded",
-                "payment_intent.payment_failed": "failed",
-                "payment_intent.canceled": "canceled",
-                "payment_intent.requires_action": "requires_action",
-                "charge.failed": "failed",
-            }.get(event_type, payload.get("status") or payment.status)
+            if not payment:
+                payment = Payment.objects.create(
+                    order=order,
+                    stripe_payment_intent=stripe_pi_id,
+                    amount=order.total,
+                    currency=getattr(order, "currency", "eur"),
+                    status="pending",
+                    raw_response=json.dumps(payload),
+                )
 
-        # Idempotency guard: if status hasn't changed, skip further actions
-        if payment.status == new_status:
-            logger.info("Payment %s already at status %s — skipping.", stripe_pi_id, new_status)
-            # update raw_response anyway
-            payment.set_raw_response = payload
-            payment.save(update_fields=["raw_response", "updated_at"])
-            return {"status": "ok", "reason": "already_processed"}
+            
+            if not payment:
+                logger.warning("No Payment record found for PI=%s, ignoring.", stripe_pi_id)
+                return {"status": "ignored", "reason": "no payment record"}
 
-        # Saves updated raw_response and status atomically and then update order status
-        with transaction.atomic():
+            new_status = payload.get("status") if isinstance(payload, dict) else None
+            if not new_status:
+                new_status = {
+                    "payment_intent.succeeded": "succeeded",
+                    "payment_intent.payment_failed": "failed",
+                    "payment_intent.canceled": "canceled",
+                    "payment_intent.requires_action": "requires_action",
+                    "charge.failed": "failed",
+                }.get(event_type, payment.status)
+
+            # Guard for race conditions: only update if the current status is still not succeeded
+            FINAL_STATES = ["succeeded", "refunded", "canceled", "partially_refunded"]
+            
+            if payment.status in FINAL_STATES:
+                logger.info("Payment %s already in terminal state %s — skipping.", stripe_pi_id, payment.status)
+                return {"status": "ok", "reason": "terminal_state_reached"}
+            
+            # Idempotency guard: if status hasn't changed, skip further actions
+            if payment.status == new_status:
+                logger.info("Payment %s already at status %s — updating response only.", stripe_pi_id, new_status)
+                payment.set_raw_response = payload
+                payment.save(update_fields=["raw_response", "updated_at"])
+                return {"status": "ok", "reason": "already_processed"}
+
+            # Saves updated raw_response and status atomically and then update order status
             payment.set_raw_response = payload
             payment.status = new_status
+            
             charges = payload.get("charges", {}).get("data", []) if isinstance(payload, dict) else []
             if charges:
                 pm_details = charges[0].get("payment_method_details", {})
                 pm_type = pm_details.get("type") if isinstance(pm_details, dict) else None
                 if pm_type:
                     payment.payment_method = pm_type
+            
             payment.save(update_fields=["raw_response", "status", "payment_method", "updated_at"])
 
-            # Update order status based on event
+            # # Update order status based on event
+            order = payment.order
             if event_type in ("payment_intent.succeeded", "charge.succeeded"):
                 order.status = "paid"
                 order.save(update_fields=["status"])
@@ -104,14 +101,13 @@ def handle_payment_webhook(self, stripe_pi_id: str, event_type: str, payload: Di
             elif event_type == "payment_intent.canceled":
                 order.status = "cancelled"
                 order.save(update_fields=["status"])
-                restock_items(order)
+                restock_items(order) 
             elif event_type == "payment_intent.requires_action":
                 order.status = "pending"
                 order.save(update_fields=["status"])
-            else:
-                logger.info("Unhandled event type inside task: %s", event_type)
 
         return {"status": "ok"}
+
     except Exception as exc:
         logger.exception("Exception while processing webhook PI=%s", stripe_pi_id)
         # retry for transient errors
@@ -121,12 +117,15 @@ def handle_payment_webhook(self, stripe_pi_id: str, event_type: str, payload: Di
             logger.error("Max retries exceeded for webhook PI=%s", stripe_pi_id)
             raise
 
+
 def restock_items(order):
     for item in order.items.all():
-        book = item.book
+        book = Book.objects.select_for_update().get(pk=item.book.pk)
+        
         book.stock_quantity += item.quantity
         book.sold_count -= item.quantity
-        logger.info("Restocking %s with quantity of %s", book.title, item.quantity)
+        
+        logger.info("Restocking %s: %s kpl", book.title, item.quantity)
         book.save(update_fields=["stock_quantity", "sold_count"])
 
 

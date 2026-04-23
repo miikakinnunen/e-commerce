@@ -295,17 +295,17 @@ class AdminOrderCancelView(APIView):
     permission_classes = [AdminBasePermission]
 
     def post(self, request, pk):
-        order = None
 
-        try:
-            order = Order.objects.get(pk=pk)
-
-        except Order.DoesNotExist:
-            return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
 
         with transaction.atomic():
-            ALLOWED_STATUSES = ["pending", "paid", "shipped"]
+            order = None
 
+            try:
+                order = Order.objects.select_for_update().get(pk=pk)
+            except Order.DoesNotExist:
+                return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
+            
+            ALLOWED_STATUSES = ["pending", "paid", "shipped"]
 
             if order.status not in ALLOWED_STATUSES:
                 return Response(
@@ -313,7 +313,9 @@ class AdminOrderCancelView(APIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
-            payment = getattr(order, "payment", None)
+            payment = None
+            if hasattr(order, 'payment'):
+                payment = Payment.objects.select_for_update().filter(order=order).first()
 
             if (order.status == "paid" or order.status == "shipped") and payment and payment.stripe_payment_intent:
                 try:
@@ -333,10 +335,12 @@ class AdminOrderCancelView(APIView):
                         items_not_yet_refunded = item.quantity - item.refunded_qty
 
                         if items_not_yet_refunded > 0:
-                            item.book.stock_quantity += items_not_yet_refunded
-                            item.refunded_qty = items_not_yet_refunded
+                            book = Book.objects.select_for_update().get(pk=item.book_id)
+                            book.stock_quantity += items_not_yet_refunded
+                            item.refunded_qty += items_not_yet_refunded
+
                             item.save(update_fields=["refunded_qty"])
-                            item.book.save(update_fields=["stock_quantity"])
+                            book.save(update_fields=["stock_quantity"])
 
                     send_order_cancellation_email(order)
                     serializer = AdminOrderSerializer(order)
@@ -359,9 +363,10 @@ class AdminOrderCancelView(APIView):
                 payment.save(update_fields=["status", "updated_at"])
 
             # Restock items
-            for item in order.items.select_related("book"):
-                item.book.stock_quantity += item.quantity
-                item.book.save(update_fields=["stock_quantity"])
+            for item in order.items.all():
+                book = Book.objects.select_for_update().get(pk=item.book_id)
+                book.stock_quantity += item.quantity
+                book.save(update_fields=["stock_quantity"])
 
             send_order_cancellation_email(order)
 
@@ -375,18 +380,19 @@ class AdminOrderCancelItemsView(APIView):
     permission_classes = [AdminBasePermission]
 
     def post(self, request, pk):
-        try:
-            order = Order.objects.get(pk=pk)
-        except Order.DoesNotExist:
-            return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
-
-        refund_items = request.data
-
-        if not isinstance(refund_items, list):
-            return Response({"detail": "Invalid data format. Expected a list."},
-                            status=status.HTTP_400_BAD_REQUEST)
 
         with transaction.atomic():
+            try:
+                order = Order.objects.select_for_update().get(pk=pk)
+            except Order.DoesNotExist:
+                return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
+
+            refund_items = request.data
+
+            if not isinstance(refund_items, list):
+                return Response({"detail": "Invalid data format. Expected a list."},
+                                status=status.HTTP_400_BAD_REQUEST)
+
             ALLOWED_STATUSES = ["shipped", "partially_refunded"]
 
 
@@ -407,8 +413,9 @@ class AdminOrderCancelItemsView(APIView):
                     continue
 
                 try:
-                    order_item = order.items.select_related('book').get(id=item_id)
-                except OrderItem.DoesNotExist:
+                    order_item = order.items.select_for_update().get(id=item_id)
+                    book = Book.objects.select_for_update().get(pk=order_item.book.pk)
+                except (OrderItem.DoesNotExist, Book.DoesNotExist):
                     continue
 
                 if (refund_qty + order_item.refunded_qty) > order_item.quantity:
@@ -419,8 +426,8 @@ class AdminOrderCancelItemsView(APIView):
                 order_item.refunded_qty += refund_qty
                 order_item.save(update_fields=["refunded_qty"])
 
-                order_item.book.stock_quantity += refund_qty
-                order_item.book.save(update_fields=["stock_quantity"])
+                book.stock_quantity += refund_qty
+                book.save(update_fields=["stock_quantity"])
 
                 total_refund_amount += order_item.unit_price * refund_qty
 
