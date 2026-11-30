@@ -26,7 +26,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy all source code into the image
-# This includes certs/, manage.py, all Django apps
+# Local environment files, databases and TLS keys are excluded by .dockerignore.
 COPY . .
 
 # =============================================================================

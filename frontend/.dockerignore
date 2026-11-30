@@ -1,0 +1,11 @@
+.env
+.env.*
+certs/
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite*
+*.log
+node_modules/
+dist/

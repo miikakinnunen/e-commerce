@@ -54,7 +54,15 @@ COPY . .
 # This means the frontend never needs to know the backend's address.
 # =============================================================================
 ARG VITE_API_URL=""
-ENV VITE_API_URL=$VITE_API_URL
+ARG VITE_RECAPTCHA_SITE_KEY=""
+ARG VITE_GOOGLE_CLIENT_ID=""
+ARG VITE_GEOAPIFY_KEY=""
+ARG VITE_STRIPE_PUBLIC_KEY=""
+ENV VITE_API_URL=$VITE_API_URL \
+    VITE_RECAPTCHA_SITE_KEY=$VITE_RECAPTCHA_SITE_KEY \
+    VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID \
+    VITE_GEOAPIFY_KEY=$VITE_GEOAPIFY_KEY \
+    VITE_STRIPE_PUBLIC_KEY=$VITE_STRIPE_PUBLIC_KEY
 
 RUN npm run build
 # Output is in /app/dist — plain HTML, CSS, JS files

@@ -8,24 +8,23 @@ on:
 
 jobs:
   build:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
     steps:
-      - name: Create .env file
-        run: |
-          echo "UID=$(id -u)" > .env
-          echo "GID=$(id -g)" >> .env
-          
       - name: Checkout code
         uses: actions/checkout@v4
         with:
           clean: true
 
-      - name: Clean up previous containers
-        run: docker compose down --remove-orphans
+      - name: Generate local settings and TLS certificates
+        run: |
+          bash scripts/setup-local.sh
+          sudo chown 1000:1000 backend/certs/key.pem frontend/certs/key.pem
 
       - name: Build all images
         run: docker compose build

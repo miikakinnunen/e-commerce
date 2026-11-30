@@ -95,18 +95,24 @@ The platform emphasizes:
 
 ### Project ERD
 
-![alt text](ERD.png)
+![Entity relationship diagram](docs/ERD.png)
 
 ## **Setup Instructions**
 
-- `git clone https://github.com/miikakinnunen/e-commerce`
-- `docker compose up --build`
-    * If PostgreSQL is already running locally, stop it to avoid port conflicts:
-        - `sudo systemctl stop postgresql`
-- Access application at https://localhost:5173
-- Preconfigured Admin Account:
-    * Email: admin@admin.com
-    * Password: secureadminpass123
+```sh
+git clone https://github.com/miikakinnunen/e-commerce
+cd e-commerce
+bash scripts/setup-local.sh
+docker compose up --build
+```
+
+Open https://localhost:5173. The setup script uses OpenSSL to generate local TLS certificates and writes unique development credentials to the ignored root `.env`. The admin email is `admin@admin.com`. Its password is the `DJANGO_SUPERUSER_PASSWORD` value in that file. If PostgreSQL is already running on port 5432, stop it before starting Compose.
+
+If you already have a Compose database volume, keep its current database password in `.env` until you change the database role's password. Django only uses the generated admin password when it first creates the account. Keep any existing encryption key needed to read development data.
+
+- [API reference](docs/api-endpoints.md)
+- [Vercel migration notes](docs/vercel-migration.md)
+- [CSV and JSON book import examples](docs/examples/)
 
 Most of the project will work fine with just this, but certain key services wont because they require keys / secrets from their service provider, these include:
 
@@ -122,7 +128,7 @@ It is optional, but if you want to test all aspects of the project, you need to 
 
 ## **Guide to getting keys**
 
-At the root of the project you will find `docker-compose.yml`, in here most keys are already prefilled, but guide below has step-by-step guide how to populate the missing keys to test all features of the platform.
+Add integration credentials to the ignored `.env` at the repository root. Values prefixed with `VITE_` are published to the browser. Use public site keys, client IDs, and publishable keys for those variables.
 
 **Enabling SMTP for password recovery & email notifications (notifications already used during order creation)**
 
@@ -133,7 +139,7 @@ At the root of the project you will find `docker-compose.yml`, in here most keys
 4. Follow the on-screen steps to set up 2-step Verification.
 5. Navigate to: https://myaccount.google.com/apppasswords
     * Set any name to `App name` field and click `Create`
-    * Copy the code and insert into to `docker-compose.yml`:
+    * Copy the code and insert into to `.env`:
         * Field: `EMAIL_HOST_PASSWORD='xxxx xxxx xxxx xxxx'` (wrap the password with `' '`)
         * Field `EMAIL_HOST_USER=your-email-here` set the google account email here.
 
@@ -147,8 +153,8 @@ At the root of the project you will find `docker-compose.yml`, in here most keys
     * `localhost` and `127.0.0.1`
 4. Accept terms → Submit.
 5. Copy: 
-    * Secret key → goes to `docker-compose.yml` --> `RECAPTCHA_SECRET_KEY=your-secret-here`
-    * Site key → goes to `docker-compose.yml` --> `VITE_RECAPTCHA_SITE_KEY=your-key-here` 
+    * Secret key → goes to `.env` --> `RECAPTCHA_SECRET_KEY=your-secret-here`
+    * Site key → goes to `.env` --> `VITE_RECAPTCHA_SITE_KEY=your-key-here`
 
 **Google OAuth**
 
@@ -171,9 +177,9 @@ At the root of the project you will find `docker-compose.yml`, in here most keys
 
 4. Create
 5. `Client ID` & `Client Secret` --->
-    * `docker-compose.yml` -->
+    * `.env` -->
         * `GOOGLE_CLIENT_ID=<your-id>`
-        * `GOOGLE_CLIENT_SECRET=GOCSPX-<your-secret>` (make sure not to do double GOCSPX-)
+        * `GOOGLE_CLIENT_SECRET=GOCSPX-<your-secret>`
         * `VITE_GOOGLE_CLIENT_ID=<your-id>`
 
 **Geoapify**
@@ -183,8 +189,8 @@ At the root of the project you will find `docker-compose.yml`, in here most keys
 3. Verify email
 4. Create a Project
     * This creates automatically an API key, copy that and set it into:
-        * `docker-compose.yml` --> `GEOAPIFY_API_KEY=<your-key>`
-        * `docker-compose.yml` --> `VITE_GEOAPIFY_KEY=<your-key>`
+        * `.env` --> `GEOAPIFY_API_KEY=<your-key>`
+        * `.env` --> `VITE_GEOAPIFY_KEY=<your-key>`
 
 **Stripe**
 
@@ -192,7 +198,7 @@ At the root of the project you will find `docker-compose.yml`, in here most keys
 2. Register if not existing account
 3. Proceed with setup to the point when you can access `Sandbox` mode
 4. In `Sandbox`, at the bottom of the screen you can `developers` menu, at the bottom of the overview tab you can find `Publishable key` and `Secret key`.
-    * `docker-compose.yml` --->
+    * `.env` --->
         * `STRIPE_PUBLIC_KEY=<your-pk-test-key>`
         * `STRIPE_SECRET_KEY=<your-sk-test-key>`
         * `VITE_STRIPE_PUBLIC_KEY=<your-pk-test-key>`
@@ -203,7 +209,7 @@ At the root of the project you will find `docker-compose.yml`, in here most keys
 Testing the stripe payment functionality, you need to run the `Stripe CLI` in another terminal, it is not part of the application itself, rather it is a testing tool for the Stripe which enables us to receive webhooks to dev environment:
 
 * `stripe listen --forward-to https://localhost:8000/api/payments/webhook/ --skip-verify`
-    * When you run this, it will print `webhook signing secret` in the terminal, please copy this and insert it into `docker-compose.yml` ---> `STRIPE_WEBHOOK_SECRET=<your-signing-secret>`
+    * When you run this, it will print `webhook signing secret` in the terminal, please copy this and insert it into `.env` ---> `STRIPE_WEBHOOK_SECRET=<your-signing-secret>`
 
 After this run `docker compose up --build` and all aspects should be functional.
 

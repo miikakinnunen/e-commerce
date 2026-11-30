@@ -44,7 +44,7 @@ DEBUG = False
 _base_hosts = ["127.0.0.1", "localhost"]
 
 # Extra hosts injected by Terraform at deploy time (Application Gateway IP/domain)
-# Format in .env: ALLOWED_HOSTS_EXTRA=20.1.2.3,myapp.northeurope.cloudapp.azure.com
+# Format in .env: ALLOWED_HOSTS_EXTRA=203.0.113.10,myapp.northeurope.cloudapp.azure.com
 _extra = os.environ.get("ALLOWED_HOSTS_EXTRA", "")
 _extra_hosts = [h.strip() for h in _extra.split(",") if h.strip()]
 
@@ -58,7 +58,7 @@ ALLOWED_HOSTS = _base_hosts + _extra_hosts
 # no cross-origin requests at all in the normal flow.
 #
 # We still list the frontend origin explicitly as a safety net.
-# FRONTEND_URL is set in .env by Terraform (e.g. https://20.1.2.3 or https://myapp.com)
+# FRONTEND_URL is set in .env by Terraform (e.g. https://203.0.113.10 or https://myapp.com)
 # =============================================================================
 _frontend_url = os.environ.get("FRONTEND_URL", "")
 

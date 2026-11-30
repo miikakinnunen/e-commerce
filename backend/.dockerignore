@@ -1,0 +1,12 @@
+.env
+.env.*
+certs/
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite*
+*.log
+celerybeat-schedule*
+venv/
+.venv/
